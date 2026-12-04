@@ -169,6 +169,13 @@ describe("FieldsSheet", () => {
     expect(plain!.className).toContain("font-mono");
   });
 
+  test("a suggestion field opens its list when the sheet puts the cursor in it, as Autocomplete openOnFocus does", async () => {
+    await mount(<Host onSubmit={() => {}} fieldList={[{ key: "path", label: "Path", value: "/", suggestions: [{ value: "/health" }] }]} />);
+    await openIt();
+    expect(document.activeElement).toBe(inputs()[0]!);
+    expect(document.querySelector('[role="listbox"]')?.textContent).toContain("/health");
+  });
+
   test("it opens from the bottom below 768 px", async () => {
     wide(false);
     await mount(<Host onSubmit={() => {}} />);

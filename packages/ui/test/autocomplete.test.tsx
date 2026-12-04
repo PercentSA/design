@@ -142,7 +142,6 @@ describe("Autocomplete", () => {
     expect(list()).not.toBeNull();
   });
 
-  // After the press test: when this dialog unmounts, it gives the focus back in a timer that runs in the next test.
   test("openOnFocus: a dialog that puts the cursor in the field as it opens shows the list", async () => {
     await mount(
       <Dialog defaultOpen title="Deploy">

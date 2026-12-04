@@ -17,6 +17,14 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.26.4",
+    date: "2026-12-04",
+    summary: "FieldsSheet: a suggestion field opens its list when it gets the focus, also when the sheet opens.",
+    changes: [
+      c("fixed", "[FieldsSheet](fields-sheet): a field with `suggestions` now opens its list when it gets the focus (`openOnFocus`), also when the sheet opens with the cursor in it. Before, the list opened only after the person typed or pressed Down, unlike an `Autocomplete` with `openOnFocus`."),
+    ],
+  },
+  {
     version: "0.26.3",
     date: "2026-12-04",
     summary: "Autocomplete: with `openOnFocus`, the list opens when a dialog puts the focus in the field, and on a press in a field that has the focus.",
