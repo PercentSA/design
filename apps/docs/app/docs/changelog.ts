@@ -17,6 +17,14 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.26.3",
+    date: null,
+    summary: "Autocomplete: with `openOnFocus`, the list opens when a dialog puts the focus in the field, and on a press in a field that has the focus.",
+    changes: [
+      c("fixed", "[Autocomplete](autocomplete): with `openOnFocus`, the list now also opens when a dialog puts the focus in the field as it opens, and on a press in the field that already has the focus. Before, the person saw no suggestions there until they typed or pressed Down. A later focus by code (a return to the browser tab, a form that moves the focus to a field with an error) still does not open the list."),
+    ],
+  },
+  {
     version: "0.26.2",
     date: "2026-11-27",
     summary: "ActionDialog: ad blockers no longer hide the typed-name field; the field is back above the buttons.",

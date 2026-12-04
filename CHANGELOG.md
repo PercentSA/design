@@ -2,6 +2,12 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.26.3
+
+### Fixed
+
+- [Autocomplete](https://design.percent.sa/en/components/autocomplete): with `openOnFocus`, the list now also opens when a dialog puts the focus in the field as it opens, and on a press in the field that already has the focus. Before, the person saw no suggestions there until they typed or pressed Down. A later focus by code (a return to the browser tab, a form that moves the focus to a field with an error) still does not open the list.
+
 ## 0.26.2
 
 ### Fixed

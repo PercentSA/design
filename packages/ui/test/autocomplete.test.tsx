@@ -133,8 +133,30 @@ describe("Autocomplete", () => {
     expect(input().value).toBe("");
   });
 
-  test("openOnFocus opens after a pointer press or Tab, not on a programmatic focus", async () => {
+  test("openOnFocus: a press in the field that already has the cursor opens the list", async () => {
     await mount(<Box openOnFocus />);
+    await act(async () => void input().focus());
+    await press(input(), { key: "Escape" });
+    expect(list()).toBeNull();
+    await act(async () => void input().dispatchEvent(new Event("pointerdown", { bubbles: true })));
+    expect(list()).not.toBeNull();
+  });
+
+  // After the press test: when this dialog unmounts, it gives the focus back in a timer that runs in the next test.
+  test("openOnFocus: a dialog that puts the cursor in the field as it opens shows the list", async () => {
+    await mount(
+      <Dialog defaultOpen title="Deploy">
+        <Box openOnFocus />
+      </Dialog>,
+    );
+    expect(document.activeElement).toBe(input());
+    expect(list()).not.toBeNull();
+  });
+
+  test("openOnFocus opens after a pointer press or Tab, not on a later programmatic focus", async () => {
+    await mount(<Box openOnFocus />);
+    await act(async () => void input().focus());
+    await act(async () => void input().blur());
     await act(async () => void input().focus());
     expect(list()).toBeNull();
     await act(async () => void input().blur());
