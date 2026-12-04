@@ -20,7 +20,7 @@ export type AutocompleteProps = Omit<ComponentProps<"input">, "value" | "default
   unavailable?: boolean | string;
   /** The row text when nothing matches. Without it, the list closes when nothing matches. */
   emptyText?: string;
-  /** Opens the list when focus comes from a pointer press or the Tab key. */
+  /** Opens the list when focus comes from a pointer press or the Tab key, or when a dialog puts the cursor in the field as it opens. */
   openOnFocus?: boolean;
   /** Suggest for one part of the text: the query is that part, and a chosen row replaces only that part. `null`: no list. */
   token?: (text: string, cursor: number) => { start: number; end: number } | null;
@@ -67,7 +67,8 @@ export function Autocomplete({
   const inputEl = useRef<HTMLInputElement | null>(null);
   // With `start`, Input draws a box around the input: the list attaches to the box, so it has the width and place of the field.
   const anchorEl = useRef<HTMLElement | null>(null);
-  const userFocus = useRef(false);
+  // True at first: the first focus after the field appears, before any other focus or input, is a dialog (or the page) putting the cursor in it.
+  const userFocus = useRef(true);
   const pendingCursor = useRef<number | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -90,7 +91,7 @@ export function Autocomplete({
     pendingCursor.current = null;
   }, [text]);
 
-  // Moving in with a pointer or Tab opens the list; a programmatic focus (a dialog opening) does not. The flag is set by a Tab key, or by a press on the field or its label while the field has no focus. A focus change, a cancelled press or a window blur clears it.
+  // Moving in with a pointer or Tab opens the list, and so does the first focus after the field appears; a later programmatic focus (a return to the tab, a form error) does not. The flag is set by a Tab key, or by a press on the field or its label while the field has no focus. A focus change, a cancelled press or a window blur clears it.
   useEffect(() => {
     if (!openOnFocus) return;
     const key = (e: KeyboardEvent) => (userFocus.current = e.key === "Tab");
@@ -182,6 +183,11 @@ export function Autocomplete({
             setOpen(true);
             onValueChange(e.target.value);
             if (r) onQueryChange?.(e.target.value.slice(r.start, r.end));
+          }}
+          onPointerDown={(e) => {
+            // A press in the field that already has the cursor opens the list too.
+            if (openOnFocus && document.activeElement === e.currentTarget && !props.readOnly) setOpen(true);
+            props.onPointerDown?.(e);
           }}
           onClick={(e) => {
             setCursor(e.currentTarget.selectionStart);
