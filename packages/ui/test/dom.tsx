@@ -9,6 +9,8 @@ export function useDom() {
   afterEach(async () => {
     restoreMatchMedia();
     await act(async () => roots.forEach((r) => r.unmount()));
+    // A dialog that unmounts gives the focus back in a timer: it runs here, not in the next test.
+    await act(() => new Promise<void>((r) => setTimeout(r, 0)));
     roots = [];
     document.body.innerHTML = "";
   });

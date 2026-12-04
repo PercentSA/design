@@ -2,6 +2,12 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.26.4
+
+### Fixed
+
+- [FieldsSheet](https://design.percent.sa/en/components/fields-sheet): a field with `suggestions` now opens its list when it gets the focus (`openOnFocus`), also when the sheet opens with the cursor in it. Before, the list opened only after the person typed or pressed Down, unlike an `Autocomplete` with `openOnFocus`.
+
 ## 0.26.3
 
 ### Fixed
