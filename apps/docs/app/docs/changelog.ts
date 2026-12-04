@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.26.3",
-    date: null,
+    date: "2026-12-04",
     summary: "Autocomplete: with `openOnFocus`, the list opens when a dialog puts the focus in the field, and on a press in a field that has the focus.",
     changes: [
       c("fixed", "[Autocomplete](autocomplete): with `openOnFocus`, the list now also opens when a dialog puts the focus in the field as it opens, and on a press in the field that already has the focus. Before, the person saw no suggestions there until they typed or pressed Down. A later focus by code (a return to the browser tab, a form that moves the focus to a field with an error) still does not open the list."),
