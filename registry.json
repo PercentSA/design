@@ -2596,7 +2596,9 @@
         "lucide-react"
       ],
       "registryDependencies": [
+        "@percentsa/button-class",
         "@percentsa/cn",
+        "@percentsa/menus",
         "@percentsa/provider"
       ],
       "files": [
@@ -2940,7 +2942,7 @@
       "name": "provider",
       "type": "registry:ui",
       "title": "PercentProvider",
-      "description": "@percentsa/ui: PercentProvider, useLang, useDir, useStrings, useLinkComponent, useText, useHourCycle, useAgoForm, useBrand, usePendingHref",
+      "description": "@percentsa/ui: PercentProvider, useLang, useDir, useStrings, useLinkComponent, useText, useHourCycle, useOtherYearForm, useAgoForm, useBrand, usePendingHref",
       "dependencies": [
         "radix-ui"
       ],
@@ -2965,6 +2967,7 @@
           "useLinkComponent",
           "useText",
           "useHourCycle",
+          "useOtherYearForm",
           "useAgoForm",
           "useBrand",
           "usePendingHref"
