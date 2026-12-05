@@ -2408,6 +2408,7 @@
         "@percentsa/autocomplete",
         "@percentsa/cn",
         "@percentsa/feedback",
+        "@percentsa/field",
         "@percentsa/provider"
       ],
       "files": [
