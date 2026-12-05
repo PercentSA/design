@@ -17,8 +17,8 @@ export const pages: DocPage[] = [
     "data",
     "Timeline",
     ["TimelineExample", "TimelineStepsExample"],
-    "Events or steps in order, with the line on the start side. A step can show its state, its duration and a detail. A failed step opens to show its detail.",
-    "أحداث أو خطوات بالترتيب، والخط على جهة البداية. تعرض الخطوة حالتها ومدتها وتفاصيلها. الخطوة الفاشلة تفتح لتعرض تفاصيلها.",
+    "Events or steps in order, with the line on the start side. A step can show its state, its duration, a detail and a menu of actions (`actions`). A failed step opens to show its detail.",
+    "أحداث أو خطوات بالترتيب، والخط على جهة البداية. تعرض الخطوة حالتها ومدتها وتفاصيلها وقائمة إجراءات (`actions`). الخطوة الفاشلة تفتح لتعرض تفاصيلها.",
   ),
   p(
     "usage-meter",

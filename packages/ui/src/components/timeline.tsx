@@ -77,6 +77,10 @@ function Step({ item, next, last, onSelect }: { item: TimelineItem; next?: Timel
   const hasDetail = item.detail != null && item.detail !== false && item.detail !== "";
   const status = item.status;
   const word = status && status in WORD ? s[WORD[status as keyof typeof WORD]] : undefined;
+  const hasActions = !!item.actions && item.actions.length > 0;
+  const shownWord = !!word && status! in SHOWN;
+  // The title gets an id only for the actions button name, so a step without actions renders as in 0.26.4.
+  const titleId = hasActions ? `${id}t` : undefined;
   const titleClass = cn("text-sm font-medium", status === "next" || status === "waiting" || status === "skipped" ? "text-fg-3" : "text-fg");
   return (
     <li data-status={status} aria-current={status === "current" ? "step" : undefined} className="grid grid-cols-[0.75rem_1fr] gap-x-4">
@@ -88,26 +92,29 @@ function Step({ item, next, last, onSelect }: { item: TimelineItem; next?: Timel
         {item.time != null && <span className="text-xs text-fg-3 tabular-nums">{item.time}</span>}
         <div className="flex items-baseline justify-between gap-4">
           {onSelect ? (
-            <button type="button" id={`${id}t`} onClick={() => onSelect(item.id)} className={cn(titleClass, "min-h-6 text-start hover:underline")}>
+            <button type="button" id={titleId} onClick={() => onSelect(item.id)} className={cn(titleClass, "min-h-6 text-start hover:underline")}>
               {item.title}
             </button>
           ) : (
-            <span id={`${id}t`} className={titleClass}>
+            <span id={titleId} className={titleClass}>
               {item.title}
             </span>
           )}
-          {word && status! in SHOWN && (
+          {shownWord && (
             <span aria-hidden="true" className={cn("ms-auto shrink-0 text-xs", SHOWN[status as keyof typeof SHOWN])}>
               {word}
             </span>
           )}
-          {item.duration != null && <span className="shrink-0 text-xs text-fg-3 tabular-nums">{item.duration}</span>}
-          {item.actions && item.actions.length > 0 && (
+          {item.duration != null && (
+            // With actions, the duration goes to the end next to the button (the shown word has the end margin when it shows).
+            <span className={cn("shrink-0 text-xs text-fg-3 tabular-nums", hasActions && !shownWord && "ms-auto")}>{item.duration}</span>
+          )}
+          {hasActions && (
             <DropdownMenu
               align="end"
-              items={item.actions}
+              items={item.actions!}
               trigger={
-                <button type="button" aria-labelledby={`${id}a ${id}t`} className={cn(buttonClass("ghost", "sm", true), "self-center")}>
+                <button type="button" aria-labelledby={`${id}a ${id}t`} className={cn(buttonClass("ghost", "sm", true), "-my-1.5 self-center")}>
                   <span id={`${id}a`} className="sr-only">
                     {s.moreActions}
                   </span>

@@ -52,7 +52,7 @@ export function TimelineStepsExample() {
     <Timeline
       onSelect={setSelected}
       items={[
-        { id: "clone", title: t("Clone", "استنساخ"), status: "done", duration: t("4 s", "4 ث") },
+        { id: "clone", title: t("Clone", "استنساخ"), status: "done", duration: t("4 s", "4 ث"), actions: [{ label: t("Copy link", "نسخ الرابط") }] },
         {
           id: "build",
           title: t("Build", "بناء"),
