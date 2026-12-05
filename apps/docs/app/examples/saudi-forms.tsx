@@ -37,14 +37,17 @@ import {
 } from "@percentsa/ui";
 import { useT } from "~/lib/t";
 
+// A stored number from outside the six countries: it shows no issue until it is edited.
+const SAVED_PHONE = "+44 20 7946 0958";
+
 export function PhoneInputExample() {
   const t = useT();
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(SAVED_PHONE);
   const [country, setCountry] = useState<PhoneCountryCode>("SA");
   return (
     <Stack gap={3} className="w-full max-w-sm">
       <Field label={t("Mobile number", "رقم الجوال")}>
-        <PhoneInput value={draft} onValueChange={setDraft} country={country} onCountryChange={setCountry} />
+        <PhoneInput value={draft} onValueChange={setDraft} savedValue={SAVED_PHONE} country={country} onCountryChange={setCountry} />
       </Field>
       <Text size="sm" tone="subtle">
         {t("Stored as: ", "يُحفظ كالتالي: ")}

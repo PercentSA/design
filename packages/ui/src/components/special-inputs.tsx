@@ -293,10 +293,13 @@ export function PhoneInput({
   country,
   onCountryChange,
   countryName,
+  savedValue,
   className,
   ...props
 }: InputProps & {
   value: string;
+  /** The stored number: while `value` equals it, no issue shows (a stored number outside the six countries stays quiet until it is edited). */
+  savedValue?: string;
   onValueChange: (draft: string) => void;
   country: PhoneCountryCode;
   onCountryChange: (code: PhoneCountryCode) => void;
@@ -308,7 +311,7 @@ export function PhoneInput({
   const issueId = useId();
   const [touched, setTouched] = useState(false);
   const c = getPhoneCountry(country);
-  const issue = touched ? getPhoneIssue(value, c) : null;
+  const issue = touched && value !== savedValue ? getPhoneIssue(value, c) : null;
   const countryField = countryName ?? (props.name && `${props.name}-country`);
   return (
     <div className={cn("grid content-start gap-2.5", className)}>
