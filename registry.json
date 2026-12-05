@@ -2400,6 +2400,30 @@
       }
     },
     {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "TagInput",
+      "description": "@percentsa/ui: TagInput",
+      "registryDependencies": [
+        "@percentsa/autocomplete",
+        "@percentsa/cn",
+        "@percentsa/feedback",
+        "@percentsa/provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/tag-input.tsx",
+          "type": "registry:ui",
+          "target": "components/percent/ui/components/tag-input.tsx"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "TagInput"
+        ]
+      }
+    },
+    {
       "name": "text",
       "type": "registry:ui",
       "title": "Display, Heading, Text, Label",

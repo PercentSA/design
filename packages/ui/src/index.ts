@@ -64,6 +64,7 @@ export { CrInput, DigitsInput, IbanInput, MoneyInput, NationalIdInput, NumberInp
 export { Combobox, type ComboboxOption } from "./components/combobox";
 export { Autocomplete, type AutocompleteProps } from "./components/autocomplete";
 export type { AutocompleteSuggestion } from "./components/autocomplete-match";
+export { TagInput, type TagInputProps } from "./components/tag-input";
 export { FileDrop } from "./components/file-drop";
 export { ImageField } from "./components/image-field";
 export { acceptsFile, formatFileSize } from "./lib/files";
