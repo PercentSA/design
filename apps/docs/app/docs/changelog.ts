@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.27.0",
-    date: null,
+    date: "2026-12-05",
     summary: "New TagInput. DatePicker can clear a date, Select has a \"no value\" item, Timeline items have actions, PhoneInput keeps an old stored number quiet, FieldsSheet fields take maxLength, and dates of another year can show in words.",
     changes: [
       c("new", "[TagInput](tag-input): a short list of free-text values with suggestions (names of people, labels). Enter, a chosen suggestion or leaving the field adds the text; a value already in the list (case, accents and Arabic letter forms do not count) is not added again or suggested. Each value shows as a `Tag` with a remove button. `max` makes the input read-only at the limit, `required` needs at least one value, `name` posts one hidden input per value, and a screen reader hears \"Added …\" and \"Removed …\"."),
