@@ -17,6 +17,20 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.27.0",
+    date: null,
+    summary: "New TagInput. DatePicker can clear a date, Select has a \"no value\" item, Timeline items have actions, PhoneInput keeps an old stored number quiet, FieldsSheet fields take maxLength, and dates of another year can show in words.",
+    changes: [
+      c("new", "[TagInput](tag-input): a short list of free-text values with suggestions (names of people, labels). Enter, a chosen suggestion or leaving the field adds the text; a value already in the list is not added again or suggested. Each value shows as a `Tag` with a remove button. `max` makes the input read-only at the limit, `required` needs at least one value, `name` posts one hidden input per value, and a screen reader hears \"Added …\" and \"Removed …\"."),
+      c("better", "DatePicker: `onClear` shows a clear button at the end of the field when a date is set, as in `DateRangePicker`. With a field label, the button name has the label too (\"Clear date Start date\"), also in `DateRangePicker`."),
+      c("better", "Select: `emptyLabel` adds a first item for \"no value\": the value `\"\"` shows it, and choosing it gives `\"\"`."),
+      c("better", "PhoneInput: `savedValue` is the stored number. While the text is the same as it, no issue shows, so an old number from outside the six countries stays quiet until the person edits it."),
+      c("better", "FieldsSheet: a field takes `maxLength`."),
+      c("better", "Timeline: an item takes `actions`: a \"More actions\" menu at the end of its title row."),
+      c("better", "TimeText: `otherYearForm=\"words\"` (on TimeText, formatDateTime or PercentProvider) shows a date of another year as \"28 February 2027\", not \"28/02/2027\", so a column of dates has one form. The default stays `\"numeric\"`."),
+    ],
+  },
+  {
     version: "0.26.4",
     date: "2026-12-04",
     summary: "FieldsSheet: a suggestion field opens its list when it gets the focus, also when the sheet opens.",
