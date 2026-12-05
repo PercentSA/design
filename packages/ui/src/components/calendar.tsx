@@ -245,6 +245,13 @@ export function Calendar(props: (CalendarProps & { mode?: "single" }) | RangeCal
   );
 }
 
+// One look for the clear button of DatePicker and DateRangePicker.
+const clearButtonClass = (size: "sm" | "md") =>
+  cn(
+    "absolute end-1.5 top-1/2 grid -translate-y-1/2 place-items-center rounded-pill text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4",
+    size === "sm" ? "size-7" : "size-8",
+  );
+
 // Grid pattern: focus starts on the chosen day (or today), not on the month buttons.
 const focusDay = (e: Event) => {
   e.preventDefault();
@@ -262,10 +269,13 @@ export function DatePicker({
   max,
   weekStart,
   fixedCalendar,
+  onClear,
   className,
   ...props
 }: Omit<CalendarProps, "calendar" | "onCalendarChange" | "className"> & {
   name?: string;
+  /** Shows a clear button at the end of the field while a date is set. */
+  onClear?: () => void;
   placeholder?: string;
   className?: string;
 } & Pick<ComponentProps<"button">, "id" | "aria-describedby" | "aria-invalid" | "disabled" | "form">) {
@@ -274,19 +284,22 @@ export function DatePicker({
   const valueId = useId();
   const [open, setOpen] = useState(false);
   const [calendar, setCalendar] = useState(defaultCalendar);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const { required, ...trigger } = useFieldControl<typeof props & { required?: boolean }>(props);
   // The field label names the trigger and hides its text, so the date is read as its description.
   const labelled = !!useFieldLabelId();
-  return (
+  const clearable = !!(onClear && value);
+  const picker = (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
+        ref={triggerRef}
         {...trigger}
         aria-describedby={[labelled ? valueId : undefined, trigger["aria-describedby"]].filter(Boolean).join(" ") || undefined}
         aria-required={required || undefined}
-        className={cn(TEXT_BOX, "flex items-center justify-between gap-2 text-start", className)}
+        className={cn(TEXT_BOX, "flex items-center justify-between gap-2 text-start", clearable && "pe-11", className)}
       >
         <span id={valueId} className={cn(!value && "text-fg-3")}>{value ? formatDate(fromPlain(value), { lang, calendar }) : (placeholder ?? s.chooseDate)}</span>
-        <CalendarDays aria-hidden className="size-4 shrink-0 text-fg-3" />
+        {!clearable && <CalendarDays aria-hidden className="size-4 shrink-0 text-fg-3" />}
       </Popover.Trigger>
       {name && <input type="hidden" name={name} value={value ?? ""} form={props.form} disabled={props.disabled} />}
       <Popover.Portal>
@@ -312,6 +325,26 @@ export function DatePicker({
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+  );
+  if (!onClear) return picker;
+  return (
+    <div className="relative">
+      {picker}
+      {clearable && (
+        <button
+          type="button"
+          aria-label={s.clearDate}
+          disabled={props.disabled}
+          onClick={() => {
+            onClear();
+            triggerRef.current?.focus();
+          }}
+          className={clearButtonClass("md")}
+        >
+          <X aria-hidden />
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -431,10 +464,7 @@ export function DateRangePicker({
             onValueChange({ from: null, to: null });
             triggerRef.current?.focus();
           }}
-          className={cn(
-            "absolute end-1.5 top-1/2 grid -translate-y-1/2 place-items-center rounded-pill text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4",
-            size === "sm" ? "size-7" : "size-8",
-          )}
+          className={clearButtonClass(size)}
         >
           <X aria-hidden />
         </button>

@@ -185,7 +185,7 @@ export function DatePickerExample() {
   const [day, setDay] = useState<PlainDate | null>(null);
   return (
     <Field label={t("Start date", "تاريخ البدء")} className="w-full max-w-xs">
-      <DatePicker value={day} onValueChange={setDay} name="start" />
+      <DatePicker value={day} onValueChange={setDay} onClear={() => setDay(null)} name="start" />
     </Field>
   );
 }
