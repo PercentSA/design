@@ -64,7 +64,7 @@ export function TimelineStepsExample() {
             </pre>
           ),
         },
-        { id: "start", title: t("Start", "تشغيل"), status: "skipped" },
+        { id: "start", title: t("Start", "تشغيل"), status: "skipped", actions: [{ label: t("Run again", "تشغيل مرة أخرى") }, { label: t("Copy link", "نسخ الرابط") }] },
         { id: "check", title: t("Check", "فحص"), status: "waiting" },
       ]}
     />

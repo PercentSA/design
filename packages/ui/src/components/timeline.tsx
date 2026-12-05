@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Ellipsis } from "lucide-react";
+import { buttonClass } from "./button-class";
+import { DropdownMenu, type MenuItem } from "./menus";
 import { cn } from "../lib/cn";
 import { useStrings } from "../provider";
 
@@ -19,6 +21,8 @@ export type TimelineItem = {
   detail?: ReactNode;
   /** Start state of the detail. When not given, a failed step starts open. */
   open?: boolean;
+  /** A menu at the end of the title row, behind a "More actions" button. An empty list shows no button. */
+  actions?: MenuItem[];
 };
 
 const DOT = {
@@ -84,11 +88,13 @@ function Step({ item, next, last, onSelect }: { item: TimelineItem; next?: Timel
         {item.time != null && <span className="text-xs text-fg-3 tabular-nums">{item.time}</span>}
         <div className="flex items-baseline justify-between gap-4">
           {onSelect ? (
-            <button type="button" onClick={() => onSelect(item.id)} className={cn(titleClass, "min-h-6 text-start hover:underline")}>
+            <button type="button" id={`${id}t`} onClick={() => onSelect(item.id)} className={cn(titleClass, "min-h-6 text-start hover:underline")}>
               {item.title}
             </button>
           ) : (
-            <span className={titleClass}>{item.title}</span>
+            <span id={`${id}t`} className={titleClass}>
+              {item.title}
+            </span>
           )}
           {word && status! in SHOWN && (
             <span aria-hidden="true" className={cn("ms-auto shrink-0 text-xs", SHOWN[status as keyof typeof SHOWN])}>
@@ -96,6 +102,20 @@ function Step({ item, next, last, onSelect }: { item: TimelineItem; next?: Timel
             </span>
           )}
           {item.duration != null && <span className="shrink-0 text-xs text-fg-3 tabular-nums">{item.duration}</span>}
+          {item.actions && item.actions.length > 0 && (
+            <DropdownMenu
+              align="end"
+              items={item.actions}
+              trigger={
+                <button type="button" aria-labelledby={`${id}a ${id}t`} className={cn(buttonClass("ghost", "sm", true), "self-center")}>
+                  <span id={`${id}a`} className="sr-only">
+                    {s.moreActions}
+                  </span>
+                  <Ellipsis aria-hidden />
+                </button>
+              }
+            />
+          )}
         </div>
         {word && <span className="sr-only">{word}</span>}
         {item.description && <span className="text-sm text-fg-2">{item.description}</span>}
