@@ -2,6 +2,17 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.27.1
+
+### Fixed
+
+- Autocomplete, TagInput and Combobox: after the focus passed through the list of the field, Tab or Shift+Tab could leave an open sheet or dialog and go to the page behind it (Shift+Tab from a first field with the list open; quick Tab presses right after the list closed). The list no longer has a focus trap of its own, so the trap of the sheet or dialog stays on. Escape, a press outside and the wheel scroll of the list work as before. FieldsSheet suggestion fields get the fix through Autocomplete.
+- Tag: the focus ring of the remove button no longer covers the end of a short label.
+
+### Changed
+
+- `radix-ui` is now an exact dependency (`1.8.1`, was `^1.8.1`): the list of a text field uses parts of `radix-ui/internal`, and a test fails before a release when a Radix update changes them. An app with its own `radix-ui` at another version gets a second copy for its own parts; the design-system parts use one copy. Copy-in registry items now name the exact version of each dependency that the package pins.
+
 ## 0.27.0
 
 ### New

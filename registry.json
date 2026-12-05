@@ -9,15 +9,15 @@
       "title": "CodeEditor, CodeDiff",
       "description": "@percentsa/ui: CodeEditor, CodeDiff",
       "dependencies": [
-        "@codemirror/commands",
-        "@codemirror/lang-yaml",
-        "@codemirror/language",
-        "@codemirror/lint",
-        "@codemirror/merge",
-        "@codemirror/search",
-        "@codemirror/state",
-        "@codemirror/view",
-        "@lezer/highlight"
+        "@codemirror/commands@6.11.1",
+        "@codemirror/lang-yaml@6.1.3",
+        "@codemirror/language@6.13.1",
+        "@codemirror/lint@6.9.7",
+        "@codemirror/merge@6.12.3",
+        "@codemirror/search@6.7.2",
+        "@codemirror/state@6.7.6",
+        "@codemirror/view@6.43.15",
+        "@lezer/highlight@1.2.5"
       ],
       "registryDependencies": [
         "@percentsa/cn",
@@ -45,7 +45,7 @@
       "description": "@percentsa/ui: Accordion",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/cn"
@@ -97,7 +97,7 @@
       "description": "@percentsa/ui: ActionDialog",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/actions",
@@ -132,7 +132,7 @@
       "description": "@percentsa/ui: Button, ButtonGroup, Toggle, SegmentedControl, ToggleGroup, CopyButton, BackToTop",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/button-class",
@@ -289,12 +289,10 @@
       "type": "registry:ui",
       "title": "Autocomplete",
       "description": "@percentsa/ui: Autocomplete",
-      "dependencies": [
-        "radix-ui"
-      ],
       "registryDependencies": [
         "@percentsa/autocomplete-match",
         "@percentsa/cn",
+        "@percentsa/field-list",
         "@percentsa/input-classes",
         "@percentsa/inputs",
         "@percentsa/provider"
@@ -318,7 +316,7 @@
       "title": "Avatar, AvatarGroup",
       "description": "@percentsa/ui: Avatar, AvatarGroup",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/cn",
@@ -447,7 +445,7 @@
       "description": "@percentsa/ui: Calendar, DatePicker, DateRangePicker",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/actions",
@@ -734,7 +732,7 @@
       "description": "@percentsa/ui: Checkbox, Switch, RadioGroup, ChipGroup, ChoiceCardGroup",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/cn"
@@ -786,7 +784,7 @@
       "description": "@percentsa/ui: ColumnsMenu",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/actions",
@@ -813,11 +811,11 @@
       "title": "Combobox",
       "description": "@percentsa/ui: Combobox",
       "dependencies": [
-        "lucide-react",
-        "radix-ui"
+        "lucide-react"
       ],
       "registryDependencies": [
         "@percentsa/cn",
+        "@percentsa/field-list",
         "@percentsa/input-classes",
         "@percentsa/inputs",
         "@percentsa/provider",
@@ -843,7 +841,7 @@
       "description": "@percentsa/ui: useCommandShortcut, CommandPalette",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/cn",
@@ -1011,7 +1009,7 @@
       "description": "@percentsa/ui: Alert, Badge, Tag, StatusBadge, StatusDot, Progress, ProgressRing, Skeleton, EmptyState, NotFound, Forbidden",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/actions",
@@ -1041,6 +1039,30 @@
           "EmptyState",
           "NotFound",
           "Forbidden"
+        ]
+      }
+    },
+    {
+      "name": "field-list",
+      "type": "registry:ui",
+      "title": "FieldList",
+      "description": "@percentsa/ui: FieldList",
+      "dependencies": [
+        "radix-ui@1.8.1"
+      ],
+      "registryDependencies": [
+        "@percentsa/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/field-list.tsx",
+          "type": "registry:ui",
+          "target": "components/percent/ui/components/field-list.tsx"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "FieldList"
         ]
       }
     },
@@ -1133,7 +1155,7 @@
       "description": "@percentsa/ui: FilterBar",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/actions",
@@ -1284,7 +1306,7 @@
       "description": "@percentsa/ui: Input, Textarea, Select, Slider",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/cn",
@@ -1429,7 +1451,7 @@
       "title": "Container, Section, Stack, Inline",
       "description": "@percentsa/ui: Container, Section, Stack, Inline, Grid, Split, DetailLayout, AspectRatio, Separator, ScrollArea, Surface, Bleed",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/cn",
@@ -1637,7 +1659,7 @@
       "title": "DropdownMenu, ContextMenu",
       "description": "@percentsa/ui: DropdownMenu, ContextMenu",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/cn",
@@ -1693,7 +1715,7 @@
       "description": "@percentsa/ui: SkipLink, Tabs, Breadcrumbs, Pagination, Steps",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/cn",
@@ -1748,7 +1770,7 @@
       "title": "OnceValueDialog",
       "description": "@percentsa/ui: OnceValueDialog",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/actions",
@@ -1801,7 +1823,7 @@
       "description": "@percentsa/ui: Dialog, DialogClose, AlertDialog, SIDE, Sheet, Popover, HoverCard, Tooltip",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/actions",
@@ -2265,7 +2287,7 @@
       "description": "@percentsa/ui: reformat, PasswordInput, useSearchInputProps, SearchInput, NumberInput, UnitInput, MoneyInput, IbanInput, NationalIdInput, CrInput, VatInput, OtpInput, PhoneInput, DigitsInput",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/cn",
@@ -2432,7 +2454,7 @@
       "description": "@percentsa/ui: Display, Heading, Text, Label, Link, Code, Kbd, Blockquote, Prose, Highlight, FormattedNumber",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/cn",
@@ -2647,7 +2669,7 @@
       "description": "@percentsa/ui: toast, dismissToast, Toaster",
       "dependencies": [
         "lucide-react",
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/button-class",
@@ -2748,7 +2770,7 @@
       "title": "VisuallyHidden, LiveRegion",
       "description": "@percentsa/ui: VisuallyHidden, LiveRegion, useMediaQuery, useReducedMotion",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "files": [
         {
@@ -2970,7 +2992,7 @@
       "title": "PercentProvider",
       "description": "@percentsa/ui: PercentProvider, useLang, useDir, useStrings, useLinkComponent, useText, useHourCycle, useOtherYearForm, useAgoForm, useBrand, usePendingHref",
       "dependencies": [
-        "radix-ui"
+        "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/localized",

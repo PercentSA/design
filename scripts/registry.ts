@@ -15,6 +15,7 @@ const PKGS = ["ui", "motion"] as const;
 type Pkg = (typeof PKGS)[number];
 
 type FileInfo = { pkg: Pkg; rel: string; path: string; content: string };
+const DEPS = Object.fromEntries(PKGS.map((pkg) => [pkg, (JSON.parse(readFileSync(join(ROOT, "packages", pkg, "package.json"), "utf8")).dependencies ?? {}) as Record<string, string>])) as Record<Pkg, Record<string, string>>;
 type Item = {
   name: string;
   type: "registry:ui" | "registry:lib" | "registry:file";
@@ -67,7 +68,11 @@ const target = (pkg: Pkg, rel: string) => `components/percent/${pkg}/${rel}`;
 const items: Item[] = files.map((f) => {
   const imports = [...f.content.matchAll(/(?:from|import) "([^"]+)"/g)].map((m) => m[1]!);
   const local = [...new Set(imports.filter((s) => s.startsWith(".")).map((s) => nameOf.get(resolveImport(f, s))!))].sort();
-  const npm = [...new Set(imports.filter((s) => !s.startsWith(".") && !/^react(-dom)?(\/|$)/.test(s)))].sort();
+  // The dependency is the package: "radix-ui/internal" installs as "radix-ui".
+  const npm = [...new Set(imports.filter((s) => !s.startsWith(".") && !/^react(-dom)?(\/|$)/.test(s)).map((s) => s.split("/").slice(0, s.startsWith("@") ? 2 : 1).join("/")))]
+    // an exact version in the package (radix-ui: its internal path) goes with the name, so a copy gets the tested version
+    .map((name) => (/^\d/.test(DEPS[f.pkg][name] ?? "") ? `${name}@${DEPS[f.pkg][name]}` : name))
+    .sort();
   const exports = exportsOf(f.content);
   const isUi = f.rel.endsWith(".tsx");
   const type = isUi ? "registry:ui" : "registry:lib";

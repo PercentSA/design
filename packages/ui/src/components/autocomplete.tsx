@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
-import { Popover } from "radix-ui";
 import { cn } from "../lib/cn";
 import { useStrings, useText } from "../provider";
 import { boldRange, matchSuggestions, type AutocompleteSuggestion } from "./autocomplete-match";
+import { FieldList } from "./field-list";
 import { Input } from "./inputs";
 import { MENU_ITEM, MONO_INPUT, inView } from "./input-classes";
 
@@ -154,124 +154,115 @@ export function Autocomplete({
 
   return (
     <>
-      <Popover.Root open={expanded} onOpenChange={(o) => !o && close()}>
-        <Popover.Anchor virtualRef={anchorEl} />
-        <Input
-          {...(mono ? MONO_INPUT : {})}
-          {...props}
-          start={start}
-          ref={(el) => {
-            inputEl.current = el;
-            anchorEl.current = start ? (el?.parentElement ?? el) : el;
-            if (typeof ref === "function") return ref(el);
-            if (ref) ref.current = el;
-          }}
-          className={cn(mono && "font-mono", className)}
-          role="combobox"
-          aria-expanded={expanded}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={expanded && active >= 0 && active < shown.length ? `${listId}-${active}` : undefined}
-          autoComplete="off"
-          value={text}
-          onChange={(e) => {
-            pendingCursor.current = null;
-            const at = e.target.selectionStart ?? e.target.value.length;
-            const r = token ? token(e.target.value, at) : { start: 0, end: e.target.value.length };
-            setCursor(at);
+      <Input
+        {...(mono ? MONO_INPUT : {})}
+        {...props}
+        start={start}
+        ref={(el) => {
+          inputEl.current = el;
+          anchorEl.current = start ? (el?.parentElement ?? el) : el;
+          if (typeof ref === "function") return ref(el);
+          if (ref) ref.current = el;
+        }}
+        className={cn(mono && "font-mono", className)}
+        role="combobox"
+        aria-expanded={expanded}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={expanded && active >= 0 && active < shown.length ? `${listId}-${active}` : undefined}
+        autoComplete="off"
+        value={text}
+        onChange={(e) => {
+          pendingCursor.current = null;
+          const at = e.target.selectionStart ?? e.target.value.length;
+          const r = token ? token(e.target.value, at) : { start: 0, end: e.target.value.length };
+          setCursor(at);
+          setActive(-1);
+          setOpen(true);
+          onValueChange(e.target.value);
+          if (r) onQueryChange?.(e.target.value.slice(r.start, r.end));
+        }}
+        onPointerDown={(e) => {
+          // A press in the field that already has the cursor opens the list too.
+          if (openOnFocus && document.activeElement === e.currentTarget && !props.readOnly) setOpen(true);
+          props.onPointerDown?.(e);
+        }}
+        onClick={(e) => {
+          setCursor(e.currentTarget.selectionStart);
+          props.onClick?.(e);
+        }}
+        onKeyUp={(e) => {
+          setCursor(e.currentTarget.selectionStart);
+          props.onKeyUp?.(e);
+        }}
+        onFocus={(e) => {
+          if (openOnFocus && userFocus.current && !props.readOnly) {
+            setCursor(e.currentTarget.selectionStart);
             setActive(-1);
             setOpen(true);
-            onValueChange(e.target.value);
-            if (r) onQueryChange?.(e.target.value.slice(r.start, r.end));
-          }}
-          onPointerDown={(e) => {
-            // A press in the field that already has the cursor opens the list too.
-            if (openOnFocus && document.activeElement === e.currentTarget && !props.readOnly) setOpen(true);
-            props.onPointerDown?.(e);
-          }}
-          onClick={(e) => {
-            setCursor(e.currentTarget.selectionStart);
-            props.onClick?.(e);
-          }}
-          onKeyUp={(e) => {
-            setCursor(e.currentTarget.selectionStart);
-            props.onKeyUp?.(e);
-          }}
-          onFocus={(e) => {
-            if (openOnFocus && userFocus.current && !props.readOnly) {
-              setCursor(e.currentTarget.selectionStart);
-              setActive(-1);
+          }
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          close();
+          props.onBlur?.(e);
+        }}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return props.onKeyDown?.(e);
+          const down = e.key === "ArrowDown";
+          if ((down || e.key === "ArrowUp") && hasContent) {
+            if (!expanded) {
               setOpen(true);
-            }
-            props.onFocus?.(e);
-          }}
-          onBlur={(e) => {
+              setActive(e.altKey || !shown.length ? -1 : down ? 0 : shown.length - 1);
+            } else if (shown.length) move(down ? 1 : -1);
+          } else if (e.key === "Enter" && expanded && shown[active]) choose(shown[active]);
+          else if (e.key === "Enter" && expanded) {
+            // No highlight: the text stays and the form submits.
             close();
-            props.onBlur?.(e);
-          }}
-          onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing || e.keyCode === 229) return props.onKeyDown?.(e);
-            const down = e.key === "ArrowDown";
-            if ((down || e.key === "ArrowUp") && hasContent) {
-              if (!expanded) {
-                setOpen(true);
-                setActive(e.altKey || !shown.length ? -1 : down ? 0 : shown.length - 1);
-              } else if (shown.length) move(down ? 1 : -1);
-            } else if (e.key === "Enter" && expanded && shown[active]) choose(shown[active]);
-            else if (e.key === "Enter" && expanded) {
-              // No highlight: the text stays and the form submits.
-              close();
-              return props.onKeyDown?.(e);
-            }
-            else if (e.key === "Escape" && expanded) close();
-            else {
-              if (e.key === "Tab") close();
-              return props.onKeyDown?.(e);
-            }
-            e.preventDefault();
-          }}
-        />
-        <Popover.Portal>
-          <Popover.Content
-            id={listId}
-            role="listbox"
-            aria-busy={loading || undefined}
-            align="start"
-            sideOffset={6}
-            // Focus stays in the input; the list is pointed at with aria-activedescendant.
-            onOpenAutoFocus={(e) => e.preventDefault()}
-            onCloseAutoFocus={(e) => e.preventDefault()}
-            onInteractOutside={(e) => inputEl.current?.contains(e.target as Node) && e.preventDefault()}
-            // Keep focus in the input, so a click on a row or on the list padding does not close the list.
-            onMouseDown={(e) => e.preventDefault()}
-            // The list stays above a phone keyboard: Radix measures the room that is left.
-            className="z-(--p-z-overlay) max-h-[min(18rem,var(--radix-popover-content-available-height))] w-(--radix-popover-trigger-width) overflow-auto rounded-field border border-line bg-surface-2 p-1.5 shadow-overlay"
-          >
-            {loading && <div className="px-3 py-2 text-sm text-fg-3">{t(s.searching)}</div>}
-            {!loading && unavailable && <div className="px-3 py-2 text-sm text-fg-3">{typeof unavailable === "string" ? unavailable : t(s.suggestionsUnavailable)}</div>}
-            {emptyRow !== undefined && <div className="px-3 py-2 text-sm text-fg-3">{emptyRow}</div>}
-            {shown.map((row, i) => (
-              <div
-                key={i}
-                id={`${listId}-${i}`}
-                role="option"
-                aria-selected={i === active}
-                data-highlighted={i === active ? "" : undefined}
-                ref={i === active ? inView : undefined}
-                className={cn(MENU_ITEM, "pe-3")}
-                onMouseMove={() => setActive(i)}
-                onClick={() => choose(row)}
-              >
-                <span className={cn("min-w-0 flex-1 truncate", mono && "font-mono")} dir={mono ? "ltr" : undefined}>
-                  {bold(row.label ?? row.value)}
-                </span>
-                {row.detail && <span className="shrink-0 text-fg-3 [[data-highlighted]_&]:text-fg-2">{row.detail}</span>}
-              </div>
-            ))}
-            {matches.length > shown.length && <div className="px-3 py-2 text-sm text-fg-3">{t(s.typeToNarrow(matches.length - shown.length))}</div>}
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
+            return props.onKeyDown?.(e);
+          }
+          else if (e.key === "Escape" && expanded) close();
+          else {
+            if (e.key === "Tab") close();
+            return props.onKeyDown?.(e);
+          }
+          e.preventDefault();
+        }}
+      />
+      {expanded && (
+        <FieldList
+          anchor={anchorEl}
+          onClose={close}
+          id={listId}
+          role="listbox"
+          aria-busy={loading || undefined}
+          // The list stays above a phone keyboard: Radix measures the room that is left.
+          className="max-h-[min(18rem,var(--radix-popper-available-height))]"
+        >
+          {loading && <div className="px-3 py-2 text-sm text-fg-3">{t(s.searching)}</div>}
+          {!loading && unavailable && <div className="px-3 py-2 text-sm text-fg-3">{typeof unavailable === "string" ? unavailable : t(s.suggestionsUnavailable)}</div>}
+          {emptyRow !== undefined && <div className="px-3 py-2 text-sm text-fg-3">{emptyRow}</div>}
+          {shown.map((row, i) => (
+            <div
+              key={i}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={i === active}
+              data-highlighted={i === active ? "" : undefined}
+              ref={i === active ? inView : undefined}
+              className={cn(MENU_ITEM, "pe-3")}
+              onMouseMove={() => setActive(i)}
+              onClick={() => choose(row)}
+            >
+              <span className={cn("min-w-0 flex-1 truncate", mono && "font-mono")} dir={mono ? "ltr" : undefined}>
+                {bold(row.label ?? row.value)}
+              </span>
+              {row.detail && <span className="shrink-0 text-fg-3 [[data-highlighted]_&]:text-fg-2">{row.detail}</span>}
+            </div>
+          ))}
+          {matches.length > shown.length && <div className="px-3 py-2 text-sm text-fg-3">{t(s.typeToNarrow(matches.length - shown.length))}</div>}
+        </FieldList>
+      )}
       <span role="status" className="sr-only">
         {announced}
       </span>
