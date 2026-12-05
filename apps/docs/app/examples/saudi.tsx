@@ -102,6 +102,7 @@ export function TimeText24Example() {
       <TimeText value="2026-09-27T12:05:00Z" now={NOW} hourCycle="h23" />
       <TimeText value="2026-09-26T18:30:00Z" now={NOW} hourCycle="h23" />
       <TimeText value="2026-09-27T12:40:00Z" ago now={NOW} agoForm="short" />
+      <TimeText value="2027-02-28" now={NOW} otherYearForm="words" />
     </Stack>
   );
 }

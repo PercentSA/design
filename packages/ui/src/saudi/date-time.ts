@@ -8,6 +8,8 @@ type Kind = "instant" | "date" | "time";
 export type HourCycle = "h12" | "h23";
 /** "5 minutes ago" or "5 min ago" (English only). */
 export type AgoForm = "long" | "short";
+/** A day or time of another year: "28/02/2027" or "28 February 2027". */
+export type OtherYearForm = "numeric" | "words";
 
 const ZONE = "Asia/Riyadh";
 const DAY = 86_400_000;
@@ -64,7 +66,7 @@ function clock(date: Date, lang: Lang, timeZone: string, h23 = false) {
 /**
  * A date or time in Riyadh time (or `timeZone`), 12-hour clock (`hourCycle: "h23"`: 24-hour, "15:45", no day-period word), Western digits, Gregorian calendar.
  * `short`: today "3:45 PM", yesterday and tomorrow "Yesterday 3:45 PM", this year "12 September, 3:45 PM",
- * other years "12/09/2025". `full`: "Sunday 27 September 2026, 3:45:12 PM". `numeric`: "27/09/2026".
+ * other years "12/09/2025" (`otherYearForm: "words"`: "12 September 2025"). `full`: "Sunday 27 September 2026, 3:45:12 PM". `numeric`: "27/09/2026".
  * `kind="time"` (short style): the clock only, "3:45 PM". `export`: "2026-09-27 15:45" (24 h, sortable). A calendar day (`kind="date"`, or a "YYYY-MM-DD" string) has no time.
  * `inSentence`: the day word starts with a lower-case letter ("until tomorrow 3:45 PM"); Arabic and other forms do not change.
  * A date-time string without a zone is read as UTC. Empty or bad input gives "".
@@ -80,7 +82,8 @@ export function formatDateTime(
     strings = STRINGS[lang],
     hourCycle = "h12",
     inSentence = false,
-  }: { lang?: Lang; kind?: Kind; style?: DateTimeStyle; now?: Date; timeZone?: string; strings?: Strings; hourCycle?: HourCycle; inSentence?: boolean } = {},
+    otherYearForm = "numeric",
+  }: { lang?: Lang; kind?: Kind; style?: DateTimeStyle; now?: Date; timeZone?: string; strings?: Strings; hourCycle?: HourCycle; inSentence?: boolean; otherYearForm?: OtherYearForm } = {},
 ): string {
   const r = read(value);
   if (!r) return "";
@@ -95,11 +98,12 @@ export function formatDateTime(
   const distance = Math.round((Date.parse(c.ymd) - Date.parse(today)) / DAY);
   const word = distance === 0 ? strings.today : distance === -1 ? strings.yesterday : distance === 1 ? strings.tomorrow : null;
   const w = word && inSentence ? word.charAt(0).toLocaleLowerCase(lang) + word.slice(1) : word;
+  const otherYear = otherYearForm === "words" ? `${c.dayMonth} ${c.year}` : c.numeric;
   const thisYear = c.year === today.slice(0, 4);
-  if (day) return w ?? (thisYear ? c.dayMonth : c.numeric);
+  if (day) return w ?? (thisYear ? c.dayMonth : otherYear);
   if (distance === 0) return c.time;
   if (w) return `${w} ${c.time}`;
-  return thisYear ? `${c.dayMonth}${comma} ${c.time}` : c.numeric;
+  return thisYear ? `${c.dayMonth}${comma} ${c.time}` : otherYear;
 }
 
 /** The value of `<time dateTime>`: "YYYY-MM-DD" for a calendar day, else the ISO instant. */
