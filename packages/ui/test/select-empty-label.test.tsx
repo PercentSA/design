@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { useState } from "react";
-import { act } from "react";
+import { act, useState } from "react";
 import { Select } from "../src";
 import { mount, press, useDom } from "./dom";
 
