@@ -719,6 +719,7 @@ export function FieldsSheetExample() {
             label: t("Health check path", "مسار فحص الصحة"),
             value: saved.path,
             mono: true,
+            maxLength: 40,
             suggestions: [{ value: "/health" }, { value: "/ready" }, { value: "/status" }],
           },
         ]}

@@ -19,6 +19,8 @@ export type SheetField = {
   mono?: boolean;
   /** The keyboard a phone shows, for example `"numeric"` for a port. */
   inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
+  /** The most characters the field takes. */
+  maxLength?: number;
   /** Returns the error text, or nothing when the text is valid. There is no built-in required check. */
   check?: (text: string) => string | undefined;
   /** Shows the field as an Autocomplete. Its list opens when the field gets the focus (`openOnFocus`), also when the sheet opens with the cursor in it. */
@@ -97,9 +99,9 @@ export function FieldsSheet({
         return (
           <Field key={f.key} id={idOf(f)} label={f.label} hint={f.hint} error={error(f)}>
             {f.suggestions ? (
-              <Autocomplete value={value(f)} onValueChange={set} suggestions={f.suggestions} mono={f.mono} inputMode={f.inputMode} openOnFocus />
+              <Autocomplete value={value(f)} onValueChange={set} suggestions={f.suggestions} mono={f.mono} inputMode={f.inputMode} maxLength={f.maxLength} openOnFocus />
             ) : (
-              <Input value={value(f)} inputMode={f.inputMode} onChange={(e) => set(e.target.value)} className={cn(f.mono && "font-mono")} {...(f.mono ? MONO_INPUT : {})} />
+              <Input value={value(f)} inputMode={f.inputMode} maxLength={f.maxLength} onChange={(e) => set(e.target.value)} className={cn(f.mono && "font-mono")} {...(f.mono ? MONO_INPUT : {})} />
             )}
           </Field>
         );

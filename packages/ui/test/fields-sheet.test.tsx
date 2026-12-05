@@ -216,3 +216,21 @@ describe("FieldsSheet function child", () => {
     expect(sheet()!.querySelector("[data-note]")!.textContent).toBe("Now: hello");
   });
 });
+
+describe("SheetField maxLength", () => {
+  test("goes to the Input and to the Autocomplete of the field; a field without it has none", async () => {
+    wide(true);
+    await mount(
+      <Host
+        onSubmit={() => {}}
+        fieldList={[
+          { key: "a", label: "Plain", value: "x", maxLength: 12 },
+          { key: "b", label: "Suggested", value: "y", maxLength: 7, suggestions: [{ value: "/health" }] },
+          { key: "c", label: "Free", value: "z" },
+        ]}
+      />,
+    );
+    await openIt();
+    expect(inputs().map((i) => i.getAttribute("maxlength"))).toEqual(["12", "7", null]);
+  });
+});
