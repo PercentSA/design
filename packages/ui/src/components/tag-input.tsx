@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import { cn } from "../lib/cn";
+import { searchKey } from "../saudi/normalize";
 import { useStrings } from "../provider";
 import { Autocomplete, type AutocompleteProps } from "./autocomplete";
 import { Tag } from "./feedback";
@@ -19,7 +20,8 @@ export type TagInputProps = Pick<AutocompleteProps, "id" | "aria-describedby" | 
   className?: string;
 };
 
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+// The same rule as the suggestion search: case, accents and Arabic letter forms do not count.
+const same = (a: string, b: string) => searchKey(a) === searchKey(b);
 
 /**
  * A field for a short list of free-text values with suggestions. Enter (no highlighted row), a chosen

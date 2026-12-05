@@ -2409,7 +2409,8 @@
         "@percentsa/cn",
         "@percentsa/feedback",
         "@percentsa/field",
-        "@percentsa/provider"
+        "@percentsa/provider",
+        "@percentsa/saudi-normalize"
       ],
       "files": [
         {

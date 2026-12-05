@@ -81,6 +81,16 @@ describe("TagInput", () => {
     expect(input().value).toBe("");
   });
 
+  test("a duplicate with another Arabic letter form or accent is not added again", async () => {
+    await mount(<Box initial={["احمد", "Rene"]} />);
+    await type(input(), "أحمد");
+    await press(input(), { key: "Enter" });
+    await type(input(), "René");
+    await press(input(), { key: "Enter" });
+    expect(tagTexts()).toEqual(["احمد", "Rene"]);
+    expect(input().value).toBe("");
+  });
+
   test("at max the input is read-only and no value is added", async () => {
     await mount(<Box initial={["a"]} max={2} />);
     expect(input().disabled).toBe(false);
