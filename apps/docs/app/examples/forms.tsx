@@ -101,6 +101,7 @@ export function SelectExample() {
     <Field label={t("City", "المدينة")} className="w-full max-w-xs">
       <Select
         placeholder={t("Choose a city", "اختر مدينة")}
+        emptyLabel={t("Any city", "أي مدينة")}
         options={[
           { value: "ruh", label: t("Riyadh", "الرياض") },
           { value: "jed", label: t("Jeddah", "جدة") },
