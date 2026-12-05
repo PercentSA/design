@@ -4,9 +4,9 @@ import { createContext, useContext, useMemo, useState, type ComponentProps, type
 import { Direction } from "radix-ui";
 import { dirOf, type Dir, type Lang } from "./i18n/localized";
 import { STRINGS, type Strings } from "./i18n/strings";
-import type { AgoForm, HourCycle } from "./saudi/date-time";
+import type { AgoForm, HourCycle, OtherYearForm } from "./saudi/date-time";
 
-export type { AgoForm, HourCycle };
+export type { AgoForm, HourCycle, OtherYearForm };
 
 /** The component that renders links (an adapter for the app's router). Gets `href` like an <a>. */
 export type LinkComponent = ComponentType<ComponentProps<"a">>;
@@ -19,7 +19,7 @@ const plain: TextRenderer = (s) => s;
 /** A project's own logo and loading indicator. Components use Percent's where a slot is empty. */
 export type BrandSlots = { mark?: ReactNode; wordmark?: ReactNode; spinner?: ReactNode };
 
-type Ctx = { lang: Lang; dir: Dir; strings: Strings; link: LinkComponent | "a"; text: TextRenderer; brand?: BrandSlots; hourCycle: HourCycle; agoForm: AgoForm };
+type Ctx = { lang: Lang; dir: Dir; strings: Strings; link: LinkComponent | "a"; text: TextRenderer; brand?: BrandSlots; hourCycle: HourCycle; agoForm: AgoForm; otherYearForm: OtherYearForm };
 
 /** Strings to replace; groups (errors, address, invoice) may replace single entries. */
 type StringOverrides = {
@@ -32,7 +32,7 @@ const mergeStrings = (base: Strings, over: StringOverrides) => {
   return out as Strings;
 };
 
-const PercentContext = createContext<Ctx>({ lang: "en", dir: "ltr", strings: STRINGS.en, link: "a", text: plain, hourCycle: "h12", agoForm: "long" });
+const PercentContext = createContext<Ctx>({ lang: "en", dir: "ltr", strings: STRINGS.en, link: "a", text: plain, hourCycle: "h12", agoForm: "long", otherYearForm: "numeric" });
 
 // Its own context, so a click does not render every component that reads the main one.
 type Pending = { href: string | null; location?: string; start: (href: string) => void };
@@ -81,6 +81,7 @@ export function PercentProvider({
   location,
   hourCycle,
   agoForm,
+  otherYearForm,
   children,
 }: {
   lang: Lang;
@@ -104,6 +105,8 @@ export function PercentProvider({
   hourCycle?: HourCycle;
   /** "5 minutes ago" ("long", the default) or "5 min ago" ("short", English only) in `TimeText ago`. A `TimeText` `agoForm` prop wins. A nested provider without it keeps the outer value. */
   agoForm?: AgoForm;
+  /** A day or time of another year in `TimeText`: "28/02/2027" ("numeric", the default) or "28 February 2027" ("words"). A `TimeText` `otherYearForm` prop wins. A nested provider without it keeps the outer value. */
+  otherYearForm?: OtherYearForm;
   children: ReactNode;
 }) {
   const outer = useContext(PercentContext);
@@ -111,6 +114,7 @@ export function PercentProvider({
   // Without its own value, a nested provider keeps the outer one (the outermost gives the defaults "h12" and "long").
   const hc = hourCycle ?? outer.hourCycle;
   const ago = agoForm ?? outer.agoForm;
+  const year = otherYearForm ?? outer.otherYearForm;
   const tracked = location !== undefined;
   // Made once per link component, so links keep their DOM node.
   const shownLink = useMemo(() => (tracked ? pendingLink(link) : link), [link, tracked]);
@@ -123,10 +127,11 @@ export function PercentProvider({
       text,
       hourCycle: hc,
       agoForm: ago,
+      otherYearForm: year,
       // A brand with one logo uses it in both places, so Percent's never shows by accident.
       brand: brand ? { ...brand, mark: brand.mark ?? brand.wordmark, wordmark: brand.wordmark ?? brand.mark } : outerBrand,
     }),
-    [lang, strings, shownLink, text, brand, outerBrand, hc, ago],
+    [lang, strings, shownLink, text, brand, outerBrand, hc, ago, year],
   );
   const [click, setClick] = useState<{ href: string; at: string } | null>(null);
   // A new location ends the pending state during render (no effect, so no frame with the old state).
@@ -148,6 +153,7 @@ export const useStrings = () => useContext(PercentContext).strings;
 export const useLinkComponent = () => useContext(PercentContext).link;
 export const useText = () => useContext(PercentContext).text;
 export const useHourCycle = () => useContext(PercentContext).hourCycle;
+export const useOtherYearForm = () => useContext(PercentContext).otherYearForm;
 export const useAgoForm = () => useContext(PercentContext).agoForm;
 export const useBrand = () => useContext(PercentContext).brand;
 /** The href of the link that was clicked and waits for its page (PercentProvider `location`), else null. */

@@ -52,7 +52,7 @@ export function TimelineStepsExample() {
     <Timeline
       onSelect={setSelected}
       items={[
-        { id: "clone", title: t("Clone", "استنساخ"), status: "done", duration: t("4 s", "4 ث") },
+        { id: "clone", title: t("Clone", "استنساخ"), status: "done", duration: t("4 s", "4 ث"), actions: [{ label: t("Copy link", "نسخ الرابط") }] },
         {
           id: "build",
           title: t("Build", "بناء"),
@@ -64,7 +64,7 @@ export function TimelineStepsExample() {
             </pre>
           ),
         },
-        { id: "start", title: t("Start", "تشغيل"), status: "skipped" },
+        { id: "start", title: t("Start", "تشغيل"), status: "skipped", actions: [{ label: t("Run again", "تشغيل مرة أخرى") }, { label: t("Copy link", "نسخ الرابط") }] },
         { id: "check", title: t("Check", "فحص"), status: "waiting" },
       ]}
     />

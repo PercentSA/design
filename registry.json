@@ -2400,6 +2400,32 @@
       }
     },
     {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "TagInput",
+      "description": "@percentsa/ui: TagInput",
+      "registryDependencies": [
+        "@percentsa/autocomplete",
+        "@percentsa/cn",
+        "@percentsa/feedback",
+        "@percentsa/field",
+        "@percentsa/provider",
+        "@percentsa/saudi-normalize"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/tag-input.tsx",
+          "type": "registry:ui",
+          "target": "components/percent/ui/components/tag-input.tsx"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "TagInput"
+        ]
+      }
+    },
+    {
       "name": "text",
       "type": "registry:ui",
       "title": "Display, Heading, Text, Label",
@@ -2596,7 +2622,9 @@
         "lucide-react"
       ],
       "registryDependencies": [
+        "@percentsa/button-class",
         "@percentsa/cn",
+        "@percentsa/menus",
         "@percentsa/provider"
       ],
       "files": [
@@ -2940,7 +2968,7 @@
       "name": "provider",
       "type": "registry:ui",
       "title": "PercentProvider",
-      "description": "@percentsa/ui: PercentProvider, useLang, useDir, useStrings, useLinkComponent, useText, useHourCycle, useAgoForm, useBrand, usePendingHref",
+      "description": "@percentsa/ui: PercentProvider, useLang, useDir, useStrings, useLinkComponent, useText, useHourCycle, useOtherYearForm, useAgoForm, useBrand, usePendingHref",
       "dependencies": [
         "radix-ui"
       ],
@@ -2965,6 +2993,7 @@
           "useLinkComponent",
           "useText",
           "useHourCycle",
+          "useOtherYearForm",
           "useAgoForm",
           "useBrand",
           "usePendingHref"

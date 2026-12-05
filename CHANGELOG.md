@@ -2,6 +2,23 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.27.0
+
+### New
+
+- [TagInput](https://design.percent.sa/en/components/tag-input) (new): a short list of free-text values with suggestions (names of people, labels). Enter, a chosen suggestion or leaving the field adds the text; a value already in the list (case, accents and Arabic letter forms do not count) is not added again or suggested. Each value shows as a `Tag` with a remove button. `max` makes the input read-only at the limit, `required` needs at least one value, `name` posts one hidden input per value, and a screen reader hears "Added …" and "Removed …".
+
+### Changed
+
+- DatePicker: `onClear` shows a clear button at the end of the field when a date is set, as in `DateRangePicker`. With a field label, the button name has the label too ("Clear date Start date"). With `onClear`, `className` goes on the wrapper of the field and the button, so layout classes such as `flex-1` work.
+- DateRangePicker: inside a field with a label, the clear button name has the label too ("Clear dates Period"), so two date fields on one form give two different names.
+- Select: `emptyLabel` adds a first item for "no value": the value `""` shows it, and choosing it gives `""`.
+- PhoneInput: `savedValue` is the stored number. While the text is the same as it, no issue shows, so an old number from outside the six countries stays quiet until the person edits it.
+- FieldsSheet: a field takes `maxLength`.
+- Timeline: an item takes `actions`: a "More actions" menu at the end of its title row.
+- TimeText: `otherYearForm="words"` (on TimeText, formatDateTime or PercentProvider) shows a date of another year as "28 February 2027", not "28/02/2027", so a column of dates has one form. The default stays `"numeric"`.
+- New strings: `clearDate`, `tagAdded(value)` and `tagRemoved(value)`, in English and Arabic. An app that gives its own strings to `PercentProvider` can add them.
+
 ## 0.26.4
 
 ### Fixed

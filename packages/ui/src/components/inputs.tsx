@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Select as RadixSelect, Slider as RadixSlider } from "radix-ui";
 import { cn } from "../lib/cn";
@@ -55,10 +55,14 @@ export type SelectOption = { value: string; label: ReactNode; disabled?: boolean
 
 const MENU = "z-(--p-z-overlay) overflow-hidden rounded-field border border-line bg-surface-2 text-fg shadow-overlay";
 
+// Radix does not allow an item with the value "": the "no value" item uses this private value.
+const EMPTY = "__p-empty__";
+
 export function Select({
   options,
   placeholder,
   valueText,
+  emptyLabel,
   className,
   id,
   "aria-label": label,
@@ -70,21 +74,43 @@ export function Select({
   placeholder?: ReactNode;
   /** What the closed menu shows instead of the chosen item's text (a short code, for example). */
   valueText?: ReactNode;
+  /**
+   * Adds a first item with this label for "no value": the value "" (or undefined) shows it as chosen, and choosing it calls `onValueChange("")`.
+   * The `placeholder` and `valueText` do not show for it. Do not combine it with `required`: an empty item means no value is allowed.
+   */
+  emptyLabel?: ReactNode;
   className?: string;
   id?: string;
   "aria-label"?: string;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
 }) {
+  const [own, setOwn] = useState(root.defaultValue ?? "");
   const { required, ...trigger } = useFieldControl({ id, "aria-describedby": describedBy, "aria-invalid": invalid, required: root.required });
+  // Control follows the key, not the value: a controlled `value={undefined}` means the empty item.
+  const current = ("value" in root ? root.value : own) ?? "";
+  // With emptyLabel the part holds the value itself, so "" can map to the private item and `name` can post "".
+  const empty: ComponentProps<typeof RadixSelect.Root> = emptyLabel
+    ? {
+        name: undefined,
+        defaultValue: undefined,
+        value: current === "" ? EMPTY : current,
+        onValueChange: (v) => {
+          const next = v === EMPTY ? "" : v;
+          setOwn(next);
+          root.onValueChange?.(next);
+        },
+      }
+    : {};
   return (
-    <RadixSelect.Root {...root} required={required}>
+    <RadixSelect.Root {...root} {...empty} required={required}>
+      {emptyLabel && root.name && <input type="hidden" name={root.name} value={current} form={root.form} disabled={root.disabled} />}
       <RadixSelect.Trigger
         {...trigger}
         aria-label={label}
         className={cn(TEXT_BOX, "group flex items-center justify-between gap-2 text-start data-placeholder:text-fg-3", className)}
       >
-        <RadixSelect.Value placeholder={placeholder}>{valueText}</RadixSelect.Value>
+        <RadixSelect.Value placeholder={placeholder}>{emptyLabel && current === "" ? undefined : valueText}</RadixSelect.Value>
         <RadixSelect.Icon>
           <ChevronDown aria-hidden className="size-4 text-fg-3 transition-transform group-data-[state=open]:rotate-180" />
         </RadixSelect.Icon>
@@ -92,6 +118,14 @@ export function Select({
       <RadixSelect.Portal>
         <RadixSelect.Content position="popper" sideOffset={6} className={cn(MENU, "max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width)")}>
           <RadixSelect.Viewport className="p-1.5">
+            {emptyLabel && (
+              <RadixSelect.Item value={EMPTY} className={MENU_ITEM}>
+                <RadixSelect.ItemText>{emptyLabel}</RadixSelect.ItemText>
+                <RadixSelect.ItemIndicator className="absolute end-3">
+                  <Check aria-hidden className="size-4" />
+                </RadixSelect.ItemIndicator>
+              </RadixSelect.Item>
+            )}
             {options.map((o) => (
               <RadixSelect.Item key={o.value} value={o.value} disabled={o.disabled} className={MENU_ITEM}>
                 <RadixSelect.ItemText>{o.label}</RadixSelect.ItemText>

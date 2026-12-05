@@ -21,6 +21,7 @@ import {
   Slider,
   Stack,
   Switch,
+  TagInput,
   Textarea,
   type AutocompleteSuggestion,
   type ComboboxOption,
@@ -100,7 +101,7 @@ export function SelectExample() {
   return (
     <Field label={t("City", "المدينة")} className="w-full max-w-xs">
       <Select
-        placeholder={t("Choose a city", "اختر مدينة")}
+        emptyLabel={t("Any city", "أي مدينة")}
         options={[
           { value: "ruh", label: t("Riyadh", "الرياض") },
           { value: "jed", label: t("Jeddah", "جدة") },
@@ -423,5 +424,16 @@ export function HoneypotExample() {
       {/* Invisible: reject the form on the server when "website" has a value. */}
       <Honeypot name="website" />
     </form>
+  );
+}
+
+export function TagInputExample() {
+  const t = useT();
+  const [people, setPeople] = useState<string[]>(["Sara Ahmed"]);
+  const suggestions = [{ value: "Sara Ahmed" }, { value: "Omar Khalid" }, { value: "Lina Hassan" }];
+  return (
+    <Field label={t("Reviewers", "المراجعون")} hint={t("Up to 3. Press Enter to add.", "حتى 3. اضغط Enter للإضافة.")} className="w-full max-w-xs">
+      <TagInput values={people} onValuesChange={setPeople} suggestions={suggestions} max={3} maxLength={40} name="reviewers" />
+    </Field>
   );
 }
