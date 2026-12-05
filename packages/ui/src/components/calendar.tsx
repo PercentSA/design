@@ -252,6 +252,26 @@ const clearButtonClass = (size: "sm" | "md") =>
     size === "sm" ? "size-7" : "size-8",
   );
 
+/** The clear button of DatePicker and DateRangePicker. In a labelled field its name is its own text plus the field label. */
+function ClearButton({ label, size, disabled, onClick }: { label: string; size: "sm" | "md"; disabled?: boolean; onClick: () => void }) {
+  const id = useId();
+  const fieldLabel = useFieldLabelId();
+  return (
+    <button
+      type="button"
+      id={id}
+      aria-label={fieldLabel ? undefined : label}
+      aria-labelledby={fieldLabel ? `${id}-text ${fieldLabel}` : undefined}
+      disabled={disabled}
+      onClick={onClick}
+      className={clearButtonClass(size)}
+    >
+      {fieldLabel && <span id={`${id}-text`} hidden>{label}</span>}
+      <X aria-hidden />
+    </button>
+  );
+}
+
 // Grid pattern: focus starts on the chosen day (or today), not on the month buttons.
 const focusDay = (e: Event) => {
   e.preventDefault();
@@ -274,7 +294,7 @@ export function DatePicker({
   ...props
 }: Omit<CalendarProps, "calendar" | "onCalendarChange" | "className"> & {
   name?: string;
-  /** Shows a clear button at the end of the field while a date is set. */
+  /** Shows a clear button at the end of the field while a date is set. With it, `className` goes on a wrapper around the field (as in DateRangePicker), not on the trigger. */
   onClear?: () => void;
   placeholder?: string;
   className?: string;
@@ -296,7 +316,7 @@ export function DatePicker({
         {...trigger}
         aria-describedby={[labelled ? valueId : undefined, trigger["aria-describedby"]].filter(Boolean).join(" ") || undefined}
         aria-required={required || undefined}
-        className={cn(TEXT_BOX, "flex items-center justify-between gap-2 text-start", clearable && "pe-11", className)}
+        className={cn(TEXT_BOX, "flex items-center justify-between gap-2 text-start", clearable && "pe-11", !onClear && className)}
       >
         <span id={valueId} className={cn(!value && "text-fg-3")}>{value ? formatDate(fromPlain(value), { lang, calendar }) : (placeholder ?? s.chooseDate)}</span>
         {!clearable && <CalendarDays aria-hidden className="size-4 shrink-0 text-fg-3" />}
@@ -328,21 +348,18 @@ export function DatePicker({
   );
   if (!onClear) return picker;
   return (
-    <div className="relative">
+    <div className={cn("relative", className)}>
       {picker}
       {clearable && (
-        <button
-          type="button"
-          aria-label={s.clearDate}
+        <ClearButton
+          label={s.clearDate}
+          size="md"
           disabled={props.disabled}
           onClick={() => {
             onClear();
             triggerRef.current?.focus();
           }}
-          className={clearButtonClass("md")}
-        >
-          <X aria-hidden />
-        </button>
+        />
       )}
     </div>
   );
@@ -456,18 +473,15 @@ export function DateRangePicker({
         </Popover.Portal>
       </Popover.Root>
       {set && (
-        <button
-          type="button"
-          aria-label={s.clearDates}
+        <ClearButton
+          label={s.clearDates}
+          size={size}
           disabled={props.disabled}
           onClick={() => {
             onValueChange({ from: null, to: null });
             triggerRef.current?.focus();
           }}
-          className={clearButtonClass(size)}
-        >
-          <X aria-hidden />
-        </button>
+        />
       )}
     </div>
   );

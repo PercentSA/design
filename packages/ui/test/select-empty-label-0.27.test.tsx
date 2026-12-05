@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { useState } from "react";
 import { act } from "react";
 import { Select } from "../src";
-import { click, mount, press, useDom } from "./dom";
+import { mount, press, useDom } from "./dom";
 
 useDom();
 
@@ -52,6 +52,45 @@ describe("Select emptyLabel", () => {
     });
     expect(el.querySelector("output")!.textContent).toBe('""');
     expect(new FormData(el.querySelector("form")!).get("city")).toBe("");
-    void click;
+  });
+});
+
+describe("Select emptyLabel, fix round 1", () => {
+  test("a controlled value that goes back to undefined shows the empty item and posts ''", async () => {
+    let reset = () => {};
+    function Ctl() {
+      const [v, setV] = useState<string | undefined>("ruh");
+      reset = () => setV(undefined);
+      return (
+        <form>
+          <Select aria-label="City" name="city" options={OPTIONS} value={v} onValueChange={setV} emptyLabel="Any city" />
+        </form>
+      );
+    }
+    const el = await mount(<Ctl />);
+    await open(el);
+    await act(async () => {
+      const jed = [...document.querySelectorAll('[role="option"]')].find((o) => o.textContent === "Jeddah") as HTMLElement;
+      jed.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+      jed.click();
+    });
+    expect(new FormData(el.querySelector("form")!).get("city")).toBe("jed");
+    await act(async () => reset());
+    expect(el.querySelector('[role="combobox"]')!.textContent).toContain("Any city");
+    expect(new FormData(el.querySelector("form")!).get("city")).toBe("");
+  });
+  test("defaultValue (uncontrolled) starts on that item, and unset starts on the empty item", async () => {
+    const a = await mount(<Select aria-label="City" name="city" options={OPTIONS} defaultValue="jed" emptyLabel="Any city" />);
+    expect(a.querySelector('[role="combobox"]')!.textContent).toContain("Jeddah");
+    const b = await mount(<form><Select aria-label="City" name="city" options={OPTIONS} emptyLabel="Any city" /></form>);
+    expect(b.querySelector('[role="combobox"]')!.textContent).toContain("Any city");
+    expect(new FormData(b.querySelector("form")!).get("city")).toBe("");
+  });
+  test("with valueText the closed empty field shows the empty label", async () => {
+    const el = await mount(<Select aria-label="City" options={OPTIONS} value="" onValueChange={() => {}} emptyLabel="Any city" valueText={<span>CODE</span>} />);
+    expect(el.querySelector('[role="combobox"]')!.textContent).toContain("Any city");
+    expect(el.querySelector('[role="combobox"]')!.textContent).not.toContain("CODE");
+    const full = await mount(<Select aria-label="City" options={OPTIONS} value="jed" onValueChange={() => {}} emptyLabel="Any city" valueText={<span>CODE</span>} />);
+    expect(full.querySelector('[role="combobox"]')!.textContent).toContain("CODE");
   });
 });

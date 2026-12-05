@@ -194,6 +194,7 @@ describe("DatePicker onClear", () => {
     const { mount } = await import("./dom");
     const el = await mount(<DatePicker value="2026-02-18" onValueChange={() => {}} />);
     expect(el.querySelectorAll("button")).toHaveLength(1);
+    expect(el.firstElementChild!.tagName).toBe("BUTTON");
     expect(el.querySelector("button")!.className).not.toContain("pe-11");
   });
   test("with onClear and a date: the button is named, clears, and moves focus to the trigger", async () => {
@@ -217,5 +218,29 @@ describe("DatePicker onClear", () => {
       </PercentProvider>,
     );
     expect((ar.querySelector('button[aria-label="مسح التاريخ"]') as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe("clear button, fix round 1", () => {
+  test("className goes on the wrapper with onClear, on the trigger without it", async () => {
+    const { mount } = await import("./dom");
+    const a = await mount(<DatePicker value="2026-02-18" onValueChange={() => {}} onClear={() => {}} className="flex-1" />);
+    expect(a.firstElementChild!.className).toContain("flex-1");
+    expect(a.querySelector("button")!.className).not.toContain("flex-1");
+    const b = await mount(<DatePicker value="2026-02-18" onValueChange={() => {}} className="flex-1" />);
+    expect(b.querySelector("button")!.className).toContain("flex-1");
+  });
+  test("in a labelled Field, the clear buttons of DatePicker and DateRangePicker are named with the field label", async () => {
+    const { mount } = await import("./dom");
+    const { DateRangePicker } = await import("../src");
+    const el = await mount(
+      <>
+        <Field label="Start date"><DatePicker value="2026-02-18" onValueChange={() => {}} onClear={() => {}} /></Field>
+        <Field label="Period"><DateRangePicker value={{ from: "2026-02-01", to: "2026-02-05" }} onValueChange={() => {}} /></Field>
+      </>,
+    );
+    const name = (b: Element) => b.getAttribute("aria-labelledby")!.split(" ").map((id) => document.getElementById(id)!.textContent).join(" ");
+    const clears = [...el.querySelectorAll("button[aria-labelledby]")].filter((b) => !b.hasAttribute("aria-haspopup"));
+    expect(clears.map(name)).toEqual(["Clear date Start date", "Clear dates Period"]);
   });
 });

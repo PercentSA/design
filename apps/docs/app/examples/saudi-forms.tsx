@@ -51,7 +51,7 @@ export function PhoneInputExample() {
       </Field>
       <Text size="sm" tone="subtle">
         {t("Stored as: ", "يُحفظ كالتالي: ")}
-        <span dir="ltr">{normalizePhone(draft, country) ?? "—"}</span>
+        <span dir="ltr">{draft === SAVED_PHONE ? SAVED_PHONE : (normalizePhone(draft, country) ?? "—")}</span>
       </Text>
     </Stack>
   );

@@ -74,7 +74,10 @@ export function Select({
   placeholder?: ReactNode;
   /** What the closed menu shows instead of the chosen item's text (a short code, for example). */
   valueText?: ReactNode;
-  /** Adds a first item with this label for "no value": the value "" (or undefined) shows it as chosen, and choosing it calls `onValueChange("")`. */
+  /**
+   * Adds a first item with this label for "no value": the value "" (or undefined) shows it as chosen, and choosing it calls `onValueChange("")`.
+   * The `placeholder` and `valueText` do not show for it. Do not combine it with `required`: an empty item means no value is allowed.
+   */
   emptyLabel?: ReactNode;
   className?: string;
   id?: string;
@@ -84,7 +87,8 @@ export function Select({
 }) {
   const [own, setOwn] = useState(root.defaultValue ?? "");
   const { required, ...trigger } = useFieldControl({ id, "aria-describedby": describedBy, "aria-invalid": invalid, required: root.required });
-  const current = root.value ?? own;
+  // Control follows the key, not the value: a controlled `value={undefined}` means the empty item.
+  const current = ("value" in root ? root.value : own) ?? "";
   // With emptyLabel the part holds the value itself, so "" can map to the private item and `name` can post "".
   const empty: ComponentProps<typeof RadixSelect.Root> = emptyLabel
     ? {
@@ -106,7 +110,7 @@ export function Select({
         aria-label={label}
         className={cn(TEXT_BOX, "group flex items-center justify-between gap-2 text-start data-placeholder:text-fg-3", className)}
       >
-        <RadixSelect.Value placeholder={placeholder}>{valueText}</RadixSelect.Value>
+        <RadixSelect.Value placeholder={placeholder}>{emptyLabel && current === "" ? undefined : valueText}</RadixSelect.Value>
         <RadixSelect.Icon>
           <ChevronDown aria-hidden className="size-4 text-fg-3 transition-transform group-data-[state=open]:rotate-180" />
         </RadixSelect.Icon>
