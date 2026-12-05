@@ -67,7 +67,8 @@ const target = (pkg: Pkg, rel: string) => `components/percent/${pkg}/${rel}`;
 const items: Item[] = files.map((f) => {
   const imports = [...f.content.matchAll(/(?:from|import) "([^"]+)"/g)].map((m) => m[1]!);
   const local = [...new Set(imports.filter((s) => s.startsWith(".")).map((s) => nameOf.get(resolveImport(f, s))!))].sort();
-  const npm = [...new Set(imports.filter((s) => !s.startsWith(".") && !/^react(-dom)?(\/|$)/.test(s)))].sort();
+  // The dependency is the package: "radix-ui/internal" installs as "radix-ui".
+  const npm = [...new Set(imports.filter((s) => !s.startsWith(".") && !/^react(-dom)?(\/|$)/.test(s)).map((s) => s.split("/").slice(0, s.startsWith("@") ? 2 : 1).join("/")))].sort();
   const exports = exportsOf(f.content);
   const isUi = f.rel.endsWith(".tsx");
   const type = isUi ? "registry:ui" : "registry:lib";

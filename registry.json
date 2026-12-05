@@ -289,12 +289,10 @@
       "type": "registry:ui",
       "title": "Autocomplete",
       "description": "@percentsa/ui: Autocomplete",
-      "dependencies": [
-        "radix-ui"
-      ],
       "registryDependencies": [
         "@percentsa/autocomplete-match",
         "@percentsa/cn",
+        "@percentsa/field-list",
         "@percentsa/input-classes",
         "@percentsa/inputs",
         "@percentsa/provider"
@@ -813,11 +811,11 @@
       "title": "Combobox",
       "description": "@percentsa/ui: Combobox",
       "dependencies": [
-        "lucide-react",
-        "radix-ui"
+        "lucide-react"
       ],
       "registryDependencies": [
         "@percentsa/cn",
+        "@percentsa/field-list",
         "@percentsa/input-classes",
         "@percentsa/inputs",
         "@percentsa/provider",
@@ -1041,6 +1039,30 @@
           "EmptyState",
           "NotFound",
           "Forbidden"
+        ]
+      }
+    },
+    {
+      "name": "field-list",
+      "type": "registry:ui",
+      "title": "FieldList",
+      "description": "@percentsa/ui: FieldList",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "@percentsa/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/field-list.tsx",
+          "type": "registry:ui",
+          "target": "components/percent/ui/components/field-list.tsx"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "FieldList"
         ]
       }
     },

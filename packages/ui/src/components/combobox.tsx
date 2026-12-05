@@ -2,10 +2,10 @@
 
 import { useId, useRef, useState, type ComponentProps } from "react";
 import { Check, ChevronDown } from "lucide-react";
-import { Popover } from "radix-ui";
 import { cn } from "../lib/cn";
 import { useStrings, useText } from "../provider";
 import { searchKey } from "../saudi/normalize";
+import { FieldList } from "./field-list";
 import { Input } from "./inputs";
 import { MENU_ITEM, inView } from "./input-classes";
 
@@ -88,64 +88,49 @@ export function Combobox({
   };
 
   return (
-    <Popover.Root open={open} onOpenChange={(o) => !o && close()}>
-      <Popover.Anchor asChild>
-        <div ref={anchor} className={cn("relative", className)}>
-          <Input
-            {...props}
-            role="combobox"
-            aria-expanded={open}
-            aria-controls={listId}
-            aria-autocomplete="list"
-            aria-activedescendant={open && active >= 0 && active < count ? `${listId}-${active}` : undefined}
-            autoComplete="off"
-            value={open ? query : label}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setActive(e.target.value ? 0 : -1);
-              setOpen(true);
-              onQueryChange?.(e.target.value);
-            }}
-            onClick={() => !open && openList()}
-            onBlur={(e) => {
+    <>
+      <div ref={anchor} className={cn("relative", className)}>
+        <Input
+          {...props}
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={open && active >= 0 && active < count ? `${listId}-${active}` : undefined}
+          autoComplete="off"
+          value={open ? query : label}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(e.target.value ? 0 : -1);
+            setOpen(true);
+            onQueryChange?.(e.target.value);
+          }}
+          onClick={() => !open && openList()}
+          onBlur={(e) => {
+            close();
+            props.onBlur?.(e);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") move(1);
+            else if (e.key === "ArrowUp") move(-1);
+            else if (e.key === "Enter" && open && create && active === shown.length) {
+              onCreate?.(create);
               close();
-              props.onBlur?.(e);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown") move(1);
-              else if (e.key === "ArrowUp") move(-1);
-              else if (e.key === "Enter" && open && create && active === shown.length) {
-                onCreate?.(create);
-                close();
-              } else if (e.key === "Enter" && open && !query && !shown[active]) {
-                // No text and no highlighted item: Enter clears the value.
-                if (value) onValueChange("");
-                close();
-              } else if (e.key === "Enter" && open) choose(shown[active]);
-              else if (e.key === "Escape" && open) close();
-              else return props.onKeyDown?.(e);
-              e.preventDefault();
-            }}
-            end={<ChevronDown aria-hidden className={cn("transition-transform", open && "rotate-180")} />}
-          />
-          {name && <input type="hidden" name={name} value={value ?? ""} form={props.form} disabled={props.disabled} />}
-        </div>
-      </Popover.Anchor>
-      <Popover.Portal>
-        <Popover.Content
-          id={listId}
-          role="listbox"
-          aria-busy={loading || undefined}
-          align="start"
-          sideOffset={6}
-          // Focus stays in the input; the list is pointed at with aria-activedescendant.
-          onOpenAutoFocus={(e) => e.preventDefault()}
-          onCloseAutoFocus={(e) => e.preventDefault()}
-          onInteractOutside={(e) => anchor.current?.contains(e.target as Node) && e.preventDefault()}
-          // Keep focus in the input, so a click on an option or on the list padding does not close the list.
-          onMouseDown={(e) => e.preventDefault()}
-          className="z-(--p-z-overlay) max-h-72 w-(--radix-popover-trigger-width) overflow-auto rounded-field border border-line bg-surface-2 p-1.5 shadow-overlay"
-        >
+            } else if (e.key === "Enter" && open && !query && !shown[active]) {
+              // No text and no highlighted item: Enter clears the value.
+              if (value) onValueChange("");
+              close();
+            } else if (e.key === "Enter" && open) choose(shown[active]);
+            else if (e.key === "Escape" && open) close();
+            else return props.onKeyDown?.(e);
+            e.preventDefault();
+          }}
+          end={<ChevronDown aria-hidden className={cn("transition-transform", open && "rotate-180")} />}
+        />
+        {name && <input type="hidden" name={name} value={value ?? ""} form={props.form} disabled={props.disabled} />}
+      </div>
+      {open && (
+        <FieldList anchor={anchor} onClose={close} id={listId} role="listbox" aria-busy={loading || undefined} className="max-h-72">
           {loading ? (
             <div className="px-3 py-2 text-sm text-fg-3">{t(s.searching)}</div>
           ) : (
@@ -187,8 +172,8 @@ export function Combobox({
               {t(s.addNew(create))}
             </div>
           )}
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+        </FieldList>
+      )}
+    </>
   );
 }
