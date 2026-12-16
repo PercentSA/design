@@ -2,6 +2,9 @@ import type { Lang } from "./localized";
 
 // Built-in visible and accessible strings of the components. The Arabic is a draft until a
 // native speaker reviews it. Projects replace single strings through <PercentProvider strings>.
+/** A size limit: MB from 1 MB, else KB. `maxMb` counts 1,000,000 bytes, so 1 KB is 1,000 bytes, as `formatFileSize`. */
+const sizeText = (maxMb: number, mb: string, kb: string) => (maxMb >= 1 ? `${maxMb} ${mb}` : `${Math.round(maxMb * 1000)} ${kb}`);
+
 const en = {
   close: "Close",
   menu: "Menu",
@@ -57,7 +60,7 @@ const en = {
   tagRemoved: (value: string) => `Removed ${value}`,
   chooseFile: "Choose a file",
   dropFiles: "Drop files here or choose them",
-  fileLimit: (maxMb: number) => `Up to ${maxMb} MB each`,
+  fileLimit: (maxMb: number) => `Up to ${sizeText(maxMb, "MB", "KB")} each`,
   country: "Country calling code",
   /** PhoneInput country names. */
   countries: { SA: "Saudi Arabia", AE: "UAE", QA: "Qatar", KW: "Kuwait", BH: "Bahrain", OM: "Oman" },
@@ -297,7 +300,7 @@ const en = {
     building: "Enter a 4-digit building number.",
     additional: "Enter a 4-digit additional number.",
     shortAddress: "Enter 4 letters and 4 digits, for example RRRD2929.",
-    fileTooLarge: (maxMb: number) => `This file is larger than ${maxMb} MB.`,
+    fileTooLarge: (maxMb: number) => `This file is larger than ${sizeText(maxMb, "MB", "KB")}.`,
     fileType: "This file type is not accepted.",
     fileRead: "The file could not be read.",
   },
@@ -384,7 +387,7 @@ const ar: Strings = {
   tagRemoved: (value) => `حُذف ${value}`,
   chooseFile: "اختر ملفًا",
   dropFiles: "أفلت الملفات هنا أو اخترها",
-  fileLimit: (maxMb) => `حتى ${maxMb} ميغابايت لكل ملف`,
+  fileLimit: (maxMb) => `حتى ${sizeText(maxMb, "ميغابايت", "كيلوبايت")} لكل ملف`,
   country: "رمز الدولة",
   countries: { SA: "السعودية", AE: "الإمارات", QA: "قطر", KW: "الكويت", BH: "البحرين", OM: "عمان" },
   otpDigit: (n, total) => `الرقم ${n} من ${total}`,
@@ -616,7 +619,7 @@ const ar: Strings = {
     building: "أدخل رقم مبنى من 4 أرقام.",
     additional: "أدخل رقمًا إضافيًا من 4 أرقام.",
     shortAddress: "أدخل 4 أحرف و4 أرقام، مثل RRRD2929.",
-    fileTooLarge: (maxMb) => `حجم هذا الملف أكبر من ${maxMb} ميغابايت.`,
+    fileTooLarge: (maxMb) => `حجم هذا الملف أكبر من ${sizeText(maxMb, "ميغابايت", "كيلوبايت")}.`,
     fileType: "نوع هذا الملف غير مقبول.",
     fileRead: "تعذّرت قراءة الملف.",
   },

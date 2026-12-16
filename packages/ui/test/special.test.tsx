@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import { mount, useDom } from "./dom";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   acceptsFile,
   Combobox,
   CrInput,
+  DigitsInput,
   Field,
   FileDrop,
   formatFileSize,
@@ -35,6 +37,8 @@ import {
 const html = (node: React.ReactNode) => renderToStaticMarkup(node);
 const ar = (node: React.ReactNode) => html(<PercentProvider lang="ar">{node}</PercentProvider>);
 const noop = () => {};
+
+useDom();
 
 describe("normalizers: what people type becomes Western digits", () => {
   test("digits fields keep digits only, up to the length", () => {
@@ -151,6 +155,33 @@ describe("special inputs render", () => {
     expect(out).toContain('type="file"');
     expect(out).toContain('accept=".pdf"');
     expect(out).toContain("Up to 5 MB each");
+  });
+  test("FileDrop shows a limit under 1 MB in KB, in English and Arabic; 1 MB and more stay in MB", () => {
+    expect(html(<FileDrop maxSizeMb={0.5} />)).toContain("Up to 500 KB each");
+    expect(ar(<FileDrop maxSizeMb={0.5} />)).toContain("حتى 500 كيلوبايت لكل ملف");
+    expect(STRINGS.en.errors.fileTooLarge(0.524288)).toBe("This file is larger than 524 KB.");
+    expect(STRINGS.ar.errors.fileTooLarge(0.5)).toBe("حجم هذا الملف أكبر من 500 كيلوبايت.");
+    expect(STRINGS.en.fileLimit(2)).toBe("Up to 2 MB each");
+  });
+  test("NationalAddress with required marks the five main parts; the short address and the additional number stay optional", async () => {
+    const el = await mount(<NationalAddress value={{}} onValueChange={noop} required />);
+    const req = (part: string) => (el.querySelector(`input[name="address.${part}"]`) as HTMLInputElement).required;
+    for (const part of ["building", "street", "district", "city", "postalCode"]) expect(req(part)).toBe(true);
+    for (const part of ["shortAddress", "additional"]) expect(req(part)).toBe(false);
+    expect(el.textContent?.split("Optional").length).toBe(3);
+    const plain = await mount(<NationalAddress value={{}} onValueChange={noop} />);
+    expect([...plain.querySelectorAll("input")].some((i) => i.required)).toBe(false);
+  });
+  test.each([
+    ["DigitsInput", (p: object) => <DigitsInput length={5} value="" onValueChange={noop} {...p} />, "postal-code", "off"],
+    ["CrInput", (p: object) => <CrInput value="" onValueChange={noop} {...p} />, "on", "off"],
+    ["MoneyInput", (p: object) => <MoneyInput value="" onValueChange={noop} {...p} />, "transaction-amount", "off"],
+    ["IbanInput", (p: object) => <IbanInput value="" onValueChange={noop} {...p} />, "on", "off"],
+    ["PhoneInput", (p: object) => <PhoneInput value="" onValueChange={noop} country="SA" onCountryChange={noop} {...p} />, "off", "tel"],
+  ])("special inputs keep the autoComplete of the caller and their own default without one: %s", async (_n, make, given, fallback) => {
+    const auto = async (p: object) => (await mount(make(p))).querySelector("input:not([type=hidden])")!.getAttribute("autocomplete");
+    expect(await auto({ autoComplete: given })).toBe(given);
+    expect(await auto({})).toBe(fallback);
   });
   test("NationalAddress labels every part in the language", () => {
     const out = ar(<NationalAddress value={{}} onValueChange={noop} />);

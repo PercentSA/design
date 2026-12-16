@@ -17,6 +17,17 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.28.0",
+    date: "2026-12-16",
+    summary: "NationalAddress marks only the five main parts as required, file size limits under 1 MB show in KB, and the special inputs keep the autoComplete of the caller.",
+    changes: [
+      c("better", "NationalAddress: `required` now marks only the building number, street, district, city and postal code. The additional number is optional, like the short address: both show \"Optional\" and never get the `required` attribute. A form that needs the additional number checks it itself."),
+      c("better", "FileDrop and ImageField: a size limit under 1 MB shows in KB (\"Up to 500 KB each\", \"This file is larger than 500 KB.\"), in English and Arabic. 1 KB is 1,000 bytes, as `maxSizeMb` (1,000,000 bytes a MB) and the file sizes in the list. A limit of 1 MB or more shows in MB as before. The strings `fileLimit` and `errors.fileTooLarge` keep their form, so an app that gives its own strings keeps them."),
+      c("fixed", "DigitsInput (and NationalIdInput, CrInput, VatInput), MoneyInput, IbanInput and PhoneInput: an `autoComplete` that the caller gives is now used. Before, the part always set its own value (`off`, or `tel` in PhoneInput). Without the prop the default stays."),
+      c("action", "NationalAddress: `required` no longer covers the additional number. A form that needs it checks it itself."),
+    ],
+  },
+  {
     version: "0.27.1",
     date: "2026-12-05",
     summary: "Tab no longer leaves a sheet or dialog after a text field list, and the Tag remove ring no longer covers a short label. radix-ui is an exact dependency.",
