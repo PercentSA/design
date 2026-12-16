@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.28.0",
-    date: null,
+    date: "2026-12-16",
     summary: "NationalAddress marks only the five main parts as required, file size limits under 1 MB show in KB, and the special inputs keep the autoComplete of the caller.",
     changes: [
       c("better", "NationalAddress: `required` now marks only the building number, street, district, city and postal code. The additional number is optional, like the short address: both show \"Optional\" and never get the `required` attribute. A form that needs the additional number checks it itself."),
