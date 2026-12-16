@@ -9,7 +9,10 @@ import { FieldList } from "./field-list";
 import { Input } from "./inputs";
 import { MENU_ITEM, inView } from "./input-classes";
 
-export type ComboboxOption = { value: string; label: string; disabled?: boolean;
+export type ComboboxOption = {
+  value: string;
+  label: string;
+  disabled?: boolean;
   /** A muted second line under the label. The local filter searches it too; the input, `valueLabel` and `onCreate` use the label only. */
   description?: string;
 };

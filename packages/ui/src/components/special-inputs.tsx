@@ -183,7 +183,7 @@ export function UnitInput({
 /**
  * A decimal number as text, for prices and quantities (a `numeric` column): the value is never a `number`, and the app sends it as text.
  * `scale` is the number of decimals (0 to 4); `min` and `max` are texts too and are compared without floats. No minus sign.
- * Arabic and Persian digits and the Arabic decimal mark are accepted; a leading "." gets its 0 on blur.
+ * Arabic and Persian digits and the Arabic decimal mark are accepted; a leading "." gets its 0 and a trailing "." goes on blur.
  */
 export function DecimalInput({
   value,
@@ -204,7 +204,9 @@ export function DecimalInput({
       value={value}
       onChange={(e) => onValueChange(reformat(e.target, value, (raw) => normalizeDecimal(raw, scale)))}
       onBlur={(e) => {
-        if (value.startsWith(".")) onValueChange(`0${value}`);
+        // A lone "." is no number; a leading "." gets its 0, a trailing "." goes.
+        const done = value === "." ? "" : value.replace(/^\./, "0.").replace(/\.$/, "");
+        if (done !== value) onValueChange(done);
         props.onBlur?.(e);
       }}
     />
@@ -218,18 +220,20 @@ const SCAN_MIN = 4;
 
 /**
  * A field for a barcode scanner. Enter, or a fast series of keys (at most 30 ms apart, at least 4 characters) that stops,
- * ends a scan: `onScan` gets the code, the field clears and keeps the focus. Enter never submits the form around it.
+ * ends a scan (so does a paste of 4 or more characters): `onScan` gets the code, the field clears and keeps the focus. Enter never submits the form around it.
  */
 export function ScanInput({ onScan, ...props }: Omit<InputProps, "defaultValue"> & { onScan: (code: string) => void }) {
   const [text, setText] = useState("");
   const live = useRef({ text: "", fast: true, last: 0, timer: 0 as ReturnType<typeof setTimeout> | 0 });
+  const send = useRef(onScan);
+  send.current = onScan;
   useEffect(() => () => clearTimeout(live.current.timer || undefined), []);
   const scan = () => {
     const code = live.current.text.trim();
     clearTimeout(live.current.timer || undefined);
     live.current = { text: "", fast: true, last: 0, timer: 0 };
     setText("");
-    if (code) onScan(code);
+    if (code) send.current(code);
   };
   return (
     <Input

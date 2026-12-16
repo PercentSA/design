@@ -2,7 +2,6 @@
 
 import { useId, useMemo, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, Ellipsis } from "lucide-react";
-import { cn } from "../lib/cn";
 import { useStrings, useText } from "../provider";
 import { buttonClass } from "./button-class";
 import type { DataTableColumn } from "./data-table";
@@ -38,14 +37,16 @@ export function TreeTable<Row extends { id: string; parentId: string | null }>({
   const s = useStrings();
   const t = useText();
   const uid = useId();
+  const open = useMemo(() => new Set(expanded), [expanded]);
   const shown = useMemo(() => {
     const ids = new Set(rows.map((r) => r.id));
     const kids = new Map<string | null, Row[]>();
     for (const r of rows) {
       const key = r.parentId !== null && ids.has(r.parentId) ? r.parentId : null;
-      kids.set(key, [...(kids.get(key) ?? []), r]);
+      const list = kids.get(key);
+      if (list) list.push(r);
+      else kids.set(key, [r]);
     }
-    const open = new Set(expanded);
     const out: { row: Row; level: number; parent: boolean }[] = [];
     const walk = (parent: string | null, level: number) => {
       for (const row of kids.get(parent) ?? []) {
@@ -55,7 +56,7 @@ export function TreeTable<Row extends { id: string; parentId: string | null }>({
     };
     walk(null, 1);
     return out;
-  }, [rows, expanded]);
+  }, [rows, open]);
   const toggle = (id: string) => onExpandedChange(expanded.includes(id) ? expanded.filter((x) => x !== id) : [...expanded, id]);
   const cell = (c: TreeTableColumn<Row>, row: Row) => (c.cell ? c.cell(row) : ((row as Record<string, unknown>)[c.key] as ReactNode));
 
@@ -82,7 +83,7 @@ export function TreeTable<Row extends { id: string; parentId: string | null }>({
           </TableRow>
         ) : (
           shown.map(({ row, level, parent }, i) => {
-            const isOpen = expanded.includes(row.id);
+            const isOpen = open.has(row.id);
             const actions = rowActions?.(row) ?? [];
             return (
               <TableRow key={row.id} data-level={level}>
@@ -104,7 +105,7 @@ export function TreeTable<Row extends { id: string; parentId: string | null }>({
                             {isOpen ? <ChevronDown aria-hidden /> : <ChevronRight aria-hidden className="rtl:-scale-x-100" />}
                           </button>
                         ) : (
-                          <span aria-hidden className="size-(--p-control-h-sm) shrink-0" />
+                          <span aria-hidden className="size-(--p-control-h-xs) shrink-0" />
                         )}
                         <span id={`${uid}c${i}`}>{cell(c, row)}</span>
                       </span>
@@ -114,7 +115,7 @@ export function TreeTable<Row extends { id: string; parentId: string | null }>({
                   </TableCell>
                 ))}
                 {rowActions && (
-                  <TableCell className={cn("w-10 py-1.5")}>
+                  <TableCell className="w-10 py-1.5">
                     {actions.length > 0 && (
                       <DropdownMenu
                         align="end"

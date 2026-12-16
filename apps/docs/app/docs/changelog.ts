@@ -21,7 +21,7 @@ export const RELEASES: Release[] = [
     date: null,
     summary: "New DecimalInput, ScanInput and TreeTable; a Combobox option can have a second line; SettingsSection keeps a wide child inside the page.",
     changes: [
-      c("new", "[DecimalInput](decimal-input): a decimal number as text, for prices and quantities. `scale` sets the decimals (0 to 4); `min` and `max` are texts and are compared without floating-point numbers. Arabic and Persian digits and the Arabic decimal mark become Western digits and a point; a comma is a decimal mark when the text has no point (\u00AB10,5\u00BB is 10.5), as in MoneyInput. The value is never a `number`."),
+      c("new", "[DecimalInput](decimal-input): a decimal number as text, for prices and quantities. `scale` sets the decimals (0 to 4); `min` and `max` are texts and are compared without floating-point numbers. Arabic and Persian digits and the Arabic decimal mark become Western digits and a point; a comma is a decimal mark when the text has no point («10,5» is 10.5), as in MoneyInput. The value is never a `number`."),
       c("new", "[ScanInput](scan-input): a field for a barcode scanner. Enter, or a fast series of keys that stops, ends a scan: `onScan` gets the code, the field clears and keeps the focus. Enter never submits the form around it."),
       c("new", "[TreeTable](tree-table): a table whose rows form a tree (`id`, `parentId`), with controlled `expanded`, an indented first column with the open and close button, row menus and an empty state."),
       c("better", "Combobox: an option can have `description`, a muted second line under its label. The local filter also searches it; the input, `valueLabel` and `onCreate` still use the label."),

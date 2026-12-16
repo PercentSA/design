@@ -88,6 +88,16 @@ describe("DecimalInput", () => {
     expect(field().value).toBe("1.5");
   });
 
+  test("blur drops a lone point and a trailing point", async () => {
+    for (const [raw, want] of [[".", ""], ["1.", "1"]] as const) {
+      document.body.innerHTML = "";
+      await mount(<Dec />);
+      await type(field(), raw);
+      await act(async () => field().dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
+      expect(field().value).toBe(want);
+    }
+  });
+
   test("gives text, never a number", async () => {
     const seen: string[] = [];
     await mount(<Dec seen={seen} />);
@@ -207,6 +217,7 @@ describe("ScanInput", () => {
   test("ends a fast key series without Enter", async () => {
     const onScan = mock((_: any) => {});
     await mount(<Scan onScan={onScan} />);
+    // Every render must finish within 30 ms; on a very slow runner this can fail.
     for (let n = 1; n <= CODE.length; n++) await type(field(), CODE.slice(0, n));
     await wait(120);
     expect(onScan.mock.calls).toEqual([[CODE]]);
@@ -293,6 +304,14 @@ describe("TreeTable", () => {
     document.body.innerHTML = "";
     await mount(tree({ rows: [] }));
     expect(document.body.textContent).toContain("No results");
+  });
+
+  test("a row without children has a spacer as wide as the toggle", async () => {
+    await mount(tree({ expanded: ["drinks", "juice"] }));
+    const size = (el: Element) => el.className.split(" ").find((c) => c.startsWith("size-"));
+    const spacer = bodyRows()[2]!.querySelector("td span[aria-hidden]")!;
+    expect(size(spacer)).toBeDefined();
+    expect(size(spacer)).toBe(size(toggle(0)));
   });
 
   test("indents with a logical property and mirrors the chevron in Arabic", async () => {

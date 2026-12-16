@@ -485,7 +485,7 @@ export function ComboboxDescriptionExample() {
   ] as const;
   return (
     <Field label={t("Contact", "جهة الاتصال")} hint={t("Type a name or a phone number", "اكتب اسمًا أو رقم هاتف")} className="w-full max-w-xs">
-      <Combobox value={person} onValueChange={setPerson} options={people.map(([value, en, ar, description]) => ({ value, label: t(en, ar), description }))} />
+      <Combobox value={person} onValueChange={setPerson} options={people.map(([value, en, ar, description]) => ({ value, label: t(en, ar), description: `${String.fromCodePoint(0x2066)}${description}${String.fromCodePoint(0x2069)}` }))} />
     </Field>
   );
 }

@@ -2725,7 +2725,6 @@
       ],
       "registryDependencies": [
         "@percentsa/button-class",
-        "@percentsa/cn",
         "@percentsa/data-table",
         "@percentsa/feedback",
         "@percentsa/menus",
