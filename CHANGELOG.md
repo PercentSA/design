@@ -2,6 +2,17 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.28.0
+
+### Changed
+
+- NationalAddress: `required` now marks only the building number, street, district, city and postal code. The additional number is optional, like the short address: both show "Optional" and never get the `required` attribute. A form that needs the additional number checks it itself.
+- FileDrop and ImageField: a size limit under 1 MB shows in KB ("Up to 500 KB each", "This file is larger than 500 KB."), in English and Arabic. 1 KB is 1,000 bytes, as `maxSizeMb` (1,000,000 bytes a MB) and the file sizes in the list. A limit of 1 MB or more shows in MB as before. The strings `fileLimit` and `errors.fileTooLarge` keep their form, so an app that gives its own strings keeps them.
+
+### Fixed
+
+- DigitsInput (and NationalIdInput, CrInput, VatInput), MoneyInput, IbanInput and PhoneInput: an `autoComplete` that the caller gives is now used. Before, the part always set its own value (`off`, or `tel` in PhoneInput). Without the prop the default stays.
+
 ## 0.27.1
 
 ### Fixed

@@ -186,7 +186,7 @@ export const MoneyInput = ({ value, onValueChange, ...props }: InputProps & { va
     {...props}
     dir="ltr"
     inputMode="decimal"
-    autoComplete="off"
+    autoComplete={props.autoComplete ?? "off"}
     value={value}
     onChange={(e) => onValueChange(reformat(e.target, value, normalizeAmount))}
     start={<RiyalSign label={useStrings().riyal} className="text-fg" />}
@@ -201,7 +201,7 @@ export const IbanInput = ({ value, onValueChange, ...props }: InputProps & { val
     placeholder="SA00 0000 0000 0000 0000 0000"
     {...props}
     dir="ltr"
-    autoComplete="off"
+    autoComplete={props.autoComplete ?? "off"}
     spellCheck={false}
     value={formatIban(value)}
     onChange={(e) => onValueChange(reformat(e.target, value, normalizeIban, formatIban))}
@@ -215,7 +215,7 @@ function DigitsInput({ length, value, onValueChange, ...props }: InputProps & { 
       {...props}
       dir="ltr"
       inputMode="numeric"
-      autoComplete="off"
+      autoComplete={props.autoComplete ?? "off"}
       value={value}
       onChange={(e) => onValueChange(reformat(e.target, value, (raw) => normalizeDigits(raw, length)))}
       className={cn("font-mono tracking-wider", props.className)}
@@ -342,7 +342,7 @@ export function PhoneInput({
           {...props}
           type="tel"
           inputMode="tel"
-          autoComplete="tel"
+          autoComplete={props.autoComplete ?? "tel"}
           dir="ltr"
           value={value}
           onChange={(e) => onValueChange(e.target.value)}

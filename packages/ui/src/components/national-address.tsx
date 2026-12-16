@@ -20,11 +20,12 @@ export type NationalAddressValue = {
 };
 type Part = keyof NationalAddressValue;
 
-// Saudi National Address (SPL): digits parts are fixed length; the short address is optional.
+// Saudi National Address (SPL): digits parts are fixed length; the short address and the additional number are optional.
 const DIGITS: Partial<Record<Part, number>> = { building: 4, postalCode: 5, additional: 4 };
+const OPTIONAL: Part[] = ["shortAddress", "additional"];
 const ORDER: Part[] = ["shortAddress", "building", "street", "district", "city", "postalCode", "additional"];
 
-/** All parts of a Saudi national address. Inputs post as `${name}.building`, `${name}.city`, … */
+/** All parts of a Saudi national address. `required` marks the building number, street, district, city and postal code; the short address and the additional number are always optional. Inputs post as `${name}.building`, `${name}.city`, … */
 export function NationalAddress({
   value,
   onValueChange,
@@ -61,8 +62,8 @@ export function NationalAddress({
             key={part}
             label={s.address[part]}
             error={errors[part]}
-            required={required && part !== "shortAddress"}
-            optional={part === "shortAddress"}
+            required={required && !OPTIONAL.includes(part)}
+            optional={OPTIONAL.includes(part)}
             className={part === "shortAddress" ? "sm:col-span-2" : undefined}
           >
             <Input
