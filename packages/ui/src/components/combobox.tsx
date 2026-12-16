@@ -9,7 +9,13 @@ import { FieldList } from "./field-list";
 import { Input } from "./inputs";
 import { MENU_ITEM, inView } from "./input-classes";
 
-export type ComboboxOption = { value: string; label: string; disabled?: boolean };
+export type ComboboxOption = {
+  value: string;
+  label: string;
+  disabled?: boolean;
+  /** A muted second line under the label. The local filter searches it too; the input, `valueLabel` and `onCreate` use the label only. */
+  description?: string;
+};
 
 /**
  * A select you can type into (long lists: cities, banks, countries). Matching ignores case,
@@ -57,7 +63,7 @@ export function Combobox({
   const [chosen, setChosen] = useState<ComboboxOption | null>(null);
   const label = options.find((o) => o.value === value)?.label ?? (onQueryChange && chosen?.value === value ? chosen.label : valueLabel) ?? "";
   const key = searchKey(query);
-  const matches = key && !onQueryChange ? options.filter((o) => searchKey(o.label).includes(key)) : options;
+  const matches = key && !onQueryChange ? options.filter((o) => searchKey(o.label).includes(key) || (o.description !== undefined && searchKey(o.description).includes(key))) : options;
   const shown = limit === undefined ? matches : matches.slice(0, limit);
   const create = onCreate && key && !loading && !options.some((o) => searchKey(o.label) === key) ? query.trim() : null;
   // Rows the arrows reach: the shown options, then the Add option.
@@ -150,7 +156,14 @@ export function Combobox({
               onMouseMove={() => setActive(i)}
               onClick={() => choose(o)}
             >
-              {o.label}
+              {o.description ? (
+                <span className="grid min-w-0">
+                  <span>{o.label}</span>
+                  <span className="text-xs text-fg-3">{o.description}</span>
+                </span>
+              ) : (
+                o.label
+              )}
               {o.value === value && <Check aria-hidden className="absolute end-3 size-4" />}
             </div>
           ))}

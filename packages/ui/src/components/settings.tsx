@@ -32,7 +32,8 @@ export function SettingsSection({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className={cn("grid gap-6", className)}>
+    // One minmax(0, 1fr) column: an automatic column grows with a wide child (a table) and widens the page.
+    <section aria-labelledby={id} className={cn("grid grid-cols-1 gap-6", className)}>
       <div className={cn(action ? "flex flex-wrap items-start justify-between gap-x-4 gap-y-2" : "grid gap-1.5")}>
         {action ? (
           <>
@@ -53,7 +54,7 @@ export function SettingsSection({
           </>
         )}
       </div>
-      <div className="divide-y divide-line border-y border-line">{children}</div>
+      <div className="min-w-0 divide-y divide-line border-y border-line">{children}</div>
       {footer &&
         (status === undefined ? (
           <div className="flex flex-wrap justify-end gap-2">{footer}</div>

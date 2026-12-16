@@ -8,6 +8,7 @@ import {
   ChipGroup,
   ChoiceCardGroup,
   Combobox,
+  DecimalInput,
   Field,
   searchKey,
   Fieldset,
@@ -16,6 +17,7 @@ import {
   NumberInput,
   PasswordInput,
   RadioGroup,
+  ScanInput,
   SearchInput,
   Select,
   Slider,
@@ -434,6 +436,56 @@ export function TagInputExample() {
   return (
     <Field label={t("Reviewers", "المراجعون")} hint={t("Up to 3. Press Enter to add.", "حتى 3. اضغط Enter للإضافة.")} className="w-full max-w-xs">
       <TagInput values={people} onValuesChange={setPeople} suggestions={suggestions} max={3} maxLength={40} name="reviewers" />
+    </Field>
+  );
+}
+
+export function DecimalInputExample() {
+  const t = useT();
+  const [price, setPrice] = useState("12.5000");
+  const [qty, setQty] = useState("");
+  return (
+    <Stack className="w-full max-w-xs">
+      <Field label={t("Price", "السعر")} hint={t("Up to 4 decimals", "حتى 4 خانات عشرية")}>
+        <DecimalInput scale={4} value={price} onValueChange={setPrice} />
+      </Field>
+      <Field label={t("Quantity", "الكمية")} hint={t("0 to 999.999", "من 0 إلى 999.999")}>
+        <DecimalInput scale={3} min="0" max="999.999" value={qty} onValueChange={setQty} />
+      </Field>
+    </Stack>
+  );
+}
+
+export function ScanInputExample() {
+  const t = useT();
+  const [codes, setCodes] = useState<string[]>([]);
+  return (
+    <Stack className="w-full max-w-xs">
+      <Field label={t("Barcode", "الباركود")} hint={t("Scan, or type and press Enter", "امسح، أو اكتب واضغط Enter")}>
+        <ScanInput onScan={(code) => setCodes((c) => [code, ...c].slice(0, 5))} />
+      </Field>
+      <ul className="text-sm text-fg-2">
+        {codes.map((code, i) => (
+          <li key={i} dir="ltr" className="font-mono">
+            {code}
+          </li>
+        ))}
+      </ul>
+    </Stack>
+  );
+}
+
+export function ComboboxDescriptionExample() {
+  const t = useT();
+  const [person, setPerson] = useState<string | null>(null);
+  const people = [
+    ["noura", "Noura", "نورة", "050 123 4567"],
+    ["omar", "Omar", "عمر", "055 765 4321"],
+    ["salma", "Salma", "سلمى", "056 111 2222"],
+  ] as const;
+  return (
+    <Field label={t("Contact", "جهة الاتصال")} hint={t("Type a name or a phone number", "اكتب اسمًا أو رقم هاتف")} className="w-full max-w-xs">
+      <Combobox value={person} onValueChange={setPerson} options={people.map(([value, en, ar, description]) => ({ value, label: t(en, ar), description: `${String.fromCodePoint(0x2066)}${description}${String.fromCodePoint(0x2069)}` }))} />
     </Field>
   );
 }

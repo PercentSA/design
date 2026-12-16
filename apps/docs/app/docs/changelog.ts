@@ -17,6 +17,18 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.29.0",
+    date: "2026-12-16",
+    summary: "New DecimalInput, ScanInput and TreeTable; a Combobox option can have a second line; SettingsSection keeps a wide child inside the page.",
+    changes: [
+      c("new", "[DecimalInput](decimal-input): a decimal number as text, for prices and quantities. `scale` sets the decimals (0 to 4); `min` and `max` are texts and are compared without floating-point numbers. Arabic and Persian digits and the Arabic decimal mark become Western digits and a point; a comma is a decimal mark when the text has no point («10,5» is 10.5), as in MoneyInput. The value is never a `number`."),
+      c("new", "[ScanInput](scan-input): a field for a barcode scanner. Enter, or a fast series of keys that stops, ends a scan: `onScan` gets the code, the field clears and keeps the focus. Enter never submits the form around it."),
+      c("new", "[TreeTable](tree-table): a table whose rows form a tree (`id`, `parentId`), with controlled `expanded`, an indented first column with the open and close button, row menus and an empty state."),
+      c("better", "Combobox: an option can have `description`, a muted second line under its label. The local filter also searches it; the input, `valueLabel` and `onCreate` still use the label."),
+      c("fixed", "SettingsSection: a wide child, for example a `DataTable`, made the section and the page wider than a small screen. The section now has one column of `minmax(0, 1fr)` and its body `min-w-0`, so the child scrolls inside its own box."),
+    ],
+  },
+  {
     version: "0.28.0",
     date: "2026-12-16",
     summary: "NationalAddress marks only the five main parts as required, file size limits under 1 MB show in KB, and the special inputs keep the autoComplete of the caller.",

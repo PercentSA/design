@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { FileText, Globe, LayoutDashboard, Plus, Receipt, Smartphone } from "lucide-react";
-import { Badge, Button, Card, ColumnsMenu, CopyButton, DataTable, type DataTableColumn, type DataTableSort, DescriptionList, EmptyState, FilterBar, type FilterValue, formatDate, Grid, List, ListItem, Money, PhoneText, RiyalSign, StatusBadge, StatusDot, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text, Thumbnail, toast, useLang } from "@percentsa/ui";
+import { Badge, Button, Card, ColumnsMenu, CopyButton, DataTable, type DataTableColumn, type DataTableSort, DescriptionList, EmptyState, FilterBar, type FilterValue, formatDate, Grid, List, ListItem, Money, PhoneText, RiyalSign, StatusBadge, StatusDot, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text, Thumbnail, toast, TreeTable, useLang } from "@percentsa/ui";
 import { useT } from "~/lib/t";
 
 export function CardExample() {
@@ -693,4 +693,29 @@ export function DataTableCardBlockExample() {
     { key: "plan", header: t("Plan", "الباقة"), cardSlot: "meta" },
   ];
   return <DataTable className="w-full" cards columns={columns} rows={rows} getRowId={(r) => r.id} caption={t("Sites", "المواقع")} hideCaption />;
+}
+
+export function TreeTableExample() {
+  const t = useT();
+  const [expanded, setExpanded] = useState<string[]>(["drinks"]);
+  const rows = [
+    { id: "drinks", parentId: null, name: t("Drinks", "المشروبات"), items: 24 },
+    { id: "juice", parentId: "drinks", name: t("Juice", "العصائر"), items: 9 },
+    { id: "water", parentId: "drinks", name: t("Water", "المياه"), items: 5 },
+    { id: "orange", parentId: "juice", name: t("Orange", "برتقال"), items: 3 },
+    { id: "snacks", parentId: null, name: t("Snacks", "الوجبات الخفيفة"), items: 12 },
+  ];
+  return (
+    <TreeTable
+      caption={t("Categories", "التصنيفات")}
+      rows={rows}
+      expanded={expanded}
+      onExpandedChange={setExpanded}
+      columns={[
+        { key: "name", header: t("Name", "الاسم") },
+        { key: "items", header: t("Items", "العناصر"), align: "end" },
+      ]}
+      rowActions={() => [{ label: t("Rename", "إعادة التسمية") }, { label: t("Delete", "حذف"), danger: true }]}
+    />
+  );
 }

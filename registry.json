@@ -2284,7 +2284,7 @@
       "name": "special-inputs",
       "type": "registry:ui",
       "title": "PasswordInput, SearchInput, NumberInput, UnitInput",
-      "description": "@percentsa/ui: reformat, PasswordInput, useSearchInputProps, SearchInput, NumberInput, UnitInput, MoneyInput, IbanInput, NationalIdInput, CrInput, VatInput, OtpInput, PhoneInput, DigitsInput",
+      "description": "@percentsa/ui: reformat, PasswordInput, useSearchInputProps, SearchInput, NumberInput, UnitInput, DecimalInput, ScanInput, MoneyInput, IbanInput, NationalIdInput, CrInput, VatInput, OtpInput, PhoneInput, DigitsInput",
       "dependencies": [
         "lucide-react",
         "radix-ui@1.8.1"
@@ -2316,6 +2316,8 @@
           "SearchInput",
           "NumberInput",
           "UnitInput",
+          "DecimalInput",
+          "ScanInput",
           "MoneyInput",
           "IbanInput",
           "NationalIdInput",
@@ -2710,6 +2712,35 @@
       "meta": {
         "exports": [
           "TotalsList"
+        ]
+      }
+    },
+    {
+      "name": "tree-table",
+      "type": "registry:ui",
+      "title": "TreeTable",
+      "description": "@percentsa/ui: TreeTable",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@percentsa/button-class",
+        "@percentsa/data-table",
+        "@percentsa/feedback",
+        "@percentsa/menus",
+        "@percentsa/provider",
+        "@percentsa/table"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/tree-table.tsx",
+          "type": "registry:ui",
+          "target": "components/percent/ui/components/tree-table.tsx"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "TreeTable"
         ]
       }
     },
@@ -3244,8 +3275,8 @@
     {
       "name": "saudi-normalize",
       "type": "registry:lib",
-      "title": "normalizeDigits, normalizeAmount, normalizeSignedAmount, stepNumber",
-      "description": "@percentsa/ui: normalizeDigits, normalizeAmount, normalizeSignedAmount, stepNumber, parseAmount, normalizeIban, searchKey",
+      "title": "normalizeDigits, normalizeAmount, normalizeDecimal, compareDecimal",
+      "description": "@percentsa/ui: normalizeDigits, normalizeAmount, normalizeDecimal, compareDecimal, normalizeSignedAmount, stepNumber, parseAmount, normalizeIban, searchKey",
       "registryDependencies": [
         "@percentsa/saudi-digits"
       ],
@@ -3260,6 +3291,8 @@
         "exports": [
           "normalizeDigits",
           "normalizeAmount",
+          "normalizeDecimal",
+          "compareDecimal",
           "normalizeSignedAmount",
           "stepNumber",
           "parseAmount",
@@ -4610,6 +4643,26 @@
       "type": "registry:ui",
       "title": "UnitInput",
       "description": "UnitInput: adds @percentsa/special-inputs.",
+      "registryDependencies": [
+        "@percentsa/special-inputs"
+      ],
+      "files": []
+    },
+    {
+      "name": "decimal-input",
+      "type": "registry:ui",
+      "title": "DecimalInput",
+      "description": "DecimalInput: adds @percentsa/special-inputs.",
+      "registryDependencies": [
+        "@percentsa/special-inputs"
+      ],
+      "files": []
+    },
+    {
+      "name": "scan-input",
+      "type": "registry:ui",
+      "title": "ScanInput",
+      "description": "ScanInput: adds @percentsa/special-inputs.",
       "registryDependencies": [
         "@percentsa/special-inputs"
       ],
