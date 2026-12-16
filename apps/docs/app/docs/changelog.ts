@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.29.0",
-    date: null,
+    date: "2026-12-16",
     summary: "New DecimalInput, ScanInput and TreeTable; a Combobox option can have a second line; SettingsSection keeps a wide child inside the page.",
     changes: [
       c("new", "[DecimalInput](decimal-input): a decimal number as text, for prices and quantities. `scale` sets the decimals (0 to 4); `min` and `max` are texts and are compared without floating-point numbers. Arabic and Persian digits and the Arabic decimal mark become Western digits and a point; a comma is a decimal mark when the text has no point («10,5» is 10.5), as in MoneyInput. The value is never a `number`."),
