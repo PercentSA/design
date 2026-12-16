@@ -2,6 +2,22 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.29.0
+
+### New
+
+- [DecimalInput](https://design.percent.sa/en/components/decimal-input) (new): a decimal number as text, for prices and quantities. `scale` sets the decimals (0 to 4); `min` and `max` are texts and are compared without floating-point numbers. Arabic and Persian digits and the Arabic decimal mark become Western digits and a point; a comma is a decimal mark when the text has no point («10,5» is 10.5), as in MoneyInput. The value is never a `number`.
+- [ScanInput](https://design.percent.sa/en/components/scan-input) (new): a field for a barcode scanner. Enter, or a fast series of keys that stops, ends a scan: `onScan` gets the code, the field clears and keeps the focus. Enter never submits the form around it.
+- [TreeTable](https://design.percent.sa/en/components/tree-table) (new): a table whose rows form a tree (`id`, `parentId`), with controlled `expanded`, an indented first column with the open and close button, row menus and an empty state.
+
+### Changed
+
+- Combobox: an option can have `description`, a muted second line under its label. The local filter also searches it; the input, `valueLabel` and `onCreate` still use the label.
+
+### Fixed
+
+- SettingsSection: a wide child, for example a `DataTable`, made the section and the page wider than a small screen. The section now has one column of `minmax(0, 1fr)` and its body `min-w-0`, so the child scrolls inside its own box.
+
 ## 0.28.0
 
 ### Changed

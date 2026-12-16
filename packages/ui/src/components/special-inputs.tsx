@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useId, useState, type ComponentProps } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { Eye, EyeOff, Minus, Plus, Search } from "lucide-react";
 import { unstable_OneTimePasswordField as Otp } from "radix-ui";
 import { cn } from "../lib/cn";
 import { useLang, useStrings } from "../provider";
 import { toWesternDigits } from "../saudi/digits";
 import { RiyalSign } from "../saudi/money";
-import { normalizeAmount, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, stepNumber } from "../saudi/normalize";
+import { compareDecimal, normalizeAmount, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, stepNumber } from "../saudi/normalize";
 import { formatIban } from "../saudi/validators";
 import { GCC_PHONE_COUNTRIES, getPhoneCountry, getPhoneIssue, type PhoneCountryCode } from "../saudi/phone";
 import { phoneIssueMessage } from "../saudi/errors";
@@ -177,6 +177,88 @@ export function UnitInput({
         className="h-full w-auto shrink-0 rounded-s-none border-0 border-s border-line-strong bg-transparent hover:border-line-strong"
       />
     </div>
+  );
+}
+
+/**
+ * A decimal number as text, for prices and quantities (a `numeric` column): the value is never a `number`, and the app sends it as text.
+ * `scale` is the number of decimals (0 to 4); `min` and `max` are texts too and are compared without floats. No minus sign.
+ * Arabic and Persian digits and the Arabic decimal mark are accepted; a leading "." gets its 0 on blur.
+ */
+export function DecimalInput({
+  value,
+  onValueChange,
+  scale,
+  min,
+  max,
+  ...props
+}: Omit<InputProps, "min" | "max" | "inputMode"> & { value: string; onValueChange: (text: string) => void; scale: 0 | 1 | 2 | 3 | 4; min?: string; max?: string }) {
+  const outside = value !== "" && value !== "." && ((min !== undefined && compareDecimal(value, min) < 0) || (max !== undefined && compareDecimal(value, max) > 0));
+  return (
+    <Input
+      {...props}
+      dir="ltr"
+      inputMode={scale === 0 ? "numeric" : "decimal"}
+      autoComplete={props.autoComplete ?? "off"}
+      aria-invalid={outside ? true : props["aria-invalid"]}
+      value={value}
+      onChange={(e) => onValueChange(reformat(e.target, value, (raw) => normalizeDecimal(raw, scale)))}
+      onBlur={(e) => {
+        if (value.startsWith(".")) onValueChange(`0${value}`);
+        props.onBlur?.(e);
+      }}
+    />
+  );
+}
+
+// A scanner sends a key every few milliseconds; a person types slower.
+const SCAN_KEY_GAP = 30;
+const SCAN_END = 80;
+const SCAN_MIN = 4;
+
+/**
+ * A field for a barcode scanner. Enter, or a fast series of keys (at most 30 ms apart, at least 4 characters) that stops,
+ * ends a scan: `onScan` gets the code, the field clears and keeps the focus. Enter never submits the form around it.
+ */
+export function ScanInput({ onScan, ...props }: Omit<InputProps, "defaultValue"> & { onScan: (code: string) => void }) {
+  const [text, setText] = useState("");
+  const live = useRef({ text: "", fast: true, last: 0, timer: 0 as ReturnType<typeof setTimeout> | 0 });
+  useEffect(() => () => clearTimeout(live.current.timer || undefined), []);
+  const scan = () => {
+    const code = live.current.text.trim();
+    clearTimeout(live.current.timer || undefined);
+    live.current = { text: "", fast: true, last: 0, timer: 0 };
+    setText("");
+    if (code) onScan(code);
+  };
+  return (
+    <Input
+      {...props}
+      dir="ltr"
+      spellCheck={false}
+      autoComplete="off"
+      value={text}
+      onChange={(e) => {
+        const l = live.current;
+        const next = toWesternDigits(e.target.value);
+        const now = performance.now();
+        if (!l.text) l.fast = true;
+        else if (now - l.last > SCAN_KEY_GAP) l.fast = false;
+        l.last = now;
+        l.text = next;
+        setText(next);
+        clearTimeout(l.timer || undefined);
+        l.timer = setTimeout(() => {
+          if (l.fast && l.text.length >= SCAN_MIN) scan();
+        }, SCAN_END);
+      }}
+      onKeyDown={(e) => {
+        props.onKeyDown?.(e);
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        scan();
+      }}
+    />
   );
 }
 
