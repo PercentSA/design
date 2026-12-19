@@ -11,6 +11,7 @@ import { useMediaQuery } from "./utility";
 
 function FormSheetInner({
   title,
+  kind,
   description,
   trigger,
   open,
@@ -29,6 +30,8 @@ function FormSheetInner({
   children,
 }: {
   title: ReactNode;
+  /** A short line above the title, part of the sheet name (see Sheet). */
+  kind?: ReactNode;
   description?: ReactNode;
   trigger?: ReactNode;
   open?: boolean;
@@ -77,7 +80,7 @@ function FormSheetInner({
 
   return (
     <>
-      <Sheet trigger={trigger} title={title} description={description} side={side} size={size} open={shown} onOpenChange={request} className={className} returnFocusTo={returnFocusTo}>
+      <Sheet trigger={trigger} title={title} kind={kind} description={description} side={side} size={size} open={shown} onOpenChange={request} className={className} returnFocusTo={returnFocusTo}>
         <form
           noValidate
           // Enter in a field cannot reach a disabled submit button; this also covers a script.

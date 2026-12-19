@@ -17,10 +17,18 @@ const WIDTH = { sm: "max-w-sm", md: "max-w-lg", lg: "max-w-2xl" } as const;
 // Full class names, so Tailwind finds them.
 const WIDTH_MD = { sm: "md:max-w-sm", md: "md:max-w-lg", lg: "md:max-w-2xl" } as const;
 
-function DialogHead({ title, description, Title, Description }: { title: ReactNode; description?: ReactNode; Title: typeof RadixDialog.Title; Description: typeof RadixDialog.Description }) {
+function DialogHead({ title, kind, description, Title, Description }: { title: ReactNode; kind?: ReactNode; description?: ReactNode; Title: typeof RadixDialog.Title; Description: typeof RadixDialog.Description }) {
   return (
     <div className="grid gap-2 pe-10">
-      <Title className="heading text-xl">{title}</Title>
+      <Title className="heading text-xl">
+        {kind != null && kind !== false && kind !== "" && (
+          <>
+            <span className="block text-xs font-normal text-fg-3">{kind}</span>
+            <span className="sr-only">: </span>
+          </>
+        )}
+        {title}
+      </Title>
       {description && <Description className="text-sm text-fg-2">{description}</Description>}
     </div>
   );
@@ -252,6 +260,7 @@ function useSheetDrag(side: keyof typeof SIDE) {
 export function Sheet({
   trigger,
   title,
+  kind,
   description,
   side = "end",
   size = "md",
@@ -262,6 +271,8 @@ export function Sheet({
 }: OpenState & {
   trigger?: ReactNode;
   title: ReactNode;
+  /** A short line above the title (for example the record type and date). It is part of the dialog name: "<kind>: <title>". */
+  kind?: ReactNode;
   description?: ReactNode;
   side?: keyof typeof SIDE;
   /** `lg`: min(100%, 56rem) instead of min(100%, 28rem), for a document made from another document. Side start/end only. */
@@ -274,7 +285,7 @@ export function Sheet({
   const s = useStrings();
   const drag = useSheetDrag(side);
   const focus = useFocusReturn(!!trigger, returnFocusTo);
-  const head = <DialogHead title={title} description={description} Title={RadixDialog.Title} Description={RadixDialog.Description} />;
+  const head = <DialogHead title={title} kind={kind} description={description} Title={RadixDialog.Title} Description={RadixDialog.Description} />;
   return (
     <RadixDialog.Root {...state}>
       {trigger && <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger>}
