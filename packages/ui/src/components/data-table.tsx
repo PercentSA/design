@@ -308,13 +308,14 @@ export function DataTable<Row>({
     const isSelected = chosenSet.has(id);
     const href = rowHref?.(row);
     const actions = rowActions?.(row) ?? [];
+    const tone = rowTone?.(row);
     return (
       <TableRow
         key={id}
         data-state={isSelected ? "selected" : undefined}
-        data-tone={rowTone?.(row)}
+        data-tone={tone}
         // The title cell's link covers the row; the checkbox and "⋯" sit above it.
-        className={cn(href && cn("relative hover:bg-surface-2", ABOVE_STRETCHED_LINK), rowTone?.(row) === "marked" && "p-marked", rowClass)}
+        className={cn(href && cn("relative hover:bg-surface-2", ABOVE_STRETCHED_LINK), tone === "marked" && "p-marked", rowClass)}
       >
         {selectable && (
           <TableCell className={cn(cellY, cards && "p-cards:p-0")}>
@@ -386,7 +387,7 @@ export function DataTable<Row>({
                   </>
                 ) : slot ? (
                   <>
-                    {c.cardLabel && <span className="hidden text-fg-3 p-cards:me-1 p-cards:inline">{c.header}</span>}
+                    {c.cardLabel && <span className="hidden text-fg-3 p-cards:inline">{c.header} </span>}
                     {value}
                     {note}
                   </>

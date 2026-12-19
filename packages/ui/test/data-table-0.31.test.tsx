@@ -39,14 +39,21 @@ describe("DataTable 0.31", () => {
   test("a selected row keeps its background", () => {
     expect(html({ rowTone: tone })).toContain("data-[state=selected]:bg-surface-2");
   });
+  test("a row that is selected and marked keeps both", () => {
+    const [a] = rows(html({ rowTone: tone, selectable: true, selected: ["a"] }));
+    expect(a!.getAttribute("data-state")).toBe("selected");
+    expect(a!.getAttribute("data-tone")).toBe("marked");
+    expect(a!.className).toContain("p-marked");
+    expect(a!.className).toContain("data-[state=selected]:bg-surface-2");
+  });
   test("cardLabel shows the header before the value in the card only", () => {
     const d = new DOMParser().parseFromString(html({ cards: true }), "text/html");
     const cell = d.querySelectorAll("tbody tr")[0]!.querySelectorAll("td")[1]!;
     const head = cell.querySelector("span.hidden")!;
-    expect(head.textContent).toBe("State");
+    expect(head.textContent).toBe("State ");
     expect(head.className).toContain("p-cards:inline");
     expect(head.className).toContain("text-fg-3");
-    expect(cell.textContent).toBe("StateLate");
+    expect(cell.textContent).toBe("State Late");
     // a slot column without cardLabel shows no header
     expect(d.querySelectorAll("tbody tr")[0]!.querySelectorAll("td")[2]!.textContent).toBe("N1");
   });

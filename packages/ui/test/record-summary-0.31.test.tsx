@@ -6,10 +6,10 @@ import { useDom } from "./dom";
 
 useDom();
 
-const html = (n: number, wrap?: boolean) =>
+const html = (n: number, wrap?: boolean, media?: boolean) =>
   renderToStaticMarkup(
     <PercentProvider lang="en">
-      <RecordSummary items={Array.from({ length: n }, (_, i) => ({ id: `i${i}`, label: `L${i}`, value: `V${i}`, hint: "hint", ...(wrap ? { wrap } : {}) }))} />
+      <RecordSummary media={media ? <span>m</span> : undefined} items={Array.from({ length: n }, (_, i) => ({ id: `i${i}`, label: `L${i}`, value: `V${i}`, hint: "hint", ...(wrap ? { wrap } : {}) }))} />
     </PercentProvider>,
   );
 const dl = (h: string) => new DOMParser().parseFromString(h, "text/html").querySelector("dl")!;
@@ -36,7 +36,7 @@ describe("RecordSummary 0.31 columns", () => {
     for (const cell of d.querySelectorAll("dl > div")) expect(cell.classList.contains("@container")).toBe(true);
     const value = d.querySelector("dd")!;
     expect(value.classList.contains("text-base")).toBe(true);
-    expect(value.classList.contains("@[13rem]:text-lg")).toBe(true);
+    expect(value.classList.contains("@[175px]:text-lg")).toBe(true);
   });
   test("value and hint wrap anywhere, never break-words", () => {
     const h = html(2);
@@ -49,5 +49,15 @@ describe("RecordSummary 0.31 columns", () => {
     const h = html(2, true);
     expect(h).not.toContain("line-clamp-2");
     expect(h).toContain("wrap-anywhere");
+  });
+  test("the column queries measure an own container, so media does not narrow the cells", () => {
+    const d = new DOMParser().parseFromString(html(6, false, true), "text/html");
+    const list = d.querySelector("dl")!;
+    const area = list.parentElement!;
+    expect(area.classList.contains("@container")).toBe(true);
+    expect(area.classList.contains("flex-1")).toBe(true);
+    expect(area.previousElementSibling!.textContent).toBe("m");
+    expect(area.parentElement!.className).toContain("@xl:flex-row");
+    expect(list.className).toContain("@6xl:grid-cols-6");
   });
 });

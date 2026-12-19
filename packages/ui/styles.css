@@ -52,8 +52,10 @@
   .p-marked {
     background-image: linear-gradient(to right, var(--p-fg) 2px, transparent 2px);
     background-repeat: no-repeat;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  .p-marked:dir(rtl) {
+  .p-marked:where([dir="rtl"], [dir="rtl"] *) {
     background-image: linear-gradient(to left, var(--p-fg) 2px, transparent 2px);
   }
 

@@ -139,7 +139,8 @@ describe("RecordSummary", () => {
     const media = rowBox.children[0]!;
     expect(media.querySelector('[role="img"]')).not.toBeNull();
     expect(media.className).toContain("@xl:border-e");
-    expect(rowBox.children[1]!.tagName).toBe("DL");
+    expect(rowBox.children[1]!.tagName).toBe("DIV");
+    expect(rowBox.children[1]!.firstElementChild!.tagName).toBe("DL");
     expect((await render("en", <RecordSummary items={ITEMS(3)} />)).querySelector('[role="group"]')!.children[0]!.children.length).toBe(1);
   });
 
@@ -179,7 +180,7 @@ describe("RecordSummary", () => {
   test("value styling, hint, and a link with the router link isolated in bdi", async () => {
     const el = await render("ar", <RecordSummary items={[{ id: "c", label: "العميل", value: "مؤسسة الريان للتجارة", href: "/clients/1", hint: "الرياض" }]} />);
     const [value, hint] = el.querySelectorAll("dd");
-    expect(value!.className).toMatch(/text-base.*font-semibold.*@\[13rem\]:text-lg/);
+    expect(value!.className).toMatch(/text-base.*font-semibold.*@\[175px\]:text-lg/);
     expect(value!.className).toContain("tabular-nums");
     const a = value!.querySelector("a")!;
     expect([a.getAttribute("href"), a.hasAttribute("data-router")]).toEqual(["/clients/1", true]);

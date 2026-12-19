@@ -21,8 +21,8 @@ export type RecordSummaryItem = {
   wrap?: boolean;
 };
 
-// Cells per row by the width of the strip itself (container queries, not the screen), so a cell is never narrower than
-// 12rem when the strip is 36rem or wider: 2 below 36rem (1 for a single cell), 3 from 36rem for 3, 5 and 6 items, and
+// Cells per row by the width of the cell area (the strip without its media) (container queries, not the screen), so a cell is never narrower than
+// 12rem when the cell area is 36rem or wider: 2 below 36rem (1 for a single cell), 3 from 36rem for 3, 5 and 6 items, and
 // one row from 36rem (3), 48rem (4), 60rem (5) and 72rem (6). Full class names, so Tailwind finds them.
 const BASE = ["grid-cols-1", "grid-cols-1", "grid-cols-2", "grid-cols-2", "grid-cols-2", "grid-cols-2", "grid-cols-2"] as const;
 const MID = ["", "", "", "@xl:grid-cols-3", "", "@xl:grid-cols-3", "@xl:grid-cols-3"] as const;
@@ -71,7 +71,9 @@ export function RecordSummary({
       <div className="flex flex-col @xl:flex-row">
       {media != null && <div className="flex items-center border-b border-line p-4 @xl:border-b-0 @xl:border-e">{media}</div>}
       {/* The trailing border of the last cells is pushed out of the Surface (-mb-px -me-px) and clipped. */}
-      <dl className={cn("-mb-px -me-px grid min-w-0 flex-1", BASE[n], MID[n], WIDE[n])}>
+      {/* Own container: the column queries measure the cell area, not the strip with its media. */}
+      <div className="@container min-w-0 flex-1">
+      <dl className={cn("-mb-px -me-px grid min-w-0", BASE[n], MID[n], WIDE[n])}>
         {items.map((item) => {
           const shown = item.status ? item.status.label : item.value;
           const clamp = item.wrap ? "wrap-anywhere" : CLAMP;
@@ -85,9 +87,9 @@ export function RecordSummary({
               </dd>
             ) : (
               <>
-                <dd title={typeof shown === "string" && !item.wrap ? shown : undefined} className="min-w-0 text-base font-semibold text-fg tabular-nums wrap-anywhere @[13rem]:text-lg">
+                <dd title={typeof shown === "string" && !item.wrap ? shown : undefined} className="min-w-0 text-base font-semibold text-fg tabular-nums wrap-anywhere @[175px]:text-lg">
                   {item.status ? (
-                    <StatusDot status={item.status.tone} className="text-base font-semibold text-fg @[13rem]:text-lg">
+                    <StatusDot status={item.status.tone} className="text-base font-semibold text-fg @[175px]:text-lg">
                       {item.href ? (
                         <L href={item.href} className="rounded-field underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-fg">
                           {item.status.label}
@@ -113,6 +115,7 @@ export function RecordSummary({
           );
         })}
       </dl>
+      </div>
       </div>
     </Surface>
   );
