@@ -90,7 +90,7 @@ export function Tag({ children, onRemove, className }: { children: string; onRem
     <span className={cn("inline-flex h-8 items-center gap-1 rounded-pill border border-line-strong ps-3 text-sm text-fg-2", onRemove ? "pe-1" : "pe-3", className)}>
       {children}
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label={s.remove(children)} className="grid size-6 place-items-center rounded-pill text-fg-3 hover:bg-surface-2 hover:text-fg focus-visible:outline-offset-0">
+        <button type="button" onClick={onRemove} aria-label={s.remove(children)} className="ms-1 grid size-6 place-items-center rounded-pill text-fg-3 hover:bg-surface-2 hover:text-fg focus-visible:outline-offset-0">
           <X aria-hidden className="size-3.5" />
         </button>
       )}

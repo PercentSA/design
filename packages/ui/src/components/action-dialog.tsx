@@ -104,12 +104,22 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
   const reasonId = useId();
   const [typed, setTyped] = useState("");
   const [why, setWhy] = useState("");
+  const [tried, setTried] = useState(false);
+  const reasonEl = useRef<HTMLTextAreaElement>(null);
   const text = why.trim();
   const refused = !!blocked || (confirmName != null && toWesternDigits(typed).trim() !== toWesternDigits(confirmName)) || (!!reason?.required && !text);
   const shown = effects && effects.length > 0 ? effects : null;
+  const reasonMissing = !!reason?.required && !text;
+  // A press on the refused action names the empty required reason and moves the focus to it.
+  const showReason = () => {
+    if (!reasonMissing) return;
+    setTried(true);
+    reasonEl.current?.focus();
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (refused || pending) return;
+    if (pending) return;
+    if (refused) return showReason();
     onAction(reason ? text || undefined : undefined);
   };
   return (
@@ -149,8 +159,8 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
           </section>
         )}
         {reason && (
-          <Field label={reason.label} required={reason.required}>
-            <Textarea data-dialog-reason maxLength={reason.maxLength} value={why} onChange={(e) => setWhy(e.target.value)} />
+          <Field label={reason.label} required={reason.required} error={tried && reasonMissing ? s.errors.required : undefined}>
+            <Textarea ref={reasonEl} data-dialog-reason maxLength={reason.maxLength} value={why} onChange={(e) => setWhy(e.target.value)} />
           </Field>
         )}
         {confirmName != null && (
@@ -170,7 +180,7 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
             variant={destructive ? "danger" : "primary"}
             loading={pending}
             // aria-disabled, not disabled: the button keeps its focus. The reason stays out of its name.
-            {...(refused && !pending ? { ...blockedProps(reasonId), "aria-describedby": blocked ? reasonId : undefined } : {})}
+            {...(refused && !pending ? { ...blockedProps(reasonId, showReason), "aria-describedby": blocked ? reasonId : undefined } : {})}
           >
             {action}
           </Button>

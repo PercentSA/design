@@ -433,10 +433,13 @@ export function HoneypotExample() {
 export function TagInputExample() {
   const t = useT();
   const [people, setPeople] = useState<string[]>(["Sara Ahmed"]);
+  // The typed text that is not a value yet: an app can warn before it saves without it.
+  const [draft, setDraft] = useState("");
   const suggestions = [{ value: "Sara Ahmed" }, { value: "Omar Khalid" }, { value: "Lina Hassan" }];
   return (
     <Field label={t("Reviewers", "المراجعون")} hint={t("Up to 3. Press Enter to add.", "حتى 3. اضغط Enter للإضافة.")} className="w-full max-w-xs">
-      <TagInput values={people} onValuesChange={setPeople} suggestions={suggestions} max={3} maxLength={40} name="reviewers" />
+      <TagInput values={people} onValuesChange={setPeople} onDraftChange={setDraft} suggestions={suggestions} max={3} maxLength={40} name="reviewers" />
+      {draft && <p className="text-xs text-fg-3">{t("Not added yet:", "لم يُضف بعد:")} {draft}</p>}
     </Field>
   );
 }
