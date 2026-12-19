@@ -6,8 +6,9 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 
 ### Fixed
 
-- AttentionList: a `badge` longer than the level word (for example "Due 22 December") was cut at the edge of the level column and touched the title. The column now grows to the widest badge, and is at least 6.5rem as before.
-- Sheet, FormSheet and FieldsSheet: with `kind`, browsers read the dialog name as "<kind> : <title>", with a space before the colon. The ": " is now in the text flow at the end of the kind line, not visible (not `sr-only`, which a browser reads with a space on each side), so the name is "<kind>: <title>".
+- AttentionList: a long `badge` (for example "Due 22 December") was cut and touched the title. The level column now grows to the widest badge. It is at least 6.5rem, as before. Keep a badge short (about 16 characters).
+- Sheet, FormSheet and FieldsSheet: with `kind`, Chromium read the dialog name as `<kind> : <title>`. Now it is `<kind>: <title>`. The colon is at the end of the kind line and is not visible.
+- LineItemsEditor: Chromium read a table cell name as `Quantity , Line 1`. Now it is `Quantity, Line 1`.
 
 ## 0.31.0
 
@@ -17,7 +18,7 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 - UsageMeter: parts of the same tone step down in strength (4 shades, in order; `data-shade` 1 to 4), so that they differ without a new color. `hideValue` keeps the value text for screen readers only; the "Above limit" warning stays visible. The default value text is "42%" (was "42 %").
 - DataTable: `rowTone(row)` returns `"marked"` for a row that needs attention: a 2 px bar at the start edge (right in Arabic), on the row and on its phone card. A column with `cardSlot` and `cardLabel` shows the column header before the value on the cards.
 - Card: `tone="marked"` gives the same 2 px start bar.
-- Sheet, FormSheet and FieldsSheet: `kind` is a short line above the title (for example the record type and date). The dialog name is "<kind>: <title>".
+- Sheet, FormSheet and FieldsSheet: `kind` is a short line above the title (for example the record type and date). The dialog name is `<kind>: <title>`.
 - RouteTabs: `count` is a number or a text (for example "1 due"). It shows as given. Both forms now also show in "More".
 - AttentionList: an item can have `badge`, a text in place of the level word (the tone stays by level, so the text must say how urgent the item is), and `hideAge` for an item that is not open yet.
 - LineItemsEditor: `removeLabel(n)` gives the accessible name of the remove button of line n. Default: "Remove line n".

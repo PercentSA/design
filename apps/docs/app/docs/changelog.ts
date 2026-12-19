@@ -19,10 +19,11 @@ export const RELEASES: Release[] = [
   {
     version: "0.31.1",
     date: null,
-    summary: "AttentionList badges are not cut; the sheet name reads \"<kind>: <title>\".",
+    summary: "AttentionList badges are not cut; Chromium reads the sheet and line cell names without a space before the colon or comma.",
     changes: [
-      c("fixed", "AttentionList: a `badge` longer than the level word (for example \"Due 22 December\") was cut at the edge of the level column and touched the title. The column now grows to the widest badge, and is at least 6.5rem as before."),
-      c("fixed", "Sheet, FormSheet and FieldsSheet: with `kind`, browsers read the dialog name as \"<kind> : <title>\", with a space before the colon. The \": \" is now in the text flow at the end of the kind line, not visible (not `sr-only`, which a browser reads with a space on each side), so the name is \"<kind>: <title>\"."),
+      c("fixed", "AttentionList: a long `badge` (for example \"Due 22 December\") was cut and touched the title. The level column now grows to the widest badge. It is at least 6.5rem, as before. Keep a badge short (about 16 characters)."),
+      c("fixed", "Sheet, FormSheet and FieldsSheet: with `kind`, Chromium read the dialog name as `<kind> : <title>`. Now it is `<kind>: <title>`. The colon is at the end of the kind line and is not visible."),
+      c("fixed", "LineItemsEditor: Chromium read a table cell name as `Quantity , Line 1`. Now it is `Quantity, Line 1`."),
     ],
   },
   {

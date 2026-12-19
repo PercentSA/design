@@ -613,6 +613,14 @@ describe("LineItemsEditor", () => {
     expect(STRINGS.ar.lines.removed(3)).toBe("حُذف البند 3");
   });
 
+  test("a table cell name is '<label>, Line n': the suffix is plain text in the hidden label (an sr-only span gets a space before the comma in a browser)", () => {
+    const doc = dom(<Harness />);
+    const label = doc.querySelector("tbody label")!;
+    expect(label.className).toContain("sr-only");
+    expect(label.textContent).toContain(", Line 1");
+    expect(label.querySelector(".sr-only")).toBeNull();
+  });
+
   test("rows or line cards by the measured width; cards show labels and group each line", async () => {
     const el = await mount(<Harness hideCaption={false} />);
     expect(el.querySelector("table")).not.toBeNull();
