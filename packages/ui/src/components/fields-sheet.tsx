@@ -2,6 +2,8 @@
 
 import { useId, useState, type FormEvent, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { flushSync } from "react-dom";
+import { useStrings } from "../provider";
+import { Alert } from "./feedback";
 import { Field } from "./field";
 import { Autocomplete } from "./autocomplete";
 import type { AutocompleteSuggestion } from "./autocomplete-match";
@@ -44,6 +46,8 @@ export function FieldsSheet({
   onSubmit,
   submitLabel,
   returnFocusTo,
+  error: serverError,
+  requireChange = false,
   children,
 }: {
   title: ReactNode;
@@ -57,9 +61,14 @@ export function FieldsSheet({
   submitLabel?: ReactNode;
   /** Where the focus goes on close. Default: the element that had the focus at open. Use it when the sheet opens after a dialog closed. The element must take the focus (a heading needs `tabIndex={-1}`). */
   returnFocusTo?: RefObject<HTMLElement | null>;
+  /** The app's error for the last Save (for example from the server). It shows in the sheet, directly above the buttons. */
+  error?: ReactNode;
+  /** A Save with no change calls nothing and says "No change yet." above the buttons. Default false: an unchanged Save calls `onSubmit` (an add sheet with a default value needs it). */
+  requireChange?: boolean;
   /** Extra content in the form. A function gets the draft values and follows the typing. */
   children?: ReactNode | ((draft: Record<string, string>) => ReactNode);
 }) {
+  const s = useStrings();
   const uid = useId();
   const [draft, setDraft] = useState(() => initial(fields));
   const [submitted, setSubmitted] = useState(false);
@@ -85,6 +94,8 @@ export function FieldsSheet({
     flushSync(() => setSubmitted(true));
     const bad = fields.find((f) => f.check?.(value(f)));
     if (bad) return void document.getElementById(idOf(bad))?.focus();
+    // requireChange: a Save with nothing changed says so (the `blocked` line below) and does not call onSubmit.
+    if (requireChange && !dirty) return;
     const result = onSubmit(Object.fromEntries(fields.map((f) => [f.key, value(f)])));
     if (!result || typeof (result as PromiseLike<unknown>).then !== "function") return onOpenChange(false);
     setPending(true);
@@ -96,7 +107,7 @@ export function FieldsSheet({
   };
 
   return (
-    <FormSheet title={title} kind={kind} description={description} open={open} onOpenChange={onOpenChange} side="auto" dirty={dirty} pending={pending} submitLabel={submitLabel} onSubmit={submit} returnFocusTo={returnFocusTo}>
+    <FormSheet title={title} kind={kind} description={description} open={open} onOpenChange={onOpenChange} side="auto" dirty={dirty} blocked={requireChange && submitted && !dirty && !fields.some((f) => f.check?.(value(f))) ? s.noChangeYet : undefined} pending={pending} submitLabel={submitLabel} onSubmit={submit} returnFocusTo={returnFocusTo}>
       {fields.map((f) => {
         const set = (text: string) => setDraft((d) => ({ ...d, [f.key]: text }));
         return (
@@ -110,6 +121,7 @@ export function FieldsSheet({
         );
       })}
       {typeof children === "function" ? children(Object.fromEntries(fields.map((f) => [f.key, value(f)]))) : children}
+      {serverError != null && serverError !== false && serverError !== "" && <Alert tone="danger" title={serverError} />}
     </FormSheet>
   );
 }

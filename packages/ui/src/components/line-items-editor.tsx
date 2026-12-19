@@ -73,6 +73,7 @@ export function LineItemsEditor<Line>({
   addLabel,
   onRemove,
   canRemove,
+  removeLabel,
   lineActions,
   detail,
   openDetails,
@@ -99,6 +100,8 @@ export function LineItemsEditor<Line>({
   onRemove?: (index: number) => void;
   /** False: this line shows no trash (for example the only line). Default true. */
   canRemove?: (line: Line, index: number) => boolean;
+  /** The accessible name of the remove button of line n (from 1). Default: "Remove line n". */
+  removeLabel?: (n: number) => string;
   /** Rare actions of a line, in a "⋯" menu at the end of the row. */
   lineActions?: (line: Line, index: number) => MenuItem[];
   /** More fields of a line, under its row, opened by the line's "Line details" button. The part lays them out in a grid. */
@@ -260,7 +263,7 @@ export function LineItemsEditor<Line>({
           </Button>
         )}
         {onRemove && !disabled && (canRemove?.(line, index) ?? true) && (
-          <Button variant="ghost" size="sm" iconOnly data-line-action="" aria-label={s.remove(n)} onClick={() => remove(index)}>
+          <Button variant="ghost" size="sm" iconOnly data-line-action="" aria-label={removeLabel?.(n) ?? s.remove(n)} onClick={() => remove(index)}>
             <Trash2 aria-hidden />
           </Button>
         )}

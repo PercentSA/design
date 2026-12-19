@@ -11,6 +11,8 @@ import { fieldContext } from "./field";
 export type TagInputProps = Pick<AutocompleteProps, "id" | "aria-describedby" | "aria-invalid" | "aria-label" | "aria-labelledby" | "disabled" | "placeholder" | "onBlur" | "suggestions" | "required"> & {
   values: string[];
   onValuesChange: (values: string[]) => void;
+  /** The text typed and not yet added as a value (empty after an add). For an app that must not lose it on save. */
+  onDraftChange?: (draft: string) => void;
   /** At this many values the text input is read-only (tell why in the field hint). */
   max?: number;
   /** Longest one value. */
@@ -28,7 +30,7 @@ const same = (a: string, b: string) => searchKey(a) === searchKey(b);
  * suggestion, or leaving the field adds the draft; the values show as removable tags under the input.
  * Passes input props, so it works in `Field` as `Autocomplete` does.
  */
-export function TagInput({ values, onValuesChange, suggestions, max, maxLength, name, className, onBlur, ...props }: TagInputProps) {
+export function TagInput({ values, onValuesChange, onDraftChange, suggestions, max, maxLength, name, className, onBlur, ...props }: TagInputProps) {
   const s = useStrings();
   const [draft, setDraft] = useState("");
   const [said, setSaid] = useState("");
@@ -46,9 +48,13 @@ export function TagInput({ values, onValuesChange, suggestions, max, maxLength, 
   // Required means at least one value: the native check sits on the text input only while the list is empty.
   const required = props.required ?? field?.required;
 
+  const changeDraft = (text: string) => {
+    setDraft(text);
+    onDraftChange?.(text);
+  };
   const add = (raw: string) => {
     const v = raw.trim();
-    setDraft("");
+    changeDraft("");
     if (!v || full || values.some((x) => same(x, v))) return;
     onValuesChange([...values, v]);
     setSaid(s.tagAdded(v));
@@ -66,7 +72,7 @@ export function TagInput({ values, onValuesChange, suggestions, max, maxLength, 
         {...props}
         ref={inputEl}
         value={draft}
-        onValueChange={setDraft}
+        onValueChange={changeDraft}
         suggestions={open}
         maxLength={maxLength}
         required={values.length > 0 ? false : required}
