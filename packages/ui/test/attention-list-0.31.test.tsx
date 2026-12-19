@@ -16,6 +16,11 @@ describe("AttentionList badge and hideAge", () => {
     expect(none.querySelector("time")).toBeNull();
   });
 
+  test("full mode: the level column grows to the widest badge (at least 6.5rem), so a badge is never cut", async () => {
+    const el = await mount(<AttentionList label="x" items={[item({ badge: "Due 22 December" })]} />);
+    expect(el.querySelector("ul")!.className).toContain("md:grid-cols-[minmax(6.5rem,max-content)_minmax(0,1fr)_7.5rem_auto_auto]");
+  });
+
   test("compact mode: badge replaces the level word in the grey line; hideAge drops the age", async () => {
     const el = await mount(<AttentionList label="x" compact items={[item({ badge: "3 days late", area: "Billing" })]} />);
     expect(el.querySelector("p")!.textContent).toContain("3 days late · Billing");

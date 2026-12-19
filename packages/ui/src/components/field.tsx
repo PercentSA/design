@@ -76,7 +76,8 @@ export function Field({
       <div className={cn("flex items-baseline justify-between gap-4", scope?.hideLabel && "sr-only")}>
         <label id={ctx.labelId} htmlFor={cid} className={cn(LABEL, scope?.hideLabel && "sr-only")}>
           {label}
-          {scope?.suffix && <span className="sr-only">, {scope.suffix}</span>}
+          {/* With hideLabel the whole label is sr-only, so the suffix is plain text: an sr-only span in it gets a space before the comma in a browser. */}
+          {scope?.suffix && (scope.hideLabel ? `, ${scope.suffix}` : <span className="sr-only">, {scope.suffix}</span>)}
           {required && <span aria-hidden="true" className="text-fg-3"> *</span>}
         </label>
         {optional && <span className="text-xs text-fg-3">{t(s.optional)}</span>}

@@ -17,6 +17,16 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.31.1",
+    date: "2026-12-20",
+    summary: "AttentionList badges are not cut; Chromium reads the sheet and line cell names without a space before the colon or comma.",
+    changes: [
+      c("fixed", "AttentionList: a long `badge` (for example \"Due 22 December\") was cut and touched the title. The level column now grows to the widest badge. It is at least 6.5rem, as before. Keep a badge short (about 16 characters)."),
+      c("fixed", "Sheet, FormSheet and FieldsSheet: with `kind`, Chromium read the dialog name as `<kind> : <title>`. Now it is `<kind>: <title>`. The colon is at the end of the kind line and is not visible."),
+      c("fixed", "LineItemsEditor: Chromium read a table cell name as `Quantity , Line 1`. Now it is `Quantity, Line 1`."),
+    ],
+  },
+  {
     version: "0.31.0",
     date: "2026-12-20",
     summary: "RecordSummary cells keep their values inside; marked rows and cards; a sheet kind line; text counts on tabs; more props for charts, meters, lists and forms.",
