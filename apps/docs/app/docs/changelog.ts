@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.31.0",
-    date: null,
+    date: "2026-12-20",
     summary: "RecordSummary cells keep their values inside; marked rows and cards; a sheet kind line; text counts on tabs; more props for charts, meters, lists and forms.",
     changes: [
       c("better", "BarChart: `onSelectPoint(x, index, seriesKey)`, as in LineChart and AreaChart. A click on a bar gives its x label, its row and its series key; Enter or Space on the focused chart gives the chosen row and no series key."),
