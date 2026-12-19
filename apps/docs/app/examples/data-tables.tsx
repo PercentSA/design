@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { FileText, Globe, LayoutDashboard, Plus, Receipt, Smartphone } from "lucide-react";
-import { Badge, Button, Card, ColumnsMenu, CopyButton, DataTable, type DataTableColumn, type DataTableSort, DescriptionList, EmptyState, FilterBar, type FilterValue, formatDate, Grid, List, ListItem, Money, PhoneText, RiyalSign, StatusBadge, StatusDot, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text, Thumbnail, toast, TreeTable, useLang } from "@percentsa/ui";
+import { AllocationTable, Badge, Button, Card, ColumnsMenu, CopyButton, DataTable, type DataTableColumn, type DataTableSort, DescriptionList, EmptyState, FilterBar, type FilterValue, formatDate, Grid, List, ListItem, Money, PhoneText, RiyalSign, StatusBadge, StatusDot, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text, Thumbnail, toast, TreeTable, useLang } from "@percentsa/ui";
 import { useT } from "~/lib/t";
 
 export function CardExample() {
@@ -693,6 +693,55 @@ export function DataTableCardBlockExample() {
     { key: "plan", header: t("Plan", "الباقة"), cardSlot: "meta" },
   ];
   return <DataTable className="w-full" cards columns={columns} rows={rows} getRowId={(r) => r.id} caption={t("Sites", "المواقع")} hideCaption />;
+}
+
+export function AllocationTableExample() {
+  const t = useT();
+  const PAYMENT = 17250; // halalas
+  const invoices = [
+    { id: "inv-1", open: "115.00", number: "INV-1", date: "2026-01-05", due: "2026-02-04" },
+    { id: "inv-2", open: "57.50", number: "INV-2", date: "2026-01-20", due: "2026-02-19" },
+    { id: "inv-3", open: "300.00", number: "INV-3", date: "2026-02-02", due: "2026-03-04" },
+  ];
+  const [value, setValue] = useState<Record<string, string>>({});
+  const halalas = (text: string) => {
+    const [whole = "0", frac = ""] = text.split(".");
+    return Number(whole || "0") * 100 + Number(frac.padEnd(2, "0").slice(0, 2));
+  };
+  const money = (h: number) => `${h < 0 ? "-" : ""}${Math.floor(Math.abs(h) / 100)}.${String(Math.abs(h) % 100).padStart(2, "0")}`;
+  const applied = invoices.reduce((sum, r) => sum + halalas(value[r.id] ?? ""), 0);
+  const fill = () => {
+    let left = PAYMENT;
+    const next: Record<string, string> = {};
+    for (const r of invoices) {
+      const take = Math.min(left, halalas(r.open));
+      next[r.id] = money(take);
+      left -= take;
+    }
+    setValue(next);
+  };
+  return (
+    <div className="w-full max-w-3xl">
+      <p className="mb-3 text-sm text-fg-2">
+        {t("Payment: ", "الدفعة: ")}
+        <Money amount={PAYMENT / 100} decimals={2} />
+      </p>
+      <AllocationTable
+        caption={t("Open invoices", "الفواتير المفتوحة")}
+        rows={invoices}
+        columns={[
+          { key: "number", header: t("Number", "الرقم") },
+          { key: "date", header: t("Date", "التاريخ") },
+          { key: "due", header: t("Due date", "تاريخ الاستحقاق") },
+        ]}
+        value={value}
+        onValueChange={setValue}
+        applied={money(applied)}
+        rest={money(PAYMENT - applied)}
+        onFill={fill}
+      />
+    </div>
+  );
 }
 
 export function TreeTableExample() {

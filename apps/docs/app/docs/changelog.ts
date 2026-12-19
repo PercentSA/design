@@ -17,6 +17,15 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.30.0",
+    date: "2026-12-19",
+    summary: "New QuantityInput and AllocationTable.",
+    changes: [
+      c("new", "[QuantityInput](quantity-input): a decimal quantity and its unit in one box, as text (the text form of UnitInput). A unit with `wholeOnly` takes whole numbers, any other unit 3 decimals. A unit change keeps the typed value; a value with more significant decimals than the unit allows (trailing zeros do not count), or outside `min` and `max`, is marked invalid. One unit shows as text with no choice. The unit choice is named by the new string `unit`."),
+      c("new", "[AllocationTable](allocation-table): open documents with an amount box for each row, the applied sum and the rest under the table, and a fill button when `onFill` is given. The app computes the amounts and gives them as text; a box above its open amount and a rest below zero are marked. Its words come from the new strings `allocation`, and each can be given as a prop."),
+    ],
+  },
+  {
     version: "0.29.0",
     date: "2026-12-16",
     summary: "New DecimalInput, ScanInput and TreeTable; a Combobox option can have a second line; SettingsSection keeps a wide child inside the page.",

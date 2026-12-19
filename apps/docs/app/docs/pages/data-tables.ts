@@ -38,6 +38,15 @@ export const pages: DocPage[] = [
     "جدول تكوّن صفوفه شجرة (التصنيفات، الحسابات). لكل صف `id` و`parentId`، وتحدد `expanded` الصفوف المفتوحة. يُزاح العمود الأول حسب المستوى وفيه زر الفتح والطي، ويمكن أن يكون للصفوف قائمة.",
   ),
   p(
+    "allocation-table",
+    "AllocationTable",
+    "data",
+    "AllocationTable, AllocationTableColumn",
+    ["AllocationTableExample"],
+    "A table of open documents with an amount box for each row, to apply one payment to many invoices. Give the descriptive columns; the part adds the open amount and the amount box, and shows the applied sum and the rest under the table. It computes no amount: the app gives `applied`, `rest` and the fill (`onFill`). A box above its open amount and a rest below zero are marked. The words come from the strings, and each can be given as a prop.",
+    "جدول مستندات مفتوحة فيه مربع مبلغ لكل صف، لتوزيع دفعة واحدة على عدة فواتير. أعطِ الأعمدة الوصفية، ويضيف الجزء المبلغ المتبقي ومربع المبلغ، ويعرض المجموع المخصص والمبلغ غير المخصص تحت الجدول. لا يحسب الجزء أي مبلغ: يعطي التطبيق `applied` و`rest` والتوزيع (`onFill`). يُعلَّم المربع الذي يزيد على مبلغه المتبقي، والمبلغ غير المخصص الذي يقل عن صفر. تأتي الكلمات من النصوص، ويمكن تمرير كل كلمة في خاصية.",
+  ),
+  p(
     "columns-menu",
     "ColumnsMenu",
     "data",

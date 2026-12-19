@@ -162,6 +162,35 @@
       }
     },
     {
+      "name": "allocation-table",
+      "type": "registry:ui",
+      "title": "AllocationTable",
+      "description": "@percentsa/ui: AllocationTable",
+      "registryDependencies": [
+        "@percentsa/actions",
+        "@percentsa/cn",
+        "@percentsa/data-table",
+        "@percentsa/feedback",
+        "@percentsa/provider",
+        "@percentsa/saudi-money",
+        "@percentsa/saudi-normalize",
+        "@percentsa/special-inputs",
+        "@percentsa/table"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/allocation-table.tsx",
+          "type": "registry:ui",
+          "target": "components/percent/ui/components/allocation-table.tsx"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "AllocationTable"
+        ]
+      }
+    },
+    {
       "name": "app-shell",
       "type": "registry:ui",
       "title": "AppShell",
@@ -2284,7 +2313,7 @@
       "name": "special-inputs",
       "type": "registry:ui",
       "title": "PasswordInput, SearchInput, NumberInput, UnitInput",
-      "description": "@percentsa/ui: reformat, PasswordInput, useSearchInputProps, SearchInput, NumberInput, UnitInput, DecimalInput, ScanInput, MoneyInput, IbanInput, NationalIdInput, CrInput, VatInput, OtpInput, PhoneInput, DigitsInput",
+      "description": "@percentsa/ui: reformat, PasswordInput, useSearchInputProps, SearchInput, NumberInput, UnitInput, QuantityInput, DecimalInput, ScanInput, MoneyInput, IbanInput, NationalIdInput, CrInput, VatInput, OtpInput, PhoneInput, DigitsInput",
       "dependencies": [
         "lucide-react",
         "radix-ui@1.8.1"
@@ -2316,6 +2345,7 @@
           "SearchInput",
           "NumberInput",
           "UnitInput",
+          "QuantityInput",
           "DecimalInput",
           "ScanInput",
           "MoneyInput",
@@ -4643,6 +4673,16 @@
       "type": "registry:ui",
       "title": "UnitInput",
       "description": "UnitInput: adds @percentsa/special-inputs.",
+      "registryDependencies": [
+        "@percentsa/special-inputs"
+      ],
+      "files": []
+    },
+    {
+      "name": "quantity-input",
+      "type": "registry:ui",
+      "title": "QuantityInput",
+      "description": "QuantityInput: adds @percentsa/special-inputs.",
       "registryDependencies": [
         "@percentsa/special-inputs"
       ],
