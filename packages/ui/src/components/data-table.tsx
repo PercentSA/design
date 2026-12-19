@@ -43,6 +43,8 @@ export type DataTableColumn<Row> = {
   /** The title column only, with `cards`: "block" shows `description` on the cards as a full-width block after the meta line, not under the title. Default "title". The table view does not change.
    *  The description renders two times (one copy for each view): use no fixed id in it. */
   cardDescription?: "title" | "block";
+  /** With `cards` and a `cardSlot`: the header shows before the value on the cards ("Statement 12"). Slots show no header by default. */
+  cardLabel?: boolean;
 };
 
 export type DataTableSort = { key: string; direction: "asc" | "desc" };
@@ -111,6 +113,8 @@ export type DataTableProps<Row> = {
   defaultView?: "table" | "cards";
   /** One row above the table: the toolbar (it grows), then the view switch. */
   toolbar?: ReactNode;
+  /** "marked" gives the row a 2 px bar at the start edge (right in Arabic), in the table and on the cards. A selected row also keeps its background. */
+  rowTone?: (row: Row) => "marked" | undefined;
   className?: string;
 };
 
@@ -124,9 +128,9 @@ const CARD_FIELD = "p-cards:order-1 p-cards:flex p-cards:basis-full p-cards:item
 // Card slots (a column's `cardSlot`). With a slot the cards use margins in place of the row gap, so the empty line that
 // breaks the title line (::before, only with "meta") adds no space. Order: title line 0, meta 1, block 2, fields 3.
 const SLOT_BREAK = "p-cards:before:order-1 p-cards:before:h-0 p-cards:before:basis-full p-cards:before:content-['']";
-const SLOT_END = "p-cards:shrink-0 p-cards:p-0";
-const SLOT_META = "p-cards:order-1 p-cards:p-0 p-cards:text-start p-cards:text-sm p-cards:text-fg-2";
-const SLOT_BLOCK = "p-cards:order-2 p-cards:basis-full p-cards:p-0 p-cards:text-start";
+const SLOT_END = "p-cards:min-w-0 p-cards:shrink-0 p-cards:p-0";
+const SLOT_META = "p-cards:min-w-0 p-cards:order-1 p-cards:p-0 p-cards:text-start p-cards:text-sm p-cards:text-fg-2";
+const SLOT_BLOCK = "p-cards:min-w-0 p-cards:order-2 p-cards:basis-full p-cards:p-0 p-cards:text-start";
 const hasValue = (v: ReactNode) => v !== null && v !== undefined && v !== false && v !== "";
 const ACTIONS_KEY = "p-row-actions";
 
@@ -151,6 +155,7 @@ export function DataTable<Row>({
   loading,
   empty,
   rowHref,
+  rowTone,
   rowActions,
   titleColumn,
   rowLabel,
@@ -307,8 +312,9 @@ export function DataTable<Row>({
       <TableRow
         key={id}
         data-state={isSelected ? "selected" : undefined}
+        data-tone={rowTone?.(row)}
         // The title cell's link covers the row; the checkbox and "⋯" sit above it.
-        className={cn(href && cn("relative hover:bg-surface-2", ABOVE_STRETCHED_LINK), rowClass)}
+        className={cn(href && cn("relative hover:bg-surface-2", ABOVE_STRETCHED_LINK), rowTone?.(row) === "marked" && "p-marked", rowClass)}
       >
         {selectable && (
           <TableCell className={cn(cellY, cards && "p-cards:p-0")}>
@@ -380,6 +386,7 @@ export function DataTable<Row>({
                   </>
                 ) : slot ? (
                   <>
+                    {c.cardLabel && <span className="hidden text-fg-3 p-cards:me-1 p-cards:inline">{c.header}</span>}
                     {value}
                     {note}
                   </>

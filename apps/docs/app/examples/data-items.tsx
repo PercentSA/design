@@ -263,6 +263,18 @@ export function RecordSummaryWrapExample() {
   );
 }
 
+/** Six amounts: a cell is never narrower than 12rem on a strip of 36rem or more, and a long amount never leaves its cell. */
+export function RecordSummaryLongAmountsExample() {
+  const t = useT();
+  const labels = [t("Sales", "المبيعات"), t("Returns", "المرتجعات"), t("Discounts", "الخصومات"), t("VAT", "الضريبة"), t("Net", "الصافي"), t("Paid", "المدفوع")];
+  return (
+    <RecordSummary
+      className="w-full"
+      items={labels.map((label, i) => ({ id: `a${i}`, label, value: <Money amount={1234567.89} decimals={2} />, hint: t("This year", "هذا العام") }))}
+    />
+  );
+}
+
 export function MaskedValueExample() {
   const t = useT();
   return (
