@@ -61,7 +61,7 @@ export const pages: DocPage[] = [
     "app",
     "AttentionList, type AttentionItem",
     ["AttentionListExample", "AttentionListCompactExample"],
-    "The items that need a person, for example open alerts. Each row has the level, the title as a link, the area, the age and one next action; the app sorts the items. `compact` is the short form for a popover. An item without `href` has a plain title and no link.",
-    "العناصر التي تحتاج إلى تدخّل، مثل التنبيهات المفتوحة. يعرض كل صف المستوى، والعنوان رابطًا، والقسم، ومنذ متى ظهر، وإجراءً تاليًا واحدًا، ويرتّب التطبيق العناصر. و`compact` شكل مختصر للنوافذ المنبثقة. والعنصر بلا `href` عنوانه نص عادي بلا رابط.",
+    "The items that need a person, for example open alerts. Each row has the level, the title as a link, the area, the age and one next action; the app sorts the items. `compact` is the short form for a popover. An item without `href` has a plain title and no link. `badge` is a text in place of the level word (the tone stays by level), so its text must say how urgent the item is. `hideAge` drops the age, for an item that is not open yet.",
+    "العناصر التي تحتاج إلى تدخّل، مثل التنبيهات المفتوحة. يعرض كل صف المستوى، والعنوان رابطًا، والقسم، ومنذ متى ظهر، وإجراءً تاليًا واحدًا، ويرتّب التطبيق العناصر. و`compact` شكل مختصر للنوافذ المنبثقة. والعنصر بلا `href` عنوانه نص عادي بلا رابط. و`badge` نص بدل كلمة المستوى (يبقى اللون حسب المستوى)، فيجب أن يقول نصه مدى إلحاح العنصر. و`hideAge` يحذف العمر لعنصر لم يُفتح بعد.",
   ),
 ];

@@ -27,6 +27,8 @@ type CardProps = {
   media?: ReactNode;
   /** Dim, and `onSelect` does not fire. */
   disabled?: boolean;
+  /** `marked`: a 2 px bar at the start edge (right in Arabic), for a card that needs attention. Default: `default`. */
+  tone?: "default" | "marked";
   className?: string;
 } & (
   | { href: string; title: ReactNode; onSelect?: undefined }
@@ -38,7 +40,7 @@ type CardProps = {
  * A block of content on a Surface. With `href` the whole card is one link (the title is its text); buttons and links inside still work.
  * With `onSelect` the whole card is one button instead (a pickable tile: product, template, choice); a long title shows 2 lines, the full text in `title`.
  */
-export function Card({ title, description, action, footer, href, onSelect, disabled, media, headingLevel = 3, children, density = "default", className }: CardProps) {
+export function Card({ title, description, action, footer, href, onSelect, disabled, tone, media, headingLevel = 3, children, density = "default", className }: CardProps) {
   const L = useLinkComponent();
   const H = `h${headingLevel}` as const;
   const compact = density === "compact";
@@ -46,7 +48,7 @@ export function Card({ title, description, action, footer, href, onSelect, disab
   // The press button holds the title; a screen reader also hears the description and the body (price, state).
   const describedBy = onSelect ? [description && `${id}d`, children != null && children !== false && `${id}b`].filter(Boolean).join(" ") || undefined : undefined;
   return (
-    <Surface className={cn("relative flex flex-col gap-4 [--p-avatar-ring:var(--p-surface)] [--p-chart-surface:var(--p-surface)]", compact ? "p-4" : "p-6", (href || onSelect) && cn("transition-colors", !disabled && "hover:border-fg-3", ABOVE_STRETCHED_LINK), disabled && "opacity-50", className)}>
+    <Surface data-tone={tone === "marked" ? "marked" : undefined} className={cn(tone === "marked" && "p-marked", "relative flex flex-col gap-4 [--p-avatar-ring:var(--p-surface)] [--p-chart-surface:var(--p-surface)]", compact ? "p-4" : "p-6", (href || onSelect) && cn("transition-colors", !disabled && "hover:border-fg-3", ABOVE_STRETCHED_LINK), disabled && "opacity-50", className)}>
       {media}
       {(title || description || action) && (
         <div className={cn("flex items-start", compact ? "gap-3" : "gap-4")}>

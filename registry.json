@@ -1132,10 +1132,12 @@
         "@percentsa/autocomplete",
         "@percentsa/autocomplete-match",
         "@percentsa/cn",
+        "@percentsa/feedback",
         "@percentsa/field",
         "@percentsa/form-sheet",
         "@percentsa/input-classes",
-        "@percentsa/inputs"
+        "@percentsa/inputs",
+        "@percentsa/provider"
       ],
       "files": [
         {

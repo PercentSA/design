@@ -15,7 +15,7 @@ export type UsageMeterProps = {
   max?: number;
   parts?: UsagePart[];
   limit?: { value: number; label?: ReactNode };
-  /** Default: the percent of `max`, for example "42 %" (Western digits in both languages). */
+  /** Default: the percent of `max`, for example "42%" (Western digits in both languages). */
   format?: (n: number) => string;
   /** When the value was read. */
   at?: Date;
@@ -24,19 +24,27 @@ export type UsageMeterProps = {
   hint?: ReactNode;
   /** The label text is for screen readers only (the meter keeps its name). For a meter that is the value of a summary fact with its own visible label. */
   hideLabel?: boolean;
+  /** The value text is for screen readers only (`aria-valuetext` stays). For a meter whose value shows in the layout in another way. */
+  hideValue?: boolean;
   className?: string;
 };
 
 const pct = (n: number, max: number) => Math.min(100, Math.max(0, (n / max) * 100));
 // A bad `max` never reaches the math: the meter shows no data.
-// Diagonal stripes over a light fill: the held part differs by pattern, not only by color.
-const STRIPES = { backgroundImage: "repeating-linear-gradient(135deg, var(--p-primary) 0 2px, transparent 2px 5px)" };
+// Parts of one tone step down in strength, in order, so that they differ without a new color (shade 1 to 4; more parts stay at 4).
+const USED = ["bg-primary", "bg-primary/70", "bg-primary/50", "bg-primary/35"];
+const STRENGTH = [100, 70, 50, 35];
+// Diagonal stripes over a light fill: the held part differs by pattern, not only by color. Later shades fade the whole part.
+const stripes = (shade: number) => ({
+  backgroundImage: "repeating-linear-gradient(135deg, var(--p-primary) 0 2px, transparent 2px 5px)",
+  opacity: STRENGTH[shade - 1]! / 100,
+});
 
 /** How much of a limit is in use: a bar with an optional limit line, stacked used and held parts, and an old-data state. */
-export function UsageMeter({ label, value, max = 100, parts, limit, format, at, stale, hint, hideLabel, className }: UsageMeterProps) {
+export function UsageMeter({ label, value, max = 100, parts, limit, format, at, stale, hint, hideLabel, hideValue, className }: UsageMeterProps) {
   const s = useStrings();
   const id = useId();
-  const fmt = format ?? ((n: number) => `${Math.round((n / max) * 100)} %`);
+  const fmt = format ?? ((n: number) => `${Math.round((n / max) * 100)}%`);
   const total = parts ? parts.reduce((sum, p) => sum + p.value, 0) : value;
   const hasData = total !== null && Number.isFinite(total) && Number.isFinite(max) && max > 0;
   const over = hasData && !!limit && total > limit.value;
@@ -49,18 +57,24 @@ export function UsageMeter({ label, value, max = 100, parts, limit, format, at, 
         room -= w;
         return { ...p, w };
       });
+  // Shade of each part: its place among the parts of the same tone, from 1 to 4.
+  const count = { used: 0, held: 0 };
+  const shade = (parts ?? segments).map((p) => Math.min(4, ++count[p.tone]));
   return (
     <div className={cn("grid gap-1.5", className)}>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span id={id} className={hideLabel ? "sr-only" : "text-fg-3"}>{label}</span>
-        <span data-value className={cn("inline-flex items-center gap-1 font-medium tabular-nums", over ? "text-warning" : "text-fg")}>
+        {/* With hideValue the warning stays visible: the bar color must not be its only sign. */}
+        <span className={cn("inline-flex items-center gap-1 font-medium", over ? "text-warning" : "text-fg")}>
           {over && (
             <span data-over className="inline-flex items-center gap-1 text-xs">
               <TriangleAlert aria-hidden className="size-3.5" />
               {s.aboveLimit}
             </span>
           )}
-          {hasData ? <bdi dir="ltr">{fmt(total)}</bdi> : <span className="text-fg-3">{s.noData}</span>}
+          <span data-value className={cn("tabular-nums", hideValue && "sr-only", over ? "text-warning" : "text-fg")}>
+            {hasData ? <bdi dir="ltr">{fmt(total)}</bdi> : <span className="text-fg-3">{s.noData}</span>}
+          </span>
         </span>
       </div>
       <div
@@ -80,8 +94,9 @@ export function UsageMeter({ label, value, max = 100, parts, limit, format, at, 
             <div
               key={i}
               data-fill
-              style={{ inlineSize: `${p.w}%`, ...(p.tone === "held" ? STRIPES : null) }}
-              className={cn("h-full", p.tone === "held" ? "bg-primary/40" : over ? "bg-warning" : "bg-primary")}
+              data-shade={shade[i]}
+              style={{ inlineSize: `${p.w}%`, ...(p.tone === "held" ? stripes(shade[i]!) : null) }}
+              className={cn("h-full", p.tone === "held" ? "bg-primary/40" : over ? "bg-warning" : USED[shade[i]! - 1])}
             />
           ))}
         </div>
@@ -93,7 +108,7 @@ export function UsageMeter({ label, value, max = 100, parts, limit, format, at, 
         <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-fg-3">
           {parts?.map((p, i) => (
             <li key={i} className="inline-flex items-center gap-1.5">
-              <span aria-hidden style={p.tone === "held" ? STRIPES : undefined} className={cn("size-2 rounded-sm", p.tone === "held" ? "bg-primary/40" : "bg-primary")} />
+              <span aria-hidden data-swatch data-shade={shade[i]} style={p.tone === "held" ? stripes(shade[i]!) : undefined} className={cn("size-2 rounded-sm", p.tone === "held" ? "bg-primary/40" : USED[shade[i]! - 1])} />
               {p.label} <bdi dir="ltr" className="tabular-nums">{fmt(p.value)}</bdi>
             </li>
           ))}

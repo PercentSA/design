@@ -697,9 +697,10 @@ export function FieldsSheetExample() {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState({ port: "8080", path: "/health" });
+  const [error, setError] = useState<string>();
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => (setError(undefined), setOpen(true))}>
         {t("Edit start and health", "تعديل التشغيل والفحص")}
       </Button>
       <FieldsSheet
@@ -723,7 +724,19 @@ export function FieldsSheetExample() {
             suggestions: [{ value: "/health" }, { value: "/ready" }, { value: "/status" }],
           },
         ]}
-        onSubmit={(v) => new Promise((r) => setTimeout(() => (setSaved({ port: v.port!, path: v.path! }), r(null)), 600))}
+        // error: the app's message for a failed Save shows in the sheet. With `requireChange`, a Save with nothing changed says "No change yet."
+        error={error}
+        requireChange
+        onSubmit={(v) => {
+          setError(undefined);
+          return new Promise((r, fail) =>
+            setTimeout(() => {
+              if (v.port === "22") return (setError(t("Port 22 is taken.", "المنفذ 22 مستخدم.")), fail(new Error("taken")));
+              setSaved({ port: v.port!, path: v.path! });
+              r(null);
+            }, 600),
+          );
+        }}
       >
         {(draft) => (
           <p className="text-sm text-fg-3">

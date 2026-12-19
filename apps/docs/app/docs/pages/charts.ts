@@ -25,8 +25,8 @@ export const pages: DocPage[] = [
     "charts",
     "BarChart",
     ["BarChartExample", "BarChartHorizontalExample"],
-    "Compares values by category: vertical or horizontal bars, grouped or stacked. Bars after the first series are hatched; patterns={false} removes the hatches when the brand colours differ enough.",
-    "يقارن القيم حسب الفئة: أعمدة رأسية أو أفقية، متجاورة أو متراكبة. أعمدة السلاسل بعد الأولى مخططة؛ ويزيل patterns={false} التخطيط إذا كانت ألوان الهوية مختلفة بما يكفي.",
+    "Compares values by category: vertical or horizontal bars, grouped or stacked. Bars after the first series are hatched; patterns={false} removes the hatches when the brand colours differ enough. With `onSelectPoint`, a click on a bar gives its x label, its row and its series key; Enter or Space on the focused chart opens the chosen row and gives no series key.",
+    "يقارن القيم حسب الفئة: أعمدة رأسية أو أفقية، متجاورة أو متراكبة. أعمدة السلاسل بعد الأولى مخططة؛ ويزيل patterns={false} التخطيط إذا كانت ألوان الهوية مختلفة بما يكفي. ومع `onSelectPoint` يعطي النقر على عمود اسم الفئة ورقم الصف ومفتاح السلسلة؛ ويفتح مفتاح Enter أو مفتاح المسافة على الرسم المركَّز الصف المختار دون مفتاح سلسلة.",
   ),
   p(
     "donut-chart",

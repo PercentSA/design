@@ -647,6 +647,21 @@ export function DescriptionListColsExample() {
   );
 }
 
+/** `tone="marked"` draws a 2 px bar at the start edge. */
+export function CardMarkedExample() {
+  const t = useT();
+  return (
+    <Grid min="14rem" gap={4} className="w-full">
+      <Card title={t("Needs attention", "يحتاج متابعة")} description={t("Marked", "معلَّمة")} tone="marked">
+        <Text size="sm" tone="muted">{t("A bar at the start edge.", "شريط عند حافة البداية.")}</Text>
+      </Card>
+      <Card title={t("Normal", "عادية")} description={t("Default", "افتراضية")}>
+        <Text size="sm" tone="muted">{t("No bar.", "بلا شريط.")}</Text>
+      </Card>
+    </Grid>
+  );
+}
+
 export function CardCompactExample() {
   const t = useT();
   return (
@@ -659,6 +674,22 @@ export function CardCompactExample() {
       </Card>
     </Grid>
   );
+}
+
+/** `rowTone` marks a row with a 2 px bar at the start edge; `cardLabel` shows the header before the value on the cards. */
+export function DataTableMarkedExample() {
+  const t = useT();
+  type Row = { id: string; name: string; state: string; due: string };
+  const rows: Row[] = [
+    { id: "1", name: t("Invoice 1042", "فاتورة 1042"), state: t("Overdue", "متأخرة"), due: "2026-01-05" },
+    { id: "2", name: t("Invoice 1043", "فاتورة 1043"), state: t("Open", "مفتوحة"), due: "2026-02-10" },
+  ];
+  const columns: DataTableColumn<Row>[] = [
+    { key: "name", header: t("Invoice", "الفاتورة") },
+    { key: "state", header: t("State", "الحالة"), cardSlot: "meta", cardLabel: true },
+    { key: "due", header: t("Due", "الاستحقاق") },
+  ];
+  return <DataTable className="w-full" cards columns={columns} rows={rows} getRowId={(r) => r.id} rowTone={(r) => (r.id === "1" ? "marked" : undefined)} caption={t("Invoices", "الفواتير")} hideCaption />;
 }
 
 /** A dense list: `density="compact"`, a muted line under the customer (a phone, with a link in it), and the card slots below 768 px. */

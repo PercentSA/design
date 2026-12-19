@@ -2,6 +2,30 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.31.0
+
+### Changed
+
+- BarChart: `onSelectPoint(x, index, seriesKey)`, as in LineChart and AreaChart. A click on a bar gives its x label, its row and its series key; Enter or Space on the focused chart gives the chosen row and no series key.
+- UsageMeter: parts of the same tone step down in strength (4 shades, in order; `data-shade` 1 to 4), so that they differ without a new color. `hideValue` keeps the value text for screen readers only; the "Above limit" warning stays visible. The default value text is "42%" (was "42 %").
+- DataTable: `rowTone(row)` returns `"marked"` for a row that needs attention: a 2 px bar at the start edge (right in Arabic), on the row and on its phone card. A column with `cardSlot` and `cardLabel` shows the column header before the value on the cards.
+- Card: `tone="marked"` gives the same 2 px start bar.
+- Sheet, FormSheet and FieldsSheet: `kind` is a short line above the title (for example the record type and date). The dialog name is "<kind>: <title>".
+- RouteTabs: `count` is a number or a text (for example "1 due"). It shows as given. Both forms now also show in "More".
+- AttentionList: an item can have `badge`, a text in place of the level word (the tone stays by level, so the text must say how urgent the item is), and `hideAge` for an item that is not open yet.
+- LineItemsEditor: `removeLabel(n)` gives the accessible name of the remove button of line n. Default: "Remove line n".
+- TagInput: `onDraftChange(text)` gives the typed text that is not yet a value, so that an app does not lose it on save.
+- PhoneInput: `savedCountry`, used with `savedValue`. No issue shows while the text and the country both equal the stored ones; a country change on a stored number is checked again. Without it, only the text counts, as before.
+- ActionDialog: a press on the action while a required `reason` is empty shows "This field is required." under the field and moves the focus to it.
+- FieldsSheet: `error` shows the app's message for a failed Save in the sheet, after the fields. With `requireChange`, a Save with nothing changed says "No change yet." (new string `noChangeYet`).
+
+### Fixed
+
+- RecordSummary: values went over the edge of narrow cells. The cells now follow the width of the cell area (a container query; with `media`, without the media) and are never narrower than 12rem on a strip of 36rem or more. The value is text-base in a cell narrower than 13rem and text-lg from 13rem, and text in the value and the hint breaks anywhere.
+- DataTable: on the phone cards, a long value made the card wider than the screen. The card slots now have `min-w-0`.
+- ExpandableText: a long word without spaces (a code or a link) went past the edge. It now breaks anywhere.
+- Tag: the focus ring of the remove button touched the text. The button now has a small gap.
+
 ## 0.30.0
 
 ### New

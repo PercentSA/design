@@ -361,12 +361,13 @@ function useAttentionItems(): AttentionItem[] {
       action: <Button size="sm" variant="secondary">{t("Restart", "إعادة التشغيل")}</Button>,
     },
     { id: "b", level: "important", title: t("Deploy failed", "فشل النشر"), href: "#b", area: "shop.example.com", openedAt: ago(95), menu: [{ label: t("Dismiss", "تجاهل") }, { label: t("Open log", "فتح السجل") }] },
-    { id: "c", level: "important", title: t("Disk almost full", "القرص شبه ممتلئ"), href: "#c", area: t("Main website", "الموقع الرئيسي"), openedAt: ago(300) },
+    { id: "c", level: "important", title: t("Disk almost full", "القرص شبه ممتلئ"), href: "#c", area: t("Main website", "الموقع الرئيسي"), openedAt: ago(300), badge: t("3 days late", "متأخر 3 أيام") },
     { id: "d", level: "other", title: t("Update ready", "تحديث جاهز"), area: "203.0.113.10", openedAt: ago(2000) },
+    { id: "e", level: "other", title: t("Certificate renewal", "تجديد الشهادة"), href: "#e", badge: t("Planned", "مخطط"), hideAge: true, openedAt: ago(0) },
   ];
 }
 
-/** Four items, one for each level; the app sorts them. The second has a "⋯" menu. The last has no `href`: its title is plain text. */
+/** Five items; the app sorts them. The second has a "⋯" menu. The third has a `badge`. The fourth has no `href`: its title is plain text. The last is planned: a `badge` and no age (`hideAge`). */
 export function AttentionListExample() {
   const t = useT();
   return (
@@ -376,7 +377,7 @@ export function AttentionListExample() {
   );
 }
 
-/** A bell button opens a popover with the short form: the first 4 of 7 items, then a link to the full list. */
+/** A bell button opens a popover with the short form: the first 5 of 7 items, then a link to the full list. */
 export function AttentionListCompactExample() {
   const t = useT();
   return (

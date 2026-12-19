@@ -47,6 +47,18 @@
 }
 
 @layer components {
+  /* "Marked" (DataTable rowTone, Card tone): a 2 px bar of the text colour at the inline start. A background image,
+     so a selected row keeps its background colour. */
+  .p-marked {
+    background-image: linear-gradient(to right, var(--p-fg) 2px, transparent 2px);
+    background-repeat: no-repeat;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .p-marked:where([dir="rtl"], [dir="rtl"] *) {
+    background-image: linear-gradient(to left, var(--p-fg) 2px, transparent 2px);
+  }
+
   /* Large headings. Arabic needs no negative tracking and a taller line. Do not add
      Tailwind leading-* or tracking-* to .display: utilities win over these rules. */
   .display {

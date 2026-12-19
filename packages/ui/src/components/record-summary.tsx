@@ -21,17 +21,18 @@ export type RecordSummaryItem = {
   wrap?: boolean;
 };
 
-// Cells per row by the width of the strip itself (container queries, not the screen): 2 below 36rem (1 for a single
-// cell), 3 from 36rem (all when 4 or fewer), all in one row from 56rem. Full class names, so Tailwind finds them.
+// Cells per row by the width of the cell area (the strip without its media) (container queries, not the screen), so a cell is never narrower than
+// 12rem when the cell area is 36rem or wider: 2 below 36rem (1 for a single cell), 3 from 36rem for 3, 5 and 6 items, and
+// one row from 36rem (3), 48rem (4), 60rem (5) and 72rem (6). Full class names, so Tailwind finds them.
 const BASE = ["grid-cols-1", "grid-cols-1", "grid-cols-2", "grid-cols-2", "grid-cols-2", "grid-cols-2", "grid-cols-2"] as const;
-const MID = ["", "@xl:grid-cols-1", "@xl:grid-cols-2", "@xl:grid-cols-3", "@xl:grid-cols-4", "@xl:grid-cols-3", "@xl:grid-cols-3"] as const;
-const WIDE = ["", "@4xl:grid-cols-1", "@4xl:grid-cols-2", "@4xl:grid-cols-3", "@4xl:grid-cols-4", "@4xl:grid-cols-5", "@4xl:grid-cols-6"] as const;
+const MID = ["", "", "", "@xl:grid-cols-3", "", "@xl:grid-cols-3", "@xl:grid-cols-3"] as const;
+const WIDE = ["", "", "", "", "@3xl:grid-cols-4", "@[60rem]:grid-cols-5", "@6xl:grid-cols-6"] as const;
 
 // The bundler of the app replaces process.env.NODE_ENV; the package has no Node types.
 declare const process: { env: { NODE_ENV?: string } } | undefined;
 
 // 2 lines, then cut. On an inner element, so the focus ring of a link around it is not clipped.
-const CLAMP = "line-clamp-2 break-words";
+const CLAMP = "line-clamp-2 wrap-anywhere";
 
 
 /**
@@ -70,12 +71,14 @@ export function RecordSummary({
       <div className="flex flex-col @xl:flex-row">
       {media != null && <div className="flex items-center border-b border-line p-4 @xl:border-b-0 @xl:border-e">{media}</div>}
       {/* The trailing border of the last cells is pushed out of the Surface (-mb-px -me-px) and clipped. */}
-      <dl className={cn("-mb-px -me-px grid min-w-0 flex-1", BASE[n], MID[n], WIDE[n])}>
+      {/* Own container: the column queries measure the cell area, not the strip with its media. */}
+      <div className="@container min-w-0 flex-1">
+      <dl className={cn("-mb-px -me-px grid min-w-0", BASE[n], MID[n], WIDE[n])}>
         {items.map((item) => {
           const shown = item.status ? item.status.label : item.value;
-          const clamp = item.wrap ? "break-words" : CLAMP;
+          const clamp = item.wrap ? "wrap-anywhere" : CLAMP;
           return (
-          <div key={item.id} className="grid min-w-0 content-start gap-1 border-b border-e border-line px-4 py-3">
+          <div key={item.id} className="@container grid min-w-0 content-start gap-1 border-b border-e border-line px-4 py-3">
             <dt className="text-xs text-fg-3">{item.label}</dt>
             {loading ? (
               <dd>
@@ -84,9 +87,9 @@ export function RecordSummary({
               </dd>
             ) : (
               <>
-                <dd title={typeof shown === "string" && !item.wrap ? shown : undefined} className="min-w-0 text-lg font-semibold text-fg tabular-nums">
+                <dd title={typeof shown === "string" && !item.wrap ? shown : undefined} className="min-w-0 text-base font-semibold text-fg tabular-nums wrap-anywhere @[175px]:text-lg">
                   {item.status ? (
-                    <StatusDot status={item.status.tone} className="text-lg font-semibold text-fg">
+                    <StatusDot status={item.status.tone} className="text-base font-semibold text-fg @[175px]:text-lg">
                       {item.href ? (
                         <L href={item.href} className="rounded-field underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-fg">
                           {item.status.label}
@@ -105,13 +108,14 @@ export function RecordSummary({
                     <span className={clamp}>{item.value}</span>
                   )}
                 </dd>
-                {item.hint != null && <dd className="text-xs text-fg-3">{item.hint}</dd>}
+                {item.hint != null && <dd className="text-xs text-fg-3 wrap-anywhere">{item.hint}</dd>}
               </>
             )}
           </div>
           );
         })}
       </dl>
+      </div>
       </div>
     </Surface>
   );

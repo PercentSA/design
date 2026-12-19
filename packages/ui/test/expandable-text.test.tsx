@@ -95,7 +95,7 @@ describe("ExpandableText", () => {
 
   test("a long word without spaces wraps inside the clamp, so a path or hash gets the button", () => {
     const html = renderToStaticMarkup(<ExpandableText text={"/srv/apps/" + "a".repeat(200)} />);
-    expect(html).toMatch(/class="[^"]*break-words[^"]*" style="display:-webkit-box/);
+    expect(html).toMatch(/class="[^"]*wrap-anywhere[^"]*" style="display:-webkit-box/);
   });
 
   test("a text that fits at first becomes a button when it is cut later (resize)", async () => {

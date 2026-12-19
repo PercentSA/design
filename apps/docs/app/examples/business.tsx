@@ -266,6 +266,7 @@ export function LineItemsEditorExample() {
         addLabel={t("Add a product", "إضافة منتج")}
         onRemove={(i) => setLines((all) => all.filter((_, j) => j !== i))}
         canRemove={() => lines.length > 1}
+        removeLabel={(n) => t(`Remove product ${n}`, `حذف المنتج ${n}`)}
         lineActions={(l, i): MenuItem[] => [
           { label: t("Duplicate line", "تكرار البند"), onSelect: () => setLines((all) => [...all.slice(0, i + 1), { ...l, id: String(nextId.current++) }, ...all.slice(i + 1)]) },
         ]}

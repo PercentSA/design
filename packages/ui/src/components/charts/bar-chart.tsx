@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Axes, cartesian } from "./cartesian";
 import { ChartFrame, useChart, useChartWidth, type ChartProps } from "./chart-frame";
 import { ChartLegend, lookOf, useFill } from "./legend";
@@ -10,9 +11,17 @@ export function BarChart({
   layout = "vertical",
   stacked,
   height = 240,
+  onSelectPoint,
   ...props
-}: ChartProps & { layout?: "vertical" | "horizontal"; stacked?: boolean }) {
+}: ChartProps & {
+  layout?: "vertical" | "horizontal";
+  stacked?: boolean;
+  /** A click on a bar gets its x label, row index and series key. Enter or Space on the focused chart gets the row only (no series key). */
+  onSelectPoint?: (x: string, index: number, seriesKey?: string) => void;
+}) {
   const c = useChart(props);
+  // The series of the bar that was clicked; ChartFrame selects by row and does not know it. Cleared after the click event.
+  const clicked = useRef<string | undefined>(undefined);
   const [ref, width] = useChartWidth();
   const swap = layout === "horizontal";
   const spans = stacked ? stack(c.values) : c.values.map((vs) => vs.map((v): Point | null => (v === null ? null : [0, v])));
@@ -33,7 +42,7 @@ export function BarChart({
   };
 
   // Built here, not in the render function below: a pointer move then does not render every bar again.
-  const bars = <g data-draw="">{spans.map((sp, j) => sp.map((p, i) => p && <rect key={`${j}-${i}`} data-bar="" {...rect(i, j, p)} fill={fill(j)} />))}</g>;
+  const bars = <g data-draw="">{spans.map((sp, j) => sp.map((p, i) => p && <rect key={`${j}-${i}`} data-bar="" {...rect(i, j, p)} fill={fill(j)} onClick={() => { clicked.current = props.series[j]!.key; queueMicrotask(() => (clicked.current = undefined)); }} />))}</g>;
 
   return (
     <ChartFrame
@@ -48,6 +57,7 @@ export function BarChart({
       patterns={props.patterns}
       anchors={c.labels.map((_, i) => L.anchor(i, spans.flatMap((sp) => (sp[i] ? [L.value(sp[i][1])] : []))))}
       hit={L.hit}
+      onSelect={onSelectPoint && ((i) => onSelectPoint(c.labels[i]!, i, clicked.current))}
       mirror={c.mirror}
       vertical={swap}
       legend={props.series.length > 1 && <ChartLegend items={props.series} kind="fill" patterns={props.patterns} />}

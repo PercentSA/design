@@ -9,7 +9,7 @@ import { TAB_BASE, TAB_ROW } from "./tab-classes";
 import { Badge } from "./feedback";
 import { DropdownMenu } from "./menus";
 
-export type RouteTab = { value: string; label: ReactNode; href: string; count?: number };
+export type RouteTab = { value: string; label: ReactNode; href: string; /** A number or a text (for example "1 due"). It shows as given, also in the More menu. */ count?: number | string };
 
 const PHONE_TABS = 3;
 type Fit = { key: string; width: number; gap: number; more: number; sizes: number[] };
@@ -132,7 +132,18 @@ export function RouteTabs({ label, items, current, className }: { label: string;
                 <ChevronDown aria-hidden className="size-4" />
               </button>
             }
-            items={rest.map((i) => ({ label: i.label, href: i.href }))}
+            items={rest.map((i) => ({
+              label:
+                i.count === undefined ? (
+                  i.label
+                ) : (
+                  <span className="inline-flex items-center gap-2">
+                    {i.label}
+                    <Badge className="h-5 px-2">{i.count}</Badge>
+                  </span>
+                ),
+              href: i.href,
+            }))}
             align="end"
           />
         )}
