@@ -2,6 +2,13 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.31.1
+
+### Fixed
+
+- AttentionList: a `badge` longer than the level word (for example "Due 22 December") was cut at the edge of the level column and touched the title. The column now grows to the widest badge, and is at least 6.5rem as before.
+- Sheet, FormSheet and FieldsSheet: with `kind`, browsers read the dialog name as "<kind> : <title>", with a space before the colon. The ": " is now in the text flow at the end of the kind line, not visible (not `sr-only`, which a browser reads with a space on each side), so the name is "<kind>: <title>".
+
 ## 0.31.0
 
 ### Changed

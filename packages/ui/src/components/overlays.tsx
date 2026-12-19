@@ -22,10 +22,12 @@ function DialogHead({ title, kind, description, Title, Description }: { title: R
     <div className="grid gap-2 pe-10">
       <Title className="heading text-xl">
         {kind != null && kind !== false && kind !== "" && (
-          <>
-            <span className="block text-xs font-normal text-fg-3">{kind}</span>
-            <span className="sr-only">: </span>
-          </>
+          // The ": " joins kind and title in the dialog name. It stays in the text flow but is not visible: an sr-only (absolute) element gets
+          // a space on each side from the browser ("<kind> : <title>"); here only the block edge adds one ("<kind>: <title>").
+          <span className="block text-xs font-normal text-fg-3">
+            {kind}
+            <span data-kind-colon className="opacity-0 select-none">: </span>
+          </span>
         )}
         {title}
       </Title>

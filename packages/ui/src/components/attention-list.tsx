@@ -65,7 +65,7 @@ export function AttentionList({
         </span>
       ));
   return (
-    <ul aria-label={label} className={cn("divide-y divide-line border-y border-line", !compact && "md:grid md:grid-cols-[6.5rem_minmax(0,1fr)_7.5rem_auto_auto] md:gap-x-4", className)}>
+    <ul aria-label={label} className={cn("divide-y divide-line border-y border-line", !compact && "md:grid md:grid-cols-[minmax(6.5rem,max-content)_minmax(0,1fr)_7.5rem_auto_auto] md:gap-x-4", className)}>
       {items.map((i, n) =>
         compact ? (
           <li key={i.id} className="grid gap-0.5 py-2">

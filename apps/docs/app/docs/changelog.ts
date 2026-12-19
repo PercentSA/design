@@ -17,6 +17,15 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.31.1",
+    date: null,
+    summary: "AttentionList badges are not cut; the sheet name reads \"<kind>: <title>\".",
+    changes: [
+      c("fixed", "AttentionList: a `badge` longer than the level word (for example \"Due 22 December\") was cut at the edge of the level column and touched the title. The column now grows to the widest badge, and is at least 6.5rem as before."),
+      c("fixed", "Sheet, FormSheet and FieldsSheet: with `kind`, browsers read the dialog name as \"<kind> : <title>\", with a space before the colon. The \": \" is now in the text flow at the end of the kind line, not visible (not `sr-only`, which a browser reads with a space on each side), so the name is \"<kind>: <title>\"."),
+    ],
+  },
+  {
     version: "0.31.0",
     date: "2026-12-20",
     summary: "RecordSummary cells keep their values inside; marked rows and cards; a sheet kind line; text counts on tabs; more props for charts, meters, lists and forms.",
