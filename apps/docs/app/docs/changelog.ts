@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.30.0",
-    date: null,
+    date: "2026-12-19",
     summary: "New QuantityInput and AllocationTable.",
     changes: [
       c("new", "[QuantityInput](quantity-input): a decimal quantity and its unit in one box, as text (the text form of UnitInput). A unit with `wholeOnly` takes whole numbers, any other unit 3 decimals. A unit change keeps the typed value; a value with more significant decimals than the unit allows (trailing zeros do not count), or outside `min` and `max`, is marked invalid. One unit shows as text with no choice. The unit choice is named by the new string `unit`."),
