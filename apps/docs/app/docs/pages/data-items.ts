@@ -26,8 +26,8 @@ export const pages: DocPage[] = [
     "data",
     "UsageMeter, type UsagePart",
     ["UsageMeterExample"],
-    "How much of a limit is in use. Above the limit line, the value shows in the warning color. `hideLabel` keeps the label for screen readers only, for a meter that is the value of a summary fact with its own visible label. `hideValue` does the same for the value text (the meter keeps its `aria-valuetext`). Parts of the same tone step down in strength in order (four steps), in the bar and in the legend. The default value text is the percent of `max` with no space, for example 44%.",
-    "مقدار ما يُستخدم من حدّ معيّن. فوق خط الحد تظهر القيمة بلون التحذير. وتُبقي `hideLabel` نص العنوان لقارئ الشاشة فقط، لمقياس هو قيمة حقيقة في ملخص لها عنوان ظاهر. وتفعل `hideValue` الشيء نفسه لنص القيمة (ويبقى `aria-valuetext` للمقياس). تتدرج الأجزاء من النغمة نفسها في الشدة بالترتيب (أربع درجات)، في الشريط وفي المفتاح. نص القيمة الافتراضي هو النسبة المئوية من `max` دون مسافة، مثل 44%.",
+    "How much of a limit is in use. Above the limit line, the value shows in the warning color. `hideLabel` keeps the label for screen readers only, for a meter that is the value of a summary fact with its own visible label. `hideValue` does the same for the value text (the meter keeps its `aria-valuetext`); the “Above limit” warning stays visible. Parts of the same tone step down in strength in order (four steps), in the bar and in the legend. The default value text is the percent of `max` with no space, for example 44%.",
+    "مقدار ما يُستخدم من حدّ معيّن. فوق خط الحد تظهر القيمة بلون التحذير. وتُبقي `hideLabel` نص العنوان لقارئ الشاشة فقط، لمقياس هو قيمة حقيقة في ملخص لها عنوان ظاهر. وتفعل `hideValue` الشيء نفسه لنص القيمة (ويبقى `aria-valuetext` للمقياس)، ويبقى تحذير «فوق الحد» ظاهرًا. تتدرج الأجزاء من النغمة نفسها في الشدة بالترتيب (أربع درجات)، في الشريط وفي المفتاح. نص القيمة الافتراضي هو النسبة المئوية من `max` دون مسافة، مثل 44%.",
   ),
   p(
     "change-list",

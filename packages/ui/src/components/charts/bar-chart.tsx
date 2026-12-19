@@ -16,7 +16,7 @@ export function BarChart({
 }: ChartProps & {
   layout?: "vertical" | "horizontal";
   stacked?: boolean;
-  /** A click on a bar gets its x label, row index and series key. Enter on the focused chart gets the row only (no series key). */
+  /** A click on a bar gets its x label, row index and series key. Enter or Space on the focused chart gets the row only (no series key). */
   onSelectPoint?: (x: string, index: number, seriesKey?: string) => void;
 }) {
   const c = useChart(props);

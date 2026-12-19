@@ -21,6 +21,14 @@ describe("UsageMeter 0.31", () => {
     expect(shown.querySelector("[data-value]")!.className).not.toContain("sr-only");
   });
 
+  test("hideValue keeps the above-limit warning visible", async () => {
+    const el = await mount(<UsageMeter label="Disk" value={95} limit={{ value: 90 }} hideValue />);
+    const over = el.querySelector("[data-over]")!;
+    expect(over.textContent).toBe("Above limit");
+    for (let n: Element | null = over; n && n !== el; n = n.parentElement) expect(n.className).not.toContain("sr-only");
+    expect(el.querySelector("[data-value]")!.className).toContain("sr-only");
+  });
+
   test("parts of the same tone get shades 1 to 4 in order, in the bar and in the legend", async () => {
     const parts = [
       { label: "A", value: 10, tone: "used" as const },

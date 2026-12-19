@@ -64,14 +64,17 @@ export function UsageMeter({ label, value, max = 100, parts, limit, format, at, 
     <div className={cn("grid gap-1.5", className)}>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span id={id} className={hideLabel ? "sr-only" : "text-fg-3"}>{label}</span>
-        <span data-value className={cn("inline-flex items-center gap-1 font-medium tabular-nums", hideValue && "sr-only", over ? "text-warning" : "text-fg")}>
+        {/* With hideValue the warning stays visible: the bar color must not be its only sign. */}
+        <span className={cn("inline-flex items-center gap-1 font-medium", over ? "text-warning" : "text-fg")}>
           {over && (
             <span data-over className="inline-flex items-center gap-1 text-xs">
               <TriangleAlert aria-hidden className="size-3.5" />
               {s.aboveLimit}
             </span>
           )}
-          {hasData ? <bdi dir="ltr">{fmt(total)}</bdi> : <span className="text-fg-3">{s.noData}</span>}
+          <span data-value className={cn("tabular-nums", hideValue && "sr-only", over ? "text-warning" : "text-fg")}>
+            {hasData ? <bdi dir="ltr">{fmt(total)}</bdi> : <span className="text-fg-3">{s.noData}</span>}
+          </span>
         </span>
       </div>
       <div
