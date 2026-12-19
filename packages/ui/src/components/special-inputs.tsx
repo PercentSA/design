@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
+import { useContext, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Eye, EyeOff, Minus, Plus, Search } from "lucide-react";
 import { unstable_OneTimePasswordField as Otp } from "radix-ui";
 import { cn } from "../lib/cn";
@@ -11,7 +11,7 @@ import { compareDecimal, normalizeAmount, normalizeDecimal, normalizeDigits, nor
 import { formatIban } from "../saudi/validators";
 import { GCC_PHONE_COUNTRIES, getPhoneCountry, getPhoneIssue, type PhoneCountryCode } from "../saudi/phone";
 import { phoneIssueMessage } from "../saudi/errors";
-import { useFieldControl, useFieldLabelId } from "./field";
+import { lineCellScope, useFieldControl, useFieldLabelId } from "./field";
 import { Input, Select } from "./inputs";
 
 type InputProps = Omit<ComponentProps<"input">, "value" | "onChange" | "type">;
@@ -176,6 +176,67 @@ export function UnitInput({
         options={units}
         className="h-full w-auto shrink-0 rounded-s-none border-0 border-s border-line-strong bg-transparent hover:border-line-strong"
       />
+    </div>
+  );
+}
+
+/**
+ * A decimal quantity and its unit in one box, as text (a `numeric` column): the text form of `UnitInput`. `value` is text, never a number.
+ * The unit gives the scale: 0 decimals for a unit with `wholeOnly`, else 3. A unit change keeps the typed text and does not call
+ * `onValueChange` (the next typed edit takes the new scale); a value with more decimals than the unit allows is marked invalid, as one
+ * outside `min` and `max` (texts too). One unit shows as text with no choice; no units show no unit part.
+ * `unitName` names the unit in a form post.
+ */
+export function QuantityInput({
+  unit,
+  units,
+  unitName,
+  onUnitChange,
+  className,
+  ...props
+}: Omit<ComponentProps<typeof DecimalInput>, "scale"> & {
+  unit: string;
+  onUnitChange: (unit: string) => void;
+  units: { value: string; label: ReactNode; wholeOnly: boolean }[];
+  unitName?: string;
+}) {
+  const s = useStrings();
+  const selectId = useId();
+  const suffix = useContext(lineCellScope)?.suffix;
+  const scale = units.find((u) => u.value === unit)?.wholeOnly ? 0 : 3;
+  const tooFine = (props.value.split(".")[1] ?? "").length > scale;
+  const locked = props.disabled || props.readOnly;
+  return (
+    <div
+      className={cn(
+        "flex h-(--p-control-h) w-full min-w-0 items-center rounded-field border border-line-strong bg-surface transition-colors hover:border-fg-3 has-[[aria-invalid=true]]:border-danger has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-fg",
+        props.disabled && "cursor-not-allowed",
+        className,
+      )}
+    >
+      <DecimalInput
+        {...props}
+        scale={scale}
+        aria-invalid={tooFine ? true : props["aria-invalid"]}
+        className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent hover:border-0 focus-visible:outline-0"
+      />
+      {units.length > 1 ? (
+        <Select
+          id={selectId}
+          name={unitName}
+          aria-label={suffix ? `${s.unit}, ${suffix}` : s.unit}
+          value={unit}
+          disabled={locked}
+          onValueChange={onUnitChange}
+          options={units}
+          className="h-full w-auto shrink-0 rounded-s-none border-0 border-s border-line-strong bg-transparent hover:border-line-strong"
+        />
+      ) : units.length === 1 ? (
+        <>
+          <span className="shrink-0 border-s border-line-strong px-3 text-fg-2 whitespace-nowrap">{units[0].label}</span>
+          {unitName && <input type="hidden" name={unitName} value={unit} form={props.form} disabled={props.disabled} />}
+        </>
+      ) : null}
     </div>
   );
 }

@@ -2,6 +2,13 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.30.0
+
+### New
+
+- [QuantityInput](https://design.percent.sa/en/components/quantity-input) (new): a decimal quantity and its unit in one box, as text (the text form of UnitInput). A unit with `wholeOnly` takes whole numbers, any other unit 3 decimals. A unit change keeps the typed value; a value with more decimals than the unit allows, or outside `min` and `max`, is marked invalid. One unit shows as text with no choice. The unit choice is named by the new string `unit`.
+- [AllocationTable](https://design.percent.sa/en/components/allocation-table) (new): open documents with an amount box for each row, the applied sum and the rest under the table, and a fill button when `onFill` is given. The app computes the amounts and gives them as text; a box above its open amount and a rest below zero are marked. Its words come from the new strings `allocation`, and each can be given as a prop.
+
 ## 0.29.0
 
 ### New

@@ -16,6 +16,7 @@ import {
   Input,
   NumberInput,
   PasswordInput,
+  QuantityInput,
   RadioGroup,
   ScanInput,
   SearchInput,
@@ -451,6 +452,35 @@ export function DecimalInputExample() {
       </Field>
       <Field label={t("Quantity", "الكمية")} hint={t("0 to 999.999", "من 0 إلى 999.999")}>
         <DecimalInput scale={3} min="0" max="999.999" value={qty} onValueChange={setQty} />
+      </Field>
+    </Stack>
+  );
+}
+
+export function QuantityInputExample() {
+  const t = useT();
+  const [qty, setQty] = useState("2.5");
+  const [unit, setUnit] = useState("kg");
+  const [pieces, setPieces] = useState("");
+  return (
+    <Stack className="w-full max-w-xs">
+      <Field label={t("Quantity", "الكمية")} hint={t("Kilograms take 3 decimals, boxes whole numbers", "الكيلوغرام 3 خانات عشرية، والصناديق أعداد صحيحة")}>
+        <QuantityInput
+          value={qty}
+          onValueChange={setQty}
+          unit={unit}
+          onUnitChange={setUnit}
+          units={[
+            { value: "kg", label: t("kg", "كغ"), wholeOnly: false },
+            { value: "box", label: t("Box", "صندوق"), wholeOnly: true },
+          ]}
+        />
+      </Field>
+      <p className="text-sm text-fg-2" dir="ltr">
+        {JSON.stringify({ value: qty, unit })}
+      </p>
+      <Field label={t("Pieces", "القطع")}>
+        <QuantityInput value={pieces} onValueChange={setPieces} unit="pc" onUnitChange={() => {}} units={[{ value: "pc", label: t("pcs", "قطعة"), wholeOnly: true }]} />
       </Field>
     </Stack>
   );
