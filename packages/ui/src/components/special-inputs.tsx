@@ -183,7 +183,7 @@ export function UnitInput({
 /**
  * A decimal quantity and its unit in one box, as text (a `numeric` column): the text form of `UnitInput`. `value` is text, never a number.
  * The unit gives the scale: 0 decimals for a unit with `wholeOnly`, else 3. A unit change keeps the typed text and does not call
- * `onValueChange` (the next typed edit takes the new scale); a value with more decimals than the unit allows is marked invalid, as one
+ * `onValueChange` (the next typed edit takes the new scale); a value with more significant decimals than the unit allows (trailing zeros do not count) is marked invalid, as one
  * outside `min` and `max` (texts too). One unit shows as text with no choice; no units show no unit part.
  * `unitName` names the unit in a form post.
  */
@@ -204,7 +204,7 @@ export function QuantityInput({
   const selectId = useId();
   const suffix = useContext(lineCellScope)?.suffix;
   const scale = units.find((u) => u.value === unit)?.wholeOnly ? 0 : 3;
-  const tooFine = (props.value.split(".")[1] ?? "").length > scale;
+  const tooFine = (props.value.split(".")[1] ?? "").replace(/0+$/, "").length > scale;
   const locked = props.disabled || props.readOnly;
   return (
     <div

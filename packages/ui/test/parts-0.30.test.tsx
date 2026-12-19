@@ -105,6 +105,11 @@ describe("QuantityInput", () => {
     expect(num(whole).hasAttribute("aria-invalid")).toBe(false);
   });
 
+  test("a whole-only unit counts only significant decimals", async () => {
+    for (const v of ["5.000", "5."]) expect(num(await mount(<Q initial={v} first="box" />)).hasAttribute("aria-invalid")).toBe(false);
+    expect(num(await mount(<Q initial="5.500" first="box" />)).getAttribute("aria-invalid")).toBe("true");
+  });
+
   test("marks a value above max without a float", async () => {
     const over = await mount(<Q initial="10.001" max="10" />);
     expect(num(over).getAttribute("aria-invalid")).toBe("true");
@@ -253,15 +258,15 @@ describe("AllocationTable", () => {
 
   test("the boxes are named by the amount word and the row", async () => {
     const el = await mount(<A />);
-    expect(labelledBy(box(el, 1))).toContain("Amount to apply INV-1");
+    expect(labelledBy(box(el, 1))).toBe("Amount to apply INV-1");
     const ar = await mount(
       <PercentProvider lang="ar">
         <A />
       </PercentProvider>,
     );
-    expect(labelledBy(ar.querySelectorAll<HTMLInputElement>("tbody input")[0])).toContain("المبلغ المخصص INV-1");
+    expect(labelledBy(ar.querySelectorAll<HTMLInputElement>("tbody input")[0])).toBe("المبلغ المخصص INV-1");
     const own = await mount(<A amountLabel="Amount to pay" />);
-    expect(labelledBy(box(own, 1))).toContain("Amount to pay INV-1");
+    expect(labelledBy(box(own, 1))).toBe("Amount to pay INV-1");
   });
 
   test("disabled disables every box and the fill button", async () => {
