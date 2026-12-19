@@ -91,7 +91,7 @@ export function RouteTabsExample() {
       <RouteTabs
         label={t("App sections", "أقسام التطبيق")}
         current="environment"
-        items={tabs.map(([value, en, ar]) => ({ value, label: t(en, ar), href: `#${value}`, count: value === "deployments" ? 12 : undefined }))}
+        items={tabs.map(([value, en, ar]) => ({ value, label: t(en, ar), href: `#${value}`, count: value === "deployments" ? 12 : value === "logs" ? t("2 new", "2 جديد") : undefined }))}
       />
     </div>
   );

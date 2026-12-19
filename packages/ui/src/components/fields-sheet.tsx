@@ -36,6 +36,7 @@ const initial = (fields: SheetField[]) => Object.fromEntries(fields.map((f) => [
  */
 export function FieldsSheet({
   title,
+  kind,
   description,
   fields,
   open,
@@ -46,6 +47,8 @@ export function FieldsSheet({
   children,
 }: {
   title: ReactNode;
+  /** A short line above the title, part of the sheet name (see Sheet). */
+  kind?: ReactNode;
   description?: ReactNode;
   fields: SheetField[];
   open: boolean;
@@ -93,7 +96,7 @@ export function FieldsSheet({
   };
 
   return (
-    <FormSheet title={title} description={description} open={open} onOpenChange={onOpenChange} side="auto" dirty={dirty} pending={pending} submitLabel={submitLabel} onSubmit={submit} returnFocusTo={returnFocusTo}>
+    <FormSheet title={title} kind={kind} description={description} open={open} onOpenChange={onOpenChange} side="auto" dirty={dirty} pending={pending} submitLabel={submitLabel} onSubmit={submit} returnFocusTo={returnFocusTo}>
       {fields.map((f) => {
         const set = (text: string) => setDraft((d) => ({ ...d, [f.key]: text }));
         return (
