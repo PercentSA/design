@@ -117,12 +117,12 @@ describe("RecordSummary", () => {
   test("the cells per row follow the strip's own width (container query classes)", async () => {
     const six = await render("en", <RecordSummary items={ITEMS(6)} />);
     expect(six.querySelector('[role="group"]')!.className).toContain("@container");
-    for (const c of ["grid-cols-2", "@xl:grid-cols-3", "@4xl:grid-cols-6"]) expect(grid(six)).toContain(c);
-    // 4 or fewer: all in one row from 36rem.
+    for (const c of ["grid-cols-2", "@xl:grid-cols-3", "@6xl:grid-cols-6"]) expect(grid(six)).toContain(c);
+    // 4 items: 2 + 2 below 48rem, one row from 48rem.
     const four = await render("en", <RecordSummary items={ITEMS(4)} />);
-    for (const c of ["grid-cols-2", "@xl:grid-cols-4", "@4xl:grid-cols-4"]) expect(grid(four)).toContain(c);
+    for (const c of ["grid-cols-2", "@3xl:grid-cols-4"]) expect(grid(four)).toContain(c);
     const one = await render("en", <RecordSummary items={ITEMS(1)} />);
-    for (const c of ["grid-cols-1", "@xl:grid-cols-1", "@4xl:grid-cols-1"]) expect(grid(one)).toContain(c);
+    expect(grid(one)).toContain("grid-cols-1");
     // No viewport breakpoints.
     expect(grid(six)).not.toMatch(/(^| )(sm|md|lg|xl):/);
   });
@@ -139,7 +139,8 @@ describe("RecordSummary", () => {
     const media = rowBox.children[0]!;
     expect(media.querySelector('[role="img"]')).not.toBeNull();
     expect(media.className).toContain("@xl:border-e");
-    expect(rowBox.children[1]!.tagName).toBe("DL");
+    expect(rowBox.children[1]!.tagName).toBe("DIV");
+    expect(rowBox.children[1]!.firstElementChild!.tagName).toBe("DL");
     expect((await render("en", <RecordSummary items={ITEMS(3)} />)).querySelector('[role="group"]')!.children[0]!.children.length).toBe(1);
   });
 
@@ -179,12 +180,12 @@ describe("RecordSummary", () => {
   test("value styling, hint, and a link with the router link isolated in bdi", async () => {
     const el = await render("ar", <RecordSummary items={[{ id: "c", label: "العميل", value: "مؤسسة الريان للتجارة", href: "/clients/1", hint: "الرياض" }]} />);
     const [value, hint] = el.querySelectorAll("dd");
-    expect(value!.className).toMatch(/text-lg.*font-semibold/);
+    expect(value!.className).toMatch(/text-base.*font-semibold.*@\[175px\]:text-lg/);
     expect(value!.className).toContain("tabular-nums");
     const a = value!.querySelector("a")!;
     expect([a.getAttribute("href"), a.hasAttribute("data-router")]).toEqual(["/clients/1", true]);
     expect(a.firstElementChild!.tagName).toBe("BDI");
-    expect([hint!.textContent, hint!.className]).toEqual(["الرياض", "text-xs text-fg-3"]);
+    expect([hint!.textContent, hint!.className]).toEqual(["الرياض", "text-xs text-fg-3 wrap-anywhere"]);
   });
 
   test("money in Arabic keeps Western digits and the Riyal sign", async () => {

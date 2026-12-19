@@ -15,7 +15,7 @@ describe("RecordSummary item wrap", () => {
   test("an item with wrap shows its whole value", () => {
     const h = html(true);
     expect(h).not.toContain("line-clamp-2");
-    expect(h).toContain("break-words");
+    expect(h).toContain("wrap-anywhere");
     expect(dd(h).hasAttribute("title")).toBe(false);
   });
   test("without wrap the value keeps the 2-line cut and the title", () => {

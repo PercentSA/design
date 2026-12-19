@@ -44,7 +44,7 @@ export function ExpandableText({
 
   const clamp = open ? undefined : ({ display: "-webkit-box", WebkitLineClamp: lines, WebkitBoxOrient: "vertical", overflow: "hidden" } as const);
   const body = (
-    <span ref={ref} className={cn("min-w-0 break-words", open && "whitespace-pre-wrap")} style={clamp}>
+    <span ref={ref} className={cn("min-w-0 wrap-anywhere", open && "whitespace-pre-wrap")} style={clamp}>
       {text}
     </span>
   );
