@@ -104,7 +104,6 @@ describe("FieldsSheet", () => {
     try {
       await mount(<Host onSubmit={onSubmit} />);
       await openIt();
-      await type(inputs()[1]!, "/ready");
       await submit();
       expect(save().getAttribute("aria-busy")).toBe("true");
       expect(isOpen()).toBe("true");
@@ -112,7 +111,6 @@ describe("FieldsSheet", () => {
       await settle();
       expect(isOpen()).toBe("false");
       await openIt();
-      await type(inputs()[1]!, "/ready");
       await submit();
       await act(async () => reject(new Error("no")));
       await settle();

@@ -441,12 +441,15 @@ export function PhoneInput({
   onCountryChange,
   countryName,
   savedValue,
+  savedCountry,
   className,
   ...props
 }: InputProps & {
   value: string;
   /** The stored number: while `value` equals it, no issue shows (a stored number outside the six countries stays quiet until it is edited). */
   savedValue?: string;
+  /** The stored country, used with `savedValue`: no issue shows while the text and the country both equal the stored ones. Without it, only the text counts. */
+  savedCountry?: PhoneCountryCode;
   onValueChange: (draft: string) => void;
   country: PhoneCountryCode;
   onCountryChange: (code: PhoneCountryCode) => void;
@@ -458,9 +461,8 @@ export function PhoneInput({
   const issueId = useId();
   const [touched, setTouched] = useState(false);
   const c = getPhoneCountry(country);
-  // shortcut: the saved country is the first one seen; an app that saves a new country must remount the field.
-  const [savedCountry] = useState(country);
-  const issue = touched && (value !== savedValue || country !== savedCountry) ? getPhoneIssue(value, c) : null;
+  const saved = value === savedValue && (savedCountry === undefined || country === savedCountry);
+  const issue = touched && !saved ? getPhoneIssue(value, c) : null;
   const countryField = countryName ?? (props.name && `${props.name}-country`);
   return (
     <div className={cn("grid content-start gap-2.5", className)}>
@@ -472,10 +474,7 @@ export function PhoneInput({
           id={selectId}
           aria-label={s.country}
           value={country}
-          onValueChange={(code) => {
-            setTouched(true);
-            onCountryChange(code as PhoneCountryCode);
-          }}
+          onValueChange={(code) => onCountryChange(code as PhoneCountryCode)}
           disabled={props.disabled}
           // Radix puts the page dir on the trigger; the class keeps "SA +966 ⌄" as in English. The list keeps the page dir.
           className="w-auto shrink-0 [direction:ltr]"

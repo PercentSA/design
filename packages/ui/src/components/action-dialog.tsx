@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { X } from "lucide-react";
 import { Dialog as RadixDialog } from "radix-ui";
 import { cn } from "../lib/cn";
@@ -113,7 +114,8 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
   // A press on the refused action names the empty required reason and moves the focus to it.
   const showReason = () => {
     if (!reasonMissing) return;
-    setTried(true);
+    // flushSync: the field has aria-invalid and its error id before it takes the focus
+    flushSync(() => setTried(true));
     reasonEl.current?.focus();
   };
   const submit = (e: FormEvent) => {

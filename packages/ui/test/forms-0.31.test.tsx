@@ -60,19 +60,63 @@ describe("TagInput onDraftChange", () => {
 });
 
 describe("PhoneInput country", () => {
-  test("another country with the same text shows the issue after touch", async () => {
-    function Box() {
-      const [country, setCountry] = useState<PhoneCountryCode>("SA");
-      return <PhoneInput value="0501234567" onValueChange={() => {}} country={country} onCountryChange={setCountry} savedValue="0501234567" aria-label="Phone" />;
-    }
-    const el = await mount(<Box />);
-    const input = el.querySelector<HTMLInputElement>("input[type=tel]")!;
-    await act(async () => input.dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
-    expect(input.getAttribute("aria-invalid")).not.toBe("true");
+  const blur = (input: HTMLInputElement) => act(async () => input.dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
+  const pick = async (el: Element, name: string) => {
     await click(el.querySelector('[role="combobox"]')!);
-    await click([...document.querySelectorAll('[role="option"]')].find((o) => o.textContent?.includes("Kuwait"))!);
-    await act(async () => input.dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
+    await click([...document.querySelectorAll('[role="option"]')].find((o) => o.textContent?.includes(name))!);
+  };
+  function Box({ saved, savedCountry, start = "SA" }: { saved?: string; savedCountry?: PhoneCountryCode; start?: PhoneCountryCode }) {
+    const [country, setCountry] = useState<PhoneCountryCode>(start);
+    return <PhoneInput value="0501234567" onValueChange={() => {}} country={country} onCountryChange={setCountry} savedValue={saved} savedCountry={savedCountry} aria-label="Phone" />;
+  }
+  test("a country change alone does not touch the field: the issue shows after blur", async () => {
+    const el = await mount(<Box saved="0501234567" savedCountry="SA" />);
+    const input = el.querySelector<HTMLInputElement>("input[type=tel]")!;
+    await pick(el, "Kuwait");
+    expect(input.getAttribute("aria-invalid")).not.toBe("true");
+    await blur(input);
     expect(input.getAttribute("aria-invalid")).toBe("true");
+  });
+  test("blur first (quiet), then another country with the same text shows the issue", async () => {
+    const el = await mount(<Box saved="0501234567" savedCountry="SA" />);
+    const input = el.querySelector<HTMLInputElement>("input[type=tel]")!;
+    await blur(input);
+    expect(input.getAttribute("aria-invalid")).not.toBe("true");
+    await pick(el, "Kuwait");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+  });
+  test("a new savedCountry (saved with another country, form stays open) is quiet again", async () => {
+    function Host() {
+      const [sc, setSc] = useState<PhoneCountryCode>("SA");
+      return (
+        <>
+          <button onClick={() => setSc("KW")}>Saved</button>
+          <Box saved="0501234567" savedCountry={sc} start="KW" />
+        </>
+      );
+    }
+    const el = await mount(<Host />);
+    const input = el.querySelector<HTMLInputElement>("input[type=tel]")!;
+    await blur(input);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    await click(button("Saved"));
+    expect(input.getAttribute("aria-invalid")).not.toBe("true");
+  });
+  test("stored data that loads after the first render stays quiet", async () => {
+    function Host() {
+      const [loaded, setLoaded] = useState(false);
+      return (
+        <>
+          <button onClick={() => setLoaded(true)}>Load</button>
+          <Box saved={loaded ? "0501234567" : undefined} savedCountry={loaded ? "KW" : undefined} start={loaded ? "KW" : "SA"} />
+        </>
+      );
+    }
+    const el = await mount(<Host />);
+    await click(button("Load"));
+    const input = el.querySelector<HTMLInputElement>("input[type=tel]")!;
+    await blur(input);
+    expect(input.getAttribute("aria-invalid")).not.toBe("true");
   });
 });
 
@@ -88,34 +132,57 @@ describe("ActionDialog reason error", () => {
     expect(document.body.textContent).toContain("This field is required.");
     expect(document.activeElement).toBe(document.querySelector("[data-dialog-reason]"));
     expect(onAction).not.toHaveBeenCalled();
-    await type(document.querySelector<HTMLTextAreaElement>("[data-dialog-reason]")!, "Because");
+    const reasonEl = document.querySelector<HTMLTextAreaElement>("[data-dialog-reason]")!;
+    expect(reasonEl.getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(reasonEl.getAttribute("aria-describedby")!.split(" ").pop()!)?.textContent).toContain("This field is required.");
+    await type(reasonEl, "Because");
+    expect(document.body.textContent).not.toContain("This field is required.");
     await click(button("Go"));
     expect(onAction).toHaveBeenCalledWith("Because");
   });
 });
 
-describe("FieldsSheet error and no change", () => {
-  function Host({ onSubmit, error }: { onSubmit: () => void; error?: string }) {
-    return <FieldsSheet title="Edit" fields={[{ key: "a", label: "Name", value: "x" }]} open onOpenChange={() => {}} onSubmit={onSubmit} error={error} />;
+describe("FieldsSheet error and requireChange", () => {
+  function Host({ onSubmit, error, requireChange, check }: { onSubmit: () => void; error?: string; requireChange?: boolean; check?: (t: string) => string | undefined }) {
+    return <FieldsSheet title="Edit" fields={[{ key: "a", label: "Name", value: "x", check }]} open onOpenChange={() => {}} onSubmit={onSubmit} error={error} requireChange={requireChange} />;
   }
   const sheet = () => document.querySelector<HTMLElement>('[role="dialog"]')!;
-  test("error shows in the sheet", async () => {
+  const save = () => sheet().querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  test("error shows in the sheet, directly above the footer (after the fields)", async () => {
     stubMatchMedia(true);
     await mount(<Host onSubmit={() => {}} error="Server said no." />);
     await settle();
-    expect(sheet().textContent).toContain("Server said no.");
+    const alert = [...sheet().querySelectorAll('[role="alert"]')].find((a) => a.textContent?.includes("Server said no."))!;
+    expect(alert).toBeTruthy();
+    expect(sheet().querySelector("input")!.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
-  test("Save with no change says so and does not submit; after a change it submits", async () => {
+  test("without requireChange an unchanged Save calls onSubmit", async () => {
     stubMatchMedia(true);
     const onSubmit = mock(() => {});
     await mount(<Host onSubmit={onSubmit} />);
     await settle();
-    const save = () => sheet().querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    await click(save());
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(sheet().textContent).not.toContain("No change yet.");
+  });
+  test("requireChange: unchanged Save says so and does not submit; after a change it submits", async () => {
+    stubMatchMedia(true);
+    const onSubmit = mock(() => {});
+    await mount(<Host onSubmit={onSubmit} requireChange />);
+    await settle();
     await click(save());
     expect(sheet().textContent).toContain("No change yet.");
     expect(onSubmit).not.toHaveBeenCalled();
     await type(sheet().querySelector("input")!, "y");
     await click(save());
     expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+  test("requireChange: a failed check shows its error, not the no-change text", async () => {
+    stubMatchMedia(true);
+    await mount(<Host onSubmit={() => {}} requireChange check={() => "Bad value."} />);
+    await settle();
+    await click(save());
+    expect(sheet().textContent).toContain("Bad value.");
+    expect(sheet().textContent).not.toContain("No change yet.");
   });
 });

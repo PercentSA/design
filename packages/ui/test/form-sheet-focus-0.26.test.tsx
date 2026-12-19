@@ -39,14 +39,6 @@ async function run(kind: Kind, withTarget: boolean) {
   opener.focus();
   await act(async () => opener.click());
   await settle();
-  // FieldsSheet refuses a Save with no change.
-  const field = document.querySelector<HTMLInputElement>('[role="dialog"] input');
-  if (kind === "fields" && field) {
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Al Noor 2");
-      field.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-  }
   await click(button("Save"));
   await settle();
   return { opener, elsewhere: button("Elsewhere") };

@@ -706,7 +706,7 @@ export function FieldsSheetExample() {
       <FieldsSheet
         title={t("Edit start and health", "تعديل التشغيل والفحص")}
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(o) => (o && setError(undefined), setOpen(o))}
         fields={[
           {
             key: "port",
@@ -724,8 +724,9 @@ export function FieldsSheetExample() {
             suggestions: [{ value: "/health" }, { value: "/ready" }, { value: "/status" }],
           },
         ]}
-        // error: the app's message for a failed Save shows in the sheet. A Save with nothing changed says "No change yet."
+        // error: the app's message for a failed Save shows in the sheet. With `requireChange`, a Save with nothing changed says "No change yet."
         error={error}
+        requireChange
         onSubmit={(v) => {
           setError(undefined);
           return new Promise((r, fail) =>
