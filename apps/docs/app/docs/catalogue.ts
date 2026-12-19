@@ -97,7 +97,7 @@ export const PAGES: DocPage[] = [
     "QuantityInput",
     ["QuantityInputExample"],
     "A decimal quantity and its unit in one box, as text: the text form of UnitInput. A unit with `wholeOnly` takes whole numbers, any other unit 3 decimals. A unit change keeps the typed value and marks a value with too many significant decimals (trailing zeros do not count); `min` and `max` are texts too. One unit shows as text with no choice. Accepts Arabic digits; the value is never a floating-point number.",
-    "كمية عشرية ووحدتها في مربع واحد، نصًا: الصيغة النصية من UnitInput. الوحدة التي لها `wholeOnly` تقبل الأعداد الصحيحة فقط، وغيرها 3 خانات عشرية. تغيير الوحدة يُبقي القيمة المكتوبة ويعلّم القيمة التي فيها خانات عشرية أكثر من المسموح، و`min` و`max` نصوص أيضًا. الوحدة الواحدة تظهر نصًا بلا اختيار. يقبل الأرقام العربية، ولا تكون القيمة رقمًا عائمًا أبدًا.",
+    "كمية عشرية ووحدتها في مربع واحد، نصًا: الصيغة النصية من UnitInput. الوحدة التي لها `wholeOnly` تقبل الأعداد الصحيحة فقط، وغيرها 3 خانات عشرية. تغيير الوحدة يُبقي القيمة المكتوبة ويعلّم القيمة التي فيها خانات عشرية معنوية أكثر من المسموح (الأصفار في آخر الكسر لا تُحسب)، و`min` و`max` نصوص أيضًا. الوحدة الواحدة تظهر نصًا بلا اختيار. يقبل الأرقام العربية، ولا تكون القيمة رقمًا عائمًا أبدًا.",
   ),
   p("password-input", "PasswordInput", "forms", "PasswordInput", ["PasswordInputExample"], "Password with a show/hide button.", "كلمة مرور مع زر إظهار وإخفاء."),
   p("search-input", "SearchInput", "forms", "SearchInput", ["SearchInputExample"], "A search box with the search icon.", "مربع بحث مع أيقونة البحث."),
