@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.31.1",
-    date: null,
+    date: "2026-12-20",
     summary: "AttentionList badges are not cut; Chromium reads the sheet and line cell names without a space before the colon or comma.",
     changes: [
       c("fixed", "AttentionList: a long `badge` (for example \"Due 22 December\") was cut and touched the title. The level column now grows to the widest badge. It is at least 6.5rem, as before. Keep a badge short (about 16 characters)."),
