@@ -14,10 +14,10 @@ describe("UsageMeter", () => {
     expect(m.getAttribute("aria-valuemin")).toBe("0");
     expect(m.getAttribute("aria-valuemax")).toBe("100");
     expect(m.getAttribute("aria-valuenow")).toBe("42");
-    expect(m.getAttribute("aria-valuetext")).toBe("42 %");
+    expect(m.getAttribute("aria-valuetext")).toBe("42%");
     const name = m.getAttribute("aria-labelledby")!;
     expect(document.getElementById(name)?.textContent).toBe("CPU");
-    expect(el.textContent).toContain("42 %");
+    expect(el.textContent).toContain("42%");
   });
 
   test("null value shows No data and has no meter role", async () => {
@@ -38,7 +38,7 @@ describe("UsageMeter", () => {
   test("value above max fills the track and shows the real value", async () => {
     const el = await mount(<UsageMeter label="CPU" value={150} />);
     expect(fills(el)[0]!.style.inlineSize).toBe("100%");
-    expect(el.textContent).toContain("150 %");
+    expect(el.textContent).toContain("150%");
     expect(meter(el).getAttribute("aria-valuenow")).toBe("100");
   });
 
@@ -67,11 +67,11 @@ describe("UsageMeter", () => {
     ];
     const el = await mount(<UsageMeter label="Disk" value={null} parts={parts} />);
     expect(meter(el).getAttribute("aria-valuenow")).toBe("50");
-    expect(el.textContent).toContain("50 %");
+    expect(el.textContent).toContain("50%");
     expect(fills(el).map((f) => f.style.inlineSize)).toEqual(["30%", "20%"]);
     expect(fills(el)[1]!.className).toContain("bg-primary/40");
     const legend = el.querySelector("ul")!.textContent!;
-    for (const w of ["Used", "30 %", "Held", "20 %"]) expect(legend).toContain(w);
+    for (const w of ["Used", "30%", "Held", "20%"]) expect(legend).toContain(w);
     const big = await mount(
       <UsageMeter label="Disk" value={0} parts={[{ label: "A", value: 100, tone: "used" }, { label: "B", value: 30, tone: "held" }]} />,
     );
@@ -139,7 +139,7 @@ describe("UsageMeter values keep their word order", () => {
   test("the total, the part values and the limit label are in bdi", async () => {
     const el = await mount(<UsageMeter label="Disk" value={42} parts={[{ label: "Used", value: 30, tone: "used" }]} limit={{ value: 90, label: "Limit 90 %" }} />);
     const bdi = [...el.querySelectorAll("bdi")].map((b) => b.textContent);
-    expect(bdi).toEqual(["30 %", "30 %", "Limit 90 %"]);
+    expect(bdi).toEqual(["30%", "30%", "Limit 90 %"]);
   });
 });
 
@@ -149,7 +149,7 @@ describe("UsageMeter hideLabel, 0.24", () => {
     const name = document.getElementById(meter(el).getAttribute("aria-labelledby")!)!;
     expect(name.textContent).toBe("CPU");
     expect(name.className).toContain("sr-only");
-    expect(el.querySelector("[data-value]")!.textContent).toBe("42 %");
+    expect(el.querySelector("[data-value]")!.textContent).toBe("42%");
   });
 
   test("without hideLabel the label shows as before", async () => {

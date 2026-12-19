@@ -89,6 +89,7 @@ export function BarChartExample() {
   const t = useT();
   const plan = [120, 140, 160, 180];
   const actual = [110, 150, 155, 190];
+  const names: Record<string, string> = { actual: t("Actual", "الفعلي"), plan: t("Plan", "المخطط") };
   return (
     <BarChart
       className="w-full"
@@ -100,6 +101,7 @@ export function BarChartExample() {
         { key: "actual", label: t("Actual", "الفعلي") },
         { key: "plan", label: t("Plan", "المخطط") },
       ]}
+      onSelectPoint={(q, _i, key) => toast({ title: key ? `${q}: ${names[key]}` : q })}
     />
   );
 }

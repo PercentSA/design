@@ -317,7 +317,7 @@ export function UsageMeterExample() {
   const t = useT();
   const ar = useLang() === "ar";
   // The number with its unit is isolated, so it keeps its order inside an Arabic sentence.
-  const limit = { value: 90, label: ar ? <>تنبيه عند <bdi dir="ltr">90 %</bdi></> : "Alert at 90 %" };
+  const limit = { value: 90, label: ar ? <>تنبيه عند <bdi dir="ltr">90%</bdi></> : "Alert at 90%" };
   return (
     <div className="grid w-full max-w-md gap-5">
       <UsageMeter label={t("CPU", "المعالج")} value={42} limit={limit} />
@@ -330,6 +330,18 @@ export function UsageMeterExample() {
         parts={[
           { label: t("Used", "مستخدم"), value: 120, tone: "used" },
           { label: t("Held", "محجوز"), value: 40, tone: "held" },
+        ]}
+      />
+      <UsageMeter
+        label={t("Team storage", "تخزين الفريق")}
+        value={null}
+        max={500}
+        format={(n) => `${n} GB`}
+        parts={[
+          { label: t("Photos", "الصور"), value: 150, tone: "used" },
+          { label: t("Video", "الفيديو"), value: 100, tone: "used" },
+          { label: t("Documents", "المستندات"), value: 60, tone: "used" },
+          { label: t("Held for backup", "محجوز للنسخ"), value: 50, tone: "held" },
         ]}
       />
       <UsageMeter label={t("Network", "الشبكة")} value={61} at={new Date(Date.now() - 3 * 3600_000)} stale />
