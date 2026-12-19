@@ -700,13 +700,13 @@ export function FieldsSheetExample() {
   const [error, setError] = useState<string>();
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => (setError(undefined), setOpen(true))}>
         {t("Edit start and health", "تعديل التشغيل والفحص")}
       </Button>
       <FieldsSheet
         title={t("Edit start and health", "تعديل التشغيل والفحص")}
         open={open}
-        onOpenChange={(o) => (o && setError(undefined), setOpen(o))}
+        onOpenChange={setOpen}
         fields={[
           {
             key: "port",
