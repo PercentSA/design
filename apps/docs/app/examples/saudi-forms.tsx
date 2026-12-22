@@ -13,6 +13,7 @@ import {
   MoneyInput,
   NationalAddress,
   NationalIdInput,
+  NumberInput,
   normalizePhone,
   OtpInput,
   parseAmount,
@@ -94,6 +95,23 @@ export function MoneyInputExample() {
         <MoneyInput value={amount} onValueChange={setAmount} />
       </Field>
       <Text size="sm" tone="subtle">parseAmount: {String(parseAmount(amount))}</Text>
+    </Stack>
+  );
+}
+
+/** Size lg for the main numbers of a till: 64 px with large digits. */
+export function MoneyInputLargeExample() {
+  const t = useT();
+  const [amount, setAmount] = useState("128.50");
+  const [quantity, setQuantity] = useState<number | null>(1);
+  return (
+    <Stack gap={3} className="w-full max-w-xs">
+      <Field label={t("Amount received", "المبلغ المستلم")}>
+        <MoneyInput size="lg" value={amount} onValueChange={setAmount} />
+      </Field>
+      <Field label={t("Quantity", "الكمية")}>
+        <NumberInput size="lg" min={0} value={quantity} onValueChange={setQuantity} />
+      </Field>
     </Stack>
   );
 }

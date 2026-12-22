@@ -169,6 +169,49 @@ const CITIES = [
   ["Al Ahsa", "الأحساء"],
 ] as const;
 
+// Stands in for a server list: 200 names in pages of 20.
+const NAMES = Array.from({ length: 200 }, (_, i) => i + 1);
+
+export function ComboboxPagesExample() {
+  const t = useT();
+  const [value, setValue] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [pages, setPages] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const all = NAMES.map((n) => ({ value: `${n}`, label: t(`Customer ${n}`, `العميل ${n}`) })).filter((o) => searchKey(o.label).includes(searchKey(query)));
+  const options = all.slice(0, pages * 20);
+  const load = (next: number) => {
+    clearTimeout(timer.current);
+    setLoading(true);
+    timer.current = setTimeout(() => {
+      setPages(next);
+      setLoading(false);
+    }, 600);
+  };
+  return (
+    <Field label={t("Customer", "العميل")} hint={t("Scroll to the end for more", "مرّر إلى النهاية للمزيد")} className="w-full max-w-xs">
+      <Combobox
+        value={value}
+        onValueChange={setValue}
+        valueLabel={value ? t(`Customer ${value}`, `العميل ${value}`) : undefined}
+        options={options}
+        onQueryChange={(q) => {
+          setQuery(q);
+          setPages(0);
+          load(1);
+        }}
+        onFocus={() => pages === 0 && load(1)}
+        loading={loading && pages === 0}
+        loadingMore={loading && pages > 0}
+        hasMore={options.length < all.length}
+        onLoadMore={() => load(pages + 1)}
+      />
+    </Field>
+  );
+}
+
 export function ComboboxAsyncExample() {
   const t = useT();
   const [added, setAdded] = useState<string[]>([]);

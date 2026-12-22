@@ -17,6 +17,21 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.35.0",
+    date: null,
+    summary: "A search list loads more rows as you scroll, and an app can build a till: large buttons and number fields, finger sizes with every pointer and 80 mm receipt paper.",
+    changes: [
+      c("action", "Update `@percentsa/tokens` together with `@percentsa/ui` for the `till` density. `Input` takes no number `size` any more."),
+      c("new", "Combobox loads a long list in pages: `onLoadMore`, `hasMore`, `loadingMore`."),
+      c("new", "Density `till`: finger sizes with every pointer."),
+      c("new", "Button `size=\"xl\"`, and `size=\"lg\"` for Input, MoneyInput and NumberInput."),
+      c("new", "A secondary button shows when it is pressed. `Kbd tone=\"quiet\"`, `Display numeric` and `StatusDot still`."),
+      c("new", "PrintArea prints an 80 mm receipt: `paper=\"receipt-80\"`."),
+      c("fixed", "The Riyal sign in a button, field or menu row was too large."),
+      c("fixed", "The number of NumberInput is centred; the close button of dialogs and sheets is finger sized on a till and a touch screen; the one-time code boxes fit a narrow screen."),
+    ],
+  },
+  {
     version: "0.34.0",
     date: "2026-12-22",
     summary: "Menus now work inside the phone menu, chosen and on states show in high contrast mode, a toast takes an own icon, and a brand can set the text colour of quiet controls.",
