@@ -7,10 +7,11 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 ### Upgrade
 
 - Update `@percentsa/tokens` together with `@percentsa/ui`: the components read new utilities from its `theme.css`, and `brandCss()` takes the new names.
+- A project that merges the result of `buttonClass()` with its own tailwind-merge must use `cn` from `@percentsa/ui`: a tailwind-merge without the new names reads `text-button-md` as a color and drops the text color of the button.
 
 ### New
 
-- Four brand values: `vars["text-button"]` (one text size for every button size), `vars["radius-dot"]` (the small status dots), `vars["duration-menu"]` and `vars["rise-menu"]` (the entry of the phone menu). A brand that sets none of them looks as before.
+- Four brand values: `vars["text-button"]` (one text size for every button size, also of Toggle, ToggleGroup and SegmentedControl), `vars["radius-dot"]` (the small status dots), `vars["duration-menu"]` and `vars["rise-menu"]` (the entry of the phone menu). A brand that sets none of them looks as before.
 - [Alert](https://design.percent.sa/en/components/alert): `icon` replaces the icon of the tone; `icon={null}` shows none.
 - [CopyButton](https://design.percent.sa/en/components/copy-button): `icons={{ copy, copied }}` replaces the two icons.
 

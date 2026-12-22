@@ -22,7 +22,8 @@ export const RELEASES: Release[] = [
     summary: "A brand can set the button text size, the shape of status dots and the motion of the phone menu; Alert and CopyButton take own icons.",
     changes: [
       c("action", "Update `@percentsa/tokens` together with `@percentsa/ui`: the components read new utilities from its `theme.css`, and `brandCss()` takes the new names."),
-      c("new", "Four brand values: `vars[\"text-button\"]` (one text size for every button size), `vars[\"radius-dot\"]` (the small status dots), `vars[\"duration-menu\"]` and `vars[\"rise-menu\"]` (the entry of the phone menu). A brand that sets none of them looks as before."),
+      c("action", "A project that merges the result of `buttonClass()` with its own tailwind-merge must use `cn` from `@percentsa/ui`: a tailwind-merge without the new names reads `text-button-md` as a color and drops the text color of the button."),
+      c("new", "Four brand values: `vars[\"text-button\"]` (one text size for every button size, also of Toggle, ToggleGroup and SegmentedControl), `vars[\"radius-dot\"]` (the small status dots), `vars[\"duration-menu\"]` and `vars[\"rise-menu\"]` (the entry of the phone menu). A brand that sets none of them looks as before."),
       c("new", "[Alert](alert): `icon` replaces the icon of the tone; `icon={null}` shows none."),
       c("new", "[CopyButton](copy-button): `icons={{ copy, copied }}` replaces the two icons."),
       c("better", "The mark of a single choice (RadioGroup, the tick circle of ChoiceCardGroup) is always a circle. This changes the look only for a brand that sets a small `radius-pill`: there the radio looked like a checkbox."),

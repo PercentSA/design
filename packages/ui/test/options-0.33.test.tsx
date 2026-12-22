@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { act, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Alert, Button, ChoiceCardGroup, CopyButton, PercentProvider, RadioGroup, Sidebar, StatusBadge, StatusDot, Timeline, Toaster, toast } from "../src";
+import { Alert, Button, ChoiceCardGroup, CopyButton, PercentProvider, RadioGroup, SegmentedControl, Sidebar, StatusBadge, StatusDot, Timeline, Toaster, Toggle, ToggleGroup, toast } from "../src";
 import { cn } from "../src/lib/cn";
 import { click, mount, useDom } from "./dom";
 
@@ -20,6 +20,15 @@ describe("button text size", () => {
         expect(classes).toContain(`text-button-${size}`);
         expect(classes).toContain(variant === "primary" ? "text-primary-fg" : "text-fg");
       }
+  });
+  test("toggles and segmented control items take text-button-md and keep their line height", () => {
+    for (const node of [<Toggle key="t">B</Toggle>, <ToggleGroup key="g" options={options} />, <SegmentedControl key="s" options={options} />]) {
+      const classes = classesOf(html(node));
+      expect(classes).toContain("text-button-md");
+      expect(classes).toContain("leading-tight");
+      expect(classes).toContain("text-fg-2");
+      expect(classes).not.toContain("text-[13px]");
+    }
   });
   test("cn: a later size class wins over text-button-*, and text-button-* over an earlier one", () => {
     expect(cn("text-button-sm", "text-base")).toBe("text-base");
@@ -102,6 +111,13 @@ test("the phone menu reads the brand's duration and rise, with today's values as
   const menu = css.slice(css.indexOf(".p-menu[open] :is(nav > *, .p-menu-foot)"), css.indexOf("html:has(dialog[open])"));
   expect(menu).toContain("animation: p-rise var(--p-duration-menu, 600ms) calc(var(--p-duration-menu, 600ms) / 6) var(--p-ease-out) both;");
   // 160, 220, 280, 340 and 360 ms of 600 ms.
-  for (const part of ["4 / 15", "11 / 30", "7 / 15", "17 / 30", "3 / 5"]) expect(menu).toContain(`animation-delay: calc(var(--p-duration-menu, 600ms) * ${part});`);
+  for (const [selector, part] of [
+    ["nav > :nth-child(2)", "4 / 15"],
+    ["nav > :nth-child(3)", "11 / 30"],
+    ["nav > :nth-child(4)", "7 / 15"],
+    ["nav > :nth-child(n + 5)", "17 / 30"],
+    [".p-menu-foot", "3 / 5"],
+  ])
+    expect(menu).toContain(`.p-menu[open] ${selector} {\n    animation-delay: calc(var(--p-duration-menu, 600ms) * ${part});`);
   expect(menu).toContain("translate: 0 var(--p-rise-menu, 1.25rem);");
 });
