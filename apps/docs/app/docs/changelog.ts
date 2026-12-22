@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.35.1",
-    date: null,
+    date: "2026-12-23",
     summary: "Three faults are fixed: lost focus on a blocked button, an empty “More actions” on a phone, and a pasted text that became another number.",
     changes: [
       c("fixed", "A button keeps the focus when it gets blocked or free."),
