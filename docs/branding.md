@@ -127,4 +127,4 @@ export const brand = {
 
 `checkBrand()` needs 4.5:1 for `fg`, `fg-2` and `fg-3` on a set `field` or `raised`. It does not check `line-strong` against `field`: a brand should give the edge of a field 3:1 there (WCAG 1.4.11).
 
-With `raised` set, `brandCss()` also writes `--p-raised-hover` (`surface-2`), the hover of the close button on a raised panel; without it that hover is `surface`. A project that writes the CSS by hand and sets `--p-raised` to the same colour as `surface` sets `--p-raised-hover` too.
+With `raised` set, `brandCss()` also writes `--p-raised-hover` (10% of `fg`), the hover of the close button on a raised panel; without it that hover is `surface`. A project that writes the CSS by hand and sets `--p-raised` to the same colour as `surface` sets `--p-raised-hover` too.

@@ -20,7 +20,7 @@ describe("shape, fill and label weight", () => {
     const [dark, light] = [css.slice(0, css.indexOf('[data-theme="light"]')), css.slice(css.indexOf('[data-theme="light"]'))];
     expect(dark).toContain("--p-field: initial;");
     expect(dark).toContain("--p-raised: #101010;");
-    expect(dark).toContain("--p-raised-hover: var(--p-surface-2);");
+    expect(dark).toContain("--p-raised-hover: color-mix(in srgb, var(--p-fg) 10%, transparent);");
     expect(light).toContain("--p-field: #ffffff;");
     expect(light).toContain("--p-raised: initial;");
     expect(light).toContain("--p-raised-hover: initial;");
