@@ -96,7 +96,7 @@ Rules: black and white first. Green only for small status dots. `danger`/`warnin
 - Motion: durations `fast` 150ms, `base` 250ms, `slow` 450ms, `reveal` 900ms; easings `out` cubic-bezier(.2,.8,.2,1), `in-out` cubic-bezier(.6,0,.4,1), `wipe` cubic-bezier(.6,0,.2,1); `slash` = the % mark slash run per unit of height 0.6667 (2 across for 3 down; 0.7157 before 0.6.0).
 - Breakpoints: Tailwind defaults (640, 768, 1024, 1280, 1536).
 - Layers (z-index): base 0, sticky 20, header 40, overlay 50, toast 60, cursor 70.
-- Density: `comfortable` (marketing) and `compact` (apps) via `data-density="compact"` (smaller field and button heights).
+- Density: `comfortable` (marketing) and `compact` (apps) via `data-density="compact"` (smaller field and button heights). `data-density="touch"` gives finger sizes (44 to 48 px) on a coarse pointer and compact ones on a fine pointer; `data-density="till"` gives the finger sizes with every pointer.
 
 ## 5. Language and direction
 

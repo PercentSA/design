@@ -17,7 +17,7 @@ declare const process: { env: { NODE_ENV?: string } } | undefined;
  * App layout: the `sidebar` on the start side from 1024 px (by CSS, so it shows without JavaScript),
  * in a sheet below; a sticky header row. Without `sidebar` (a small tool with no navigation) there is no sidebar column,
  * no menu button and no sheet, and the header row shows at every width; `children` in <main id={mainId}> (default "main", the skip link's target).
- * Compact controls unless `density="comfortable"`; `density="touch"` gives finger-sized controls on a coarse pointer (44 to 48 px; compact on a mouse). `fill`: the shell is as high as the screen and `<main>` is a flex column with `min-h-0`, so a page box with `flex-1 min-h-0` takes the rest and scrolls inside its own regions (the shell itself does not scroll). Sets `--p-sticky-top` (the header row's height) for a sticky PageHeader. `embedded`: inside a page that has its own <main> and skip
+ * Compact controls unless `density="comfortable"`; `density="touch"` gives finger-sized controls on a coarse pointer (44 to 48 px; compact on a mouse), `density="till"` with every pointer. `fill`: the shell is as high as the screen and `<main>` is a flex column with `min-h-0`, so a page box with `flex-1 min-h-0` takes the rest and scrolls inside its own regions (the shell itself does not scroll). Sets `--p-sticky-top` (the header row's height) for a sticky PageHeader. `embedded`: inside a page that has its own <main> and skip
  * link (an app layout, a preview), the shell adds no landmarks (<div> for <header> and <main>) and no skip link.
  */
 export function AppShell({
@@ -32,7 +32,7 @@ export function AppShell({
 }: {
   sidebar?: ReactNode;
   header?: ReactNode;
-  density?: "compact" | "comfortable" | "touch";
+  density?: "compact" | "comfortable" | "touch" | "till";
   /** The shell takes the height of the screen and the page box the rest of it: a board, a till or a calendar scrolls inside its regions. Default false. */
   fill?: boolean;
   mainId?: string;

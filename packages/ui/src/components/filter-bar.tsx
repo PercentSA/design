@@ -109,7 +109,6 @@ export function FilterBar({
                 variant="secondary"
                 aria-pressed={on}
                 onClick={() => set(f.key, on ? [] : ["on"])}
-                className={cn(on && "border-fg bg-surface-2 text-fg")}
               >
                 {on && <Check aria-hidden />}
                 {f.label}

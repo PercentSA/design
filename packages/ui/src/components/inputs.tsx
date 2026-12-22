@@ -13,29 +13,35 @@ import { FIELD_BOX, TEXT_BOX, MENU_ITEM } from "./input-classes";
 export function Input({
   start,
   end,
+  size = "md",
   className,
   ...props
-}: ComponentProps<"input"> & {
+}: Omit<ComponentProps<"input">, "size"> & {
+  /** "lg": 64 px high with large digits, for the main number of a till. Default "md": the field height. */
+  size?: "md" | "lg";
   /** Content before the text (icon, country code, Riyal sign); the box grows around it. */
   start?: ReactNode;
   end?: ReactNode;
 }) {
   const p = useFieldControl(props);
-  if (!start && !end) return <input className={cn(TEXT_BOX, className)} {...p} />;
+  const lg = size === "lg";
+  const box = cn(TEXT_BOX, lg && "h-16 text-2xl font-semibold tabular-nums");
+  const adorn = cn("flex shrink-0 items-center text-fg-3 [&_svg]:size-4", lg && "[&_svg]:size-6");
+  if (!start && !end) return <input className={cn(box, className)} {...p} />;
   return (
     <div
       className={cn(
-        TEXT_BOX,
+        box,
         "flex items-center gap-2 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-fg",
         (p["aria-invalid"] === true || p["aria-invalid"] === "true") && "border-danger",
         p.disabled && "cursor-not-allowed opacity-50",
         className,
       )}
     >
-      {start && <span className="flex shrink-0 items-center text-fg-3 [&_svg]:size-4">{start}</span>}
+      {start && <span className={adorn}>{start}</span>}
       {/* w-full: without a width, the input's intrinsic width (large with Arabic fonts) sets the width of every parent. */}
       <input className="h-full w-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-3" {...p} />
-      {end && <span className="flex shrink-0 items-center text-fg-3 [&_svg]:size-4">{end}</span>}
+      {end && <span className={adorn}>{end}</span>}
     </div>
   );
 }

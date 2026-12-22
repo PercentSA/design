@@ -78,7 +78,7 @@ export function PlateInput({
   onValueChange,
   className,
   ...props
-}: Omit<ComponentProps<"input">, "value" | "onChange" | "type"> & { value: string; onValueChange: (text: string) => void }) {
+}: Omit<ComponentProps<"input">, "value" | "onChange" | "type" | "size"> & { value: string; onValueChange: (text: string) => void }) {
   const s = useStrings();
   const lang = useLang();
   const noteId = useId();

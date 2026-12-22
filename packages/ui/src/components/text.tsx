@@ -16,8 +16,18 @@ const DISPLAY = {
 } as const;
 
 /** Page and section titles. Do not add leading-* or tracking-*: the Arabic rules live in .display. */
-export function Display({ as: As = "h1", size = "lg", className, ...rest }: Poly<ElementType> & { size?: keyof typeof DISPLAY }) {
-  return <As className={cn("display", DISPLAY[size], className)} {...rest} />;
+export function Display({
+  as: As = "h1",
+  size = "lg",
+  numeric,
+  className,
+  ...rest
+}: Poly<ElementType> & {
+  size?: keyof typeof DISPLAY;
+  /** An amount in large digits: digits of one width, no tight letters. */
+  numeric?: boolean;
+}) {
+  return <As className={cn("display", DISPLAY[size], numeric && "tabular-nums tracking-normal", className)} {...rest} />;
 }
 
 const HEADING = { 1: "text-4xl", 2: "text-3xl", 3: "text-2xl", 4: "text-xl", 5: "text-lg", 6: "text-base" } as const;
@@ -79,10 +89,16 @@ export const Code = ({ className, ...rest }: HTMLAttributes<HTMLElement>) => (
   <code dir="ltr" className={cn("rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-[0.875em]", className)} {...rest} />
 );
 
-export const Kbd = ({ className, ...rest }: HTMLAttributes<HTMLElement>) => (
+/** A key name. `tone="quiet"`: a key hint inside a button of any colour; it takes the colour of the text around it. */
+export const Kbd = ({ tone = "default", className, ...rest }: HTMLAttributes<HTMLElement> & { tone?: "default" | "quiet" }) => (
   <kbd
     dir="ltr"
-    className={cn("inline-flex min-w-6 items-center justify-center rounded-md border border-line-strong bg-surface px-1.5 font-mono text-xs text-fg-2", className)}
+    className={cn(
+      "inline-flex min-w-6 items-center justify-center rounded-md border px-1.5 font-mono text-xs",
+      // The border takes the faded text colour.
+      tone === "quiet" ? "border-current bg-transparent text-[color-mix(in_srgb,currentColor_60%,transparent)]" : "border-line-strong bg-surface text-fg-2",
+      className,
+    )}
     {...rest}
   />
 );

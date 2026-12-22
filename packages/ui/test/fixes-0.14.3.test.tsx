@@ -10,7 +10,7 @@ describe("0.14.3", () => {
     const link = buttonClass("link").split(" ");
     expect(link).toContain("aria-pressed:font-semibold");
     expect(link).toContain("aria-pressed:decoration-fg");
-    expect(buttonClass("secondary")).not.toContain("aria-pressed:");
+    expect(buttonClass("ghost")).not.toContain("aria-pressed:");
   });
 
   test("cards: the card grid columns are never wider than the box (a phone keeps one column)", () => {
