@@ -30,7 +30,7 @@ export const RELEASES: Release[] = [
       c("fixed", "Arabic: the number columns of Table, DataTable, TreeTable, AllocationTable, LineItemsEditor, LineItemsTable and Invoice, and the amounts of TotalsList, Invoice and AllocationTable totals, now end on the right, so the last digits stand under each other."),
       c("fixed", "Select: a long chosen text wrapped past the box. It now stays on one line and ends with dots."),
       c("fixed", "Checkbox, Switch, RadioGroup and ChoiceCardGroup: the description of a disabled choice keeps its full strength; only the box and the label fade."),
-      c("fixed", "A disabled menu item (also in the phone menu of PageHeader) and a disabled Combobox option keep their description at full strength."),
+      c("fixed", "A disabled menu item (also in the phone menu of PageHeader), a disabled Combobox option and a disabled ListItem keep their description at full strength."),
       c("fixed", "EmptyState: a brand's `mark` keeps its own size and color. It was drawn 24 px and muted."),
       c("fixed", "DropdownMenu, ContextMenu, FilterBar and ColumnsMenu: a long menu went off the screen. It now keeps to the screen and scrolls."),
     ],

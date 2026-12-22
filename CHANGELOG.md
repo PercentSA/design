@@ -24,7 +24,7 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 - Arabic: the number columns of Table, DataTable, TreeTable, AllocationTable, LineItemsEditor, LineItemsTable and Invoice, and the amounts of TotalsList, Invoice and AllocationTable totals, now end on the right, so the last digits stand under each other.
 - Select: a long chosen text wrapped past the box. It now stays on one line and ends with dots.
 - Checkbox, Switch, RadioGroup and ChoiceCardGroup: the description of a disabled choice keeps its full strength; only the box and the label fade.
-- A disabled menu item (also in the phone menu of PageHeader) and a disabled Combobox option keep their description at full strength.
+- A disabled menu item (also in the phone menu of PageHeader), a disabled Combobox option and a disabled ListItem keep their description at full strength.
 - EmptyState: a brand's `mark` keeps its own size and color. It was drawn 24 px and muted.
 - DropdownMenu, ContextMenu, FilterBar and ColumnsMenu: a long menu went off the screen. It now keeps to the screen and scrolls.
 
