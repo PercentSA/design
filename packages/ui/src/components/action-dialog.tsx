@@ -171,7 +171,7 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
           </Field>
         )}
       </div>
-      <div className="sticky bottom-0 grid gap-3 border-t border-line bg-surface-2 px-6 py-4 md:px-8">
+      <div className="sticky bottom-0 grid gap-3 border-t border-line bg-raised px-6 py-4 md:px-8">
         <BlockedStatus id={reasonId}>{blocked && !pending ? blocked : undefined}</BlockedStatus>
         <div className="flex flex-wrap justify-end gap-2 max-md:flex-col-reverse *:max-md:w-full">
           <Button variant="secondary" data-dialog-cancel disabled={pending} onClick={() => onOpenChange(false)}>

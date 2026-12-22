@@ -53,7 +53,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
 
 export type SelectOption = { value: string; label: ReactNode; disabled?: boolean };
 
-const MENU = "z-(--p-z-overlay) overflow-hidden rounded-field border border-line bg-surface-2 text-fg shadow-overlay";
+const MENU = "z-(--p-z-overlay) overflow-hidden rounded-field border border-line bg-raised text-fg shadow-overlay";
 
 // Radix does not allow an item with the value "": the "no value" item uses this private value.
 const EMPTY = "__p-empty__";

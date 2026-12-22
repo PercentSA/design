@@ -125,7 +125,7 @@ export function FileDrop({
                   // The button is removed with its row; focus would fall to the page.
                   input.current?.focus();
                 }}
-                className="grid size-7 place-items-center rounded-pill text-fg-3 hover:bg-surface-2 hover:text-fg"
+                className="grid size-7 place-items-center rounded-control text-fg-3 hover:bg-surface-2 hover:text-fg"
               >
                 <X aria-hidden className="size-4" />
               </button>

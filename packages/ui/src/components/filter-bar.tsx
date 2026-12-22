@@ -47,7 +47,7 @@ function SearchField({ search }: { search: FilterSearch }) {
   return <Autocomplete {...common} value={search.value} onValueChange={search.onValueChange} suggestions={search.suggestions.map((w) => ({ value: w }))} />;
 }
 
-const CONTENT = "p-float z-(--p-z-overlay) min-w-48 rounded-field border border-line bg-surface-2 p-1.5 text-fg shadow-overlay";
+const CONTENT = "p-float z-(--p-z-overlay) min-w-48 rounded-field border border-line bg-raised p-1.5 text-fg shadow-overlay";
 
 const Indicator = () => (
   <RadixDropdown.ItemIndicator className="absolute end-3">

@@ -72,7 +72,7 @@ export const TableHead = ({
     className={cn(
       scope === "row"
         ? "px-3 py-3 text-sm font-normal text-fg"
-        : cn(wrap ? "py-2" : "h-10", "px-3 text-xs font-medium", !wrap && "whitespace-nowrap", "text-fg-3"),
+        : cn(wrap ? "py-2" : "h-10", "px-3 text-xs font-label", !wrap && "whitespace-nowrap", "text-fg-3"),
       ALIGN[align],
       className,
     )}

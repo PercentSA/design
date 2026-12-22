@@ -7,7 +7,7 @@ import { Button } from "./actions";
 import type { DataTableColumn } from "./data-table";
 import { MENU_ITEM } from "./input-classes";
 
-const CONTENT = "p-float z-(--p-z-overlay) min-w-48 rounded-field border border-line bg-surface-2 p-1.5 text-fg shadow-overlay";
+const CONTENT = "p-float z-(--p-z-overlay) min-w-48 rounded-field border border-line bg-raised p-1.5 text-fg shadow-overlay";
 
 /** Shows and hides table columns. Takes the DataTable's columns and lists the hideable ones; give `hidden` to DataTable as `hiddenColumns`. */
 export function ColumnsMenu({

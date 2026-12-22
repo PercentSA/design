@@ -38,7 +38,7 @@ export function PhoneText({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={s.whatsapp(text)}
-          className="grid size-6 place-items-center rounded-pill text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg"
+          className="grid size-6 place-items-center rounded-control text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg"
         >
           <MessageCircle aria-hidden className="size-4" />
         </a>

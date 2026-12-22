@@ -16,7 +16,7 @@ import { Input, Select } from "./inputs";
 
 type InputProps = Omit<ComponentProps<"input">, "value" | "onChange" | "type">;
 const ADORN_BTN =
-  "grid size-(--p-control-h-xs) place-items-center rounded-pill text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50";
+  "grid size-(--p-control-h-xs) place-items-center rounded-control text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
 /**
  * For inputs that reformat as you type: returns clean(text) and writes show(clean(text)) into the input now,
@@ -155,7 +155,7 @@ export function UnitInput({
   return (
     <div
       className={cn(
-        "flex h-(--p-control-h) w-full min-w-0 items-center rounded-field border border-line-strong bg-surface transition-colors hover:border-fg-3 has-[[aria-invalid=true]]:border-danger has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-fg",
+        "flex h-(--p-control-h) w-full min-w-0 items-center rounded-field border border-line-strong bg-field transition-colors hover:border-fg-3 has-[[aria-invalid=true]]:border-danger has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-fg",
         // The number box and the unit menu dim themselves when disabled: no dimming here.
         disabled && "cursor-not-allowed",
         className,
@@ -209,7 +209,7 @@ export function QuantityInput({
   return (
     <div
       className={cn(
-        "flex h-(--p-control-h) w-full min-w-0 items-center rounded-field border border-line-strong bg-surface transition-colors hover:border-fg-3 has-[[aria-invalid=true]]:border-danger has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-fg",
+        "flex h-(--p-control-h) w-full min-w-0 items-center rounded-field border border-line-strong bg-field transition-colors hover:border-fg-3 has-[[aria-invalid=true]]:border-danger has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-fg",
         props.disabled && "cursor-not-allowed",
         className,
       )}
@@ -421,7 +421,7 @@ export function OtpInput({
             const filled = t.value && !(t.selectionStart === 0 && (t.selectionEnd ?? 0) > 0);
             if (filled && e.key.length === 1 && !/[0-9]/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
           }}
-          className="size-12 rounded-field border border-line-strong bg-surface text-center font-mono text-xl text-fg transition-colors hover:border-fg-3 focus-visible:border-fg aria-invalid:border-danger"
+          className="size-12 rounded-field border border-line-strong bg-field text-center font-mono text-xl text-fg transition-colors hover:border-fg-3 focus-visible:border-fg aria-invalid:border-danger"
         />
       ))}
       <Otp.HiddenInput />

@@ -24,7 +24,7 @@ export type MenuItem =
       disabled?: boolean;
     };
 
-const CONTENT = "p-float z-(--p-z-overlay) min-w-48 rounded-field border border-line bg-surface-2 p-1.5 text-fg shadow-overlay";
+const CONTENT = "p-float z-(--p-z-overlay) min-w-48 rounded-field border border-line bg-raised p-1.5 text-fg shadow-overlay";
 
 // Dropdown and context menus share their part names, so one renderer serves both.
 type Parts = typeof RadixDropdown | typeof RadixContextMenu;

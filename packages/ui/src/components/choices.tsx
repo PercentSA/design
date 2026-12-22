@@ -33,7 +33,7 @@ export function Checkbox({
   return (
     <label className={cn(ROW, className)}>
       <RadixCheckbox.Root
-        className="mt-px grid size-5 shrink-0 place-items-center rounded-md border border-line-strong bg-surface text-primary-fg transition-colors data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary"
+        className="mt-px grid size-5 shrink-0 place-items-center rounded-md border border-line-strong bg-field text-primary-fg transition-colors data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary"
         {...rowAria(id, description, describedBy, props["aria-label"])}
         {...props}
       >
@@ -79,7 +79,7 @@ export function RadioGroup({ options, className, ...props }: ComponentProps<type
           <RadixRadioGroup.Item
             value={o.value}
             disabled={o.disabled}
-            className="mt-px grid size-5 shrink-0 place-items-center rounded-pill border border-line-strong bg-surface data-[state=checked]:border-primary"
+            className="mt-px grid size-5 shrink-0 place-items-center rounded-pill border border-line-strong bg-field data-[state=checked]:border-primary"
             {...rowAria(`${id}-${i}`, o.description)}
           >
             <RadixRadioGroup.Indicator className="block size-2.5 rounded-pill bg-primary" />
@@ -131,7 +131,7 @@ export function ChipGroup(props: NativeChoiceProps) {
           <input type={props.type} name={props.name} value={o.value} disabled={o.disabled} className="peer sr-only" {...state(o)} />
           <span
             className={cn(
-              "inline-flex rounded-pill border border-line-strong px-4 py-2.5 text-sm text-fg-2 transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-fg [input:not(:checked)+&]:hover:border-fg-3 [input:not(:checked)+&]:hover:text-fg",
+              "inline-flex rounded-control border border-line-strong px-4 py-2.5 text-sm text-fg-2 transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-fg [input:not(:checked)+&]:hover:border-fg-3 [input:not(:checked)+&]:hover:text-fg",
               PEER_FOCUS,
             )}
           >

@@ -14,7 +14,7 @@ export function SkipLink({ href = "#main" }: { href?: string }) {
   return (
     <a
       href={href}
-      className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-(--p-z-cursor) focus:rounded-pill focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:text-primary-fg"
+      className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-(--p-z-cursor) focus:rounded-control focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:text-primary-fg"
     >
       {useText()(useStrings().skipToContent)}
     </a>
@@ -94,7 +94,7 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
   );
 }
 
-const PAGE = "grid h-9 min-w-9 place-items-center rounded-pill px-2 text-sm tabular-nums transition-colors";
+const PAGE = "grid h-9 min-w-9 place-items-center rounded-control px-2 text-sm tabular-nums transition-colors";
 
 /**
  * Page links. With `href` they are real links (work without JavaScript); with `onPageChange` buttons.

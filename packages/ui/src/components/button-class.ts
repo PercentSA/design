@@ -23,7 +23,7 @@ export type ButtonSize = keyof typeof SIZE;
 
 export const buttonClass = (variant: ButtonVariant = "primary", size: ButtonSize = "md", iconOnly = false) =>
   cn(
-    "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-pill font-medium whitespace-nowrap transition-colors",
+    "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-colors",
     "disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
     VARIANT[variant],
     variant === "link" ? cn("h-auto p-0", LINK_SIZE[size]) : iconOnly ? cn(ICON_SIZE[size], "p-0") : SIZE[size],

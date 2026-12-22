@@ -46,7 +46,7 @@ function Message({ m }: { m: TicketMessage }) {
           <ul className="mt-2 flex flex-wrap gap-2">
             {m.attachments.map((a) => (
               <li key={a.href}>
-                <a href={a.href} className="inline-flex h-8 items-center gap-2 rounded-pill border border-line-strong px-3 text-sm text-fg-2 hover:text-fg">
+                <a href={a.href} className="inline-flex h-8 items-center gap-2 rounded-control border border-line-strong px-3 text-sm text-fg-2 hover:text-fg">
                   <Paperclip aria-hidden className="size-3.5" />
                   {a.name}
                   {a.size != null && (
