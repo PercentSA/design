@@ -125,16 +125,16 @@ function Spacing() {
         <Heading level={3}>{l({ en: "Density", ar: "الكثافة" })}</Heading>
         <Text tone="muted">
           {l({
-            en: "Websites use comfortable controls. Apps set data-density=\"compact\" on a container.",
-            ar: "تستخدم المواقع عناصر مريحة. تضبط التطبيقات data-density=\"compact\" على الحاوية.",
+            en: "Websites use comfortable controls. Apps set data-density=\"compact\" on a container. \"touch\" gives finger sizes on a touch screen and compact ones with a mouse; \"till\" gives finger sizes with every pointer. Dialogs and sheets render at the end of the page: set it on <html> when they need the same sizes.",
+            ar: "تستخدم المواقع عناصر مريحة. تضبط التطبيقات data-density=\"compact\" على الحاوية. تعطي \"touch\" أحجام الإصبع على شاشة اللمس والأحجام المضغوطة مع الفأرة، وتعطي \"till\" أحجام الإصبع مع كل مؤشر. تُعرض النوافذ واللوحات في آخر الصفحة: ضعها على <html> إذا احتاجت الأحجام نفسها.",
           })}
         </Text>
-        <Grid cols={2} gap={4}>
-          {(["comfortable", "compact"] as const).map((d) => (
-            <Surface key={d} className="grid gap-3 p-5" data-density={d === "compact" ? "compact" : undefined}>
+        <Grid cols={3} gap={4}>
+          {(["comfortable", "compact", "till"] as const).map((d) => (
+            <Surface key={d} className="grid gap-3 p-5" data-density={d === "comfortable" ? undefined : d}>
               <Label>{d}</Label>
               <div className="flex h-(--p-control-h) items-center rounded-field border border-line-strong px-(--p-control-px) text-sm text-fg-3">
-                {density[d]["control-h"]}
+                {density[d === "till" ? "touch" : d]["control-h"]}
               </div>
             </Surface>
           ))}

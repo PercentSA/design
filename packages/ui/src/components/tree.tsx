@@ -148,7 +148,7 @@ export function Tree({
               <span className="size-4 shrink-0" />
             )}
             {node.icon && (
-              <span aria-hidden="true" className="shrink-0 text-fg-3 [&_svg]:size-4">
+              <span aria-hidden="true" className="shrink-0 text-fg-3 [&_:where(svg:not([data-riyal]))]:size-4">
                 {node.icon}
               </span>
             )}

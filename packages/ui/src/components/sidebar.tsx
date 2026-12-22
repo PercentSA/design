@@ -51,14 +51,14 @@ const SidebarRail = createContext(false);
 export const useSidebarRail = () => useContext(SidebarRail);
 
 const ITEM =
-  "relative flex h-9 items-center gap-3 rounded-field px-3 text-sm text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-fg [&_svg]:size-4 [&_svg]:shrink-0 forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:outline-[CanvasText] forced-colors:aria-[current=page]:forced-color-adjust-none forced-colors:data-has-current:bg-[Highlight] forced-colors:data-has-current:text-[HighlightText] forced-colors:data-has-current:outline-[CanvasText] forced-colors:data-has-current:forced-color-adjust-none";
+  "relative flex h-9 items-center gap-3 rounded-field px-3 text-sm text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-fg [&_:where(svg:not([data-riyal]))]:size-4 [&_svg]:shrink-0 forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:outline-[CanvasText] forced-colors:aria-[current=page]:forced-color-adjust-none forced-colors:data-has-current:bg-[Highlight] forced-colors:data-has-current:text-[HighlightText] forced-colors:data-has-current:outline-[CanvasText] forced-colors:data-has-current:forced-color-adjust-none";
 
 /** The badge dot on an icon rail item (Sidebar rail, SideNav `iconOnly`). The ring takes `--p-dot-ring`: the page colour unless a parent with another background sets it. */
 export const RAIL_DOT = "absolute size-2 rounded-dot bg-fg ring-2 ring-[color:var(--p-dot-ring,var(--p-bg))]";
 // An item's own current and hover backgrounds are not the rail background: the ring follows them.
 export const RAIL_ITEM_RING = "hover:[--p-dot-ring:var(--p-surface-2)] aria-[current=page]:[--p-dot-ring:var(--p-surface-2)]";
 
-const PLAIN = "relative flex h-9 items-center gap-3 rounded-field px-3 text-sm text-fg-3 [&_svg]:size-4 [&_svg]:shrink-0";
+const PLAIN = "relative flex h-9 items-center gap-3 rounded-field px-3 text-sm text-fg-3 [&_:where(svg:not([data-riyal]))]:size-4 [&_svg]:shrink-0";
 
 const DOT = { danger: "bg-danger", warning: "bg-warning" };
 
@@ -145,7 +145,7 @@ function Group({ L, item, slid, folds, onFold }: { L: LinkComponent | "a"; item:
           aria-controls={id}
           aria-label={open ? s.hideSubItems(name) : s.showSubItems(name)}
           onClick={() => setOpen(!open)}
-          className="flex size-9 shrink-0 items-center justify-center rounded-field text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg [&_svg]:size-4"
+          className="flex size-9 shrink-0 items-center justify-center rounded-field text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg [&_:where(svg:not([data-riyal]))]:size-4"
         >
           {open ? <ChevronDown aria-hidden /> : <ChevronRight aria-hidden className="rtl:-scale-x-100" />}
         </button>
@@ -213,7 +213,7 @@ function Section({ section, collapsed, slid, folds, onFold }: { section: Sidebar
               aria-expanded={open}
               aria-controls={listId}
               onClick={press}
-              className={cn(SECTION_TITLE, "flex min-h-6 w-full items-center gap-2 rounded-field px-2 text-start transition-colors hover:text-fg [&_svg]:size-4 [&_svg]:shrink-0")}
+              className={cn(SECTION_TITLE, "flex min-h-6 w-full items-center gap-2 rounded-field px-2 text-start transition-colors hover:text-fg [&_:where(svg:not([data-riyal]))]:size-4 [&_svg]:shrink-0")}
             >
               <span className="min-w-0 flex-1 truncate">{section.title}</span>
               {shut && section.badge != null && <Badge className="h-5 px-2">{section.badge}</Badge>}

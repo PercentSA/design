@@ -21,10 +21,10 @@ export type ActionBarItem = {
 };
 
 const TILE =
-  "flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.5 rounded-field border px-1 text-xs transition-colors disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0";
-// 56 px (64 px in touch density). When any tile shows a key hint (a fine pointer) every tile is 4.5rem (72 px) and the icon, label and key are spaced evenly, so the key never touches the edge or the label.
-const HEIGHT = "h-14 in-data-[density=touch]:h-16";
-const HEIGHT_KEYS = "h-14 in-data-[density=touch]:h-16 pointer-fine:h-18 pointer-fine:in-data-[density=touch]:h-18 pointer-fine:justify-evenly pointer-fine:gap-1 pointer-fine:py-1";
+  "flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.5 rounded-field border px-1 text-xs transition-colors disabled:opacity-50 [&_:where(svg:not([data-riyal]))]:size-5 [&_svg]:shrink-0";
+// 56 px (64 px in the densities touch and till). When any tile shows a key hint (a fine pointer) every tile is 4.5rem (72 px) and the icon, label and key are spaced evenly, so the key never touches the edge or the label.
+const HEIGHT = "h-14 in-data-[density=touch]:h-16 in-data-[density=till]:h-16";
+const HEIGHT_KEYS = "h-14 in-data-[density=touch]:h-16 in-data-[density=till]:h-16 pointer-fine:h-18 pointer-fine:in-data-[density=touch]:h-18 pointer-fine:in-data-[density=till]:h-18 pointer-fine:justify-evenly pointer-fine:gap-1 pointer-fine:py-1";
 const TONE = {
   default: "border-line text-control-fg hover:border-fg-3 hover:text-fg",
   danger: "border-danger text-danger hover:bg-danger/10",

@@ -580,6 +580,53 @@ export function PrintAreaExample() {
   );
 }
 
+/** An 80 mm receipt: the page is as long as the receipt, and the header prints once. */
+export function PrintAreaReceiptExample() {
+  const t = useT();
+  const area = useRef<HTMLDivElement>(null);
+  const { print, printing } = usePrint();
+  const lines = [
+    { name: t("Arabic coffee", "قهوة عربية"), quantity: 2, price: 12 },
+    { name: t("Dates box", "علبة تمر"), quantity: 1, price: 45 },
+    { name: t("Water", "ماء"), quantity: 3, price: 2 },
+  ];
+  return (
+    <>
+      <Button variant="secondary" disabled={printing} onClick={() => print(area.current)}>
+        <Printer aria-hidden />
+        {t("Print the receipt", "طباعة الإيصال")}
+      </Button>
+      <PrintArea
+        ref={area}
+        paper="receipt-80"
+        header={
+          <div className="grid justify-items-center border-b border-dashed border-line-strong pb-2 text-sm">
+            <Heading level={2} size={6}>
+              {t("Corner shop", "متجر الزاوية")}
+            </Heading>
+            <span>{t("Receipt 1042", "إيصال 1042")}</span>
+          </div>
+        }
+      >
+        <div className="grid gap-1 text-sm">
+          {lines.map((l) => (
+            <div key={l.name} className="flex justify-between gap-2">
+              <span>
+                {l.name} × {l.quantity}
+              </span>
+              <Money amount={l.quantity * l.price} decimals={2} />
+            </div>
+          ))}
+          <div className="flex justify-between gap-2 border-t border-dashed border-line-strong pt-2 font-semibold">
+            <span>{t("Total", "الإجمالي")}</span>
+            <Money amount={lines.reduce((sum, l) => sum + l.quantity * l.price, 0)} decimals={2} />
+          </div>
+        </div>
+      </PrintArea>
+    </>
+  );
+}
+
 /** A driver app frame: no navigation, so no sidebar. The header row shows at every width; the page centres its content with Container. */
 export function AppShellNoSidebarExample() {
   const t = useT();

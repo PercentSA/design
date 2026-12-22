@@ -20,7 +20,7 @@ function dangerLast(items: MenuItem[]): MenuItem[] {
 }
 
 const PANEL_ITEM =
-  "flex min-h-11 w-full items-center gap-2 rounded-field border border-line-strong px-4 py-2 text-start text-sm text-control-fg transition-colors hover:border-fg-3 hover:text-fg disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex min-h-11 w-full items-center gap-2 rounded-field border border-line-strong px-4 py-2 text-start text-sm text-control-fg transition-colors hover:border-fg-3 hover:text-fg disabled:opacity-50 [&_:where(svg:not([data-riyal]))]:size-4 [&_svg]:shrink-0";
 
 /** The menu items as full-width buttons and links, for the phone panel. */
 function PanelItems({ items, onDone }: { items: MenuItem[]; onDone: () => void }) {

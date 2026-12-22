@@ -79,7 +79,7 @@ export function KeyGrid({
       variant="secondary"
       disabled={off}
       aria-label={aria}
-      className={cn(KEY, "text-xl", name === "back" && "text-sm [&_svg]:size-6")}
+      className={cn(KEY, "text-xl", name === "back" && "text-sm [&_:where(svg:not([data-riyal]))]:size-6")}
       onClick={(e) => {
         lastKey.current = e.currentTarget;
         onKey(name);

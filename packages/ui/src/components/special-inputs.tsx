@@ -14,7 +14,7 @@ import { phoneIssueMessage } from "../saudi/errors";
 import { lineCellScope, useFieldControl, useFieldLabelId } from "./field";
 import { Input, Select } from "./inputs";
 
-type InputProps = Omit<ComponentProps<"input">, "value" | "onChange" | "type">;
+type InputProps = Omit<ComponentProps<typeof Input>, "value" | "onChange" | "type" | "start" | "end">;
 const ADORN_BTN =
   "grid size-(--p-control-h-xs) place-items-center rounded-control text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50";
 
@@ -47,7 +47,7 @@ export function reformat(input: HTMLInputElement, prev: string, clean: (raw: str
   return value;
 }
 
-export function PasswordInput(props: Omit<ComponentProps<"input">, "type">) {
+export function PasswordInput(props: Omit<ComponentProps<"input">, "type" | "size">) {
   const s = useStrings();
   const [shown, setShown] = useState(false);
   return (
@@ -66,13 +66,13 @@ export function PasswordInput(props: Omit<ComponentProps<"input">, "type">) {
 }
 
 /** The defaults of a search field: type, key hint, icon, and the name "Search" only when no Field label and no aria-labelledby names it (aria-label would hide those). Shared by `SearchInput` and the suggestions field of `FilterBar`. */
-export function useSearchInputProps<P extends ComponentProps<"input">>(props: P) {
+export function useSearchInputProps<P extends Omit<ComponentProps<"input">, "size">>(props: P) {
   const s = useStrings();
   const named = useFieldLabelId() || props["aria-labelledby"];
   return { type: "search", enterKeyHint: "search", "aria-label": named ? undefined : s.search, start: <Search aria-hidden />, ...props } as const;
 }
 
-export function SearchInput(props: Omit<ComponentProps<"input">, "type">) {
+export function SearchInput(props: Omit<ComponentProps<"input">, "type" | "size">) {
   return <Input {...useSearchInputProps(props)} />;
 }
 
@@ -100,6 +100,7 @@ export function NumberInput({
   useEffect(() => {
     if (parseAmount(draft) !== value) setDraft(value == null ? "" : format(value));
   }, [value]);
+  const stepButton = cn(ADORN_BTN, props.size === "lg" && "size-12 [&_:where(svg:not([data-riyal]))]:size-6");
   // At a limit the step button stays focusable (aria-disabled): a disabled button would drop focus.
   const atMin = (value ?? 0) <= min;
   const atMax = (value ?? 0) >= max;
@@ -115,19 +116,19 @@ export function NumberInput({
       inputMode="decimal"
       value={draft}
       disabled={disabled}
-      className={cn("ps-1.5 pe-1.5 text-center", props.className)}
+      className={cn("ps-1.5 pe-1.5 [&_input]:text-center", props.className)}
       onChange={(e) => {
         const d = reformat(e.target, draft, (raw) => normalizeSignedAmount(raw, min < 0));
         setDraft(d);
         onValueChange(parseAmount(d));
       }}
       start={
-        <button type="button" className={ADORN_BTN} aria-label={s.decrease} disabled={disabled || props.readOnly} aria-disabled={atMin || undefined} onClick={() => !atMin && set(-1)}>
+        <button type="button" className={stepButton} aria-label={s.decrease} disabled={disabled || props.readOnly} aria-disabled={atMin || undefined} onClick={() => !atMin && set(-1)}>
           <Minus aria-hidden />
         </button>
       }
       end={
-        <button type="button" className={ADORN_BTN} aria-label={s.increase} disabled={disabled || props.readOnly} aria-disabled={atMax || undefined} onClick={() => !atMax && set(1)}>
+        <button type="button" className={stepButton} aria-label={s.increase} disabled={disabled || props.readOnly} aria-disabled={atMax || undefined} onClick={() => !atMax && set(1)}>
           <Plus aria-hidden />
         </button>
       }
@@ -144,7 +145,7 @@ export function UnitInput({
   className,
   disabled,
   ...props
-}: Omit<ComponentProps<typeof NumberInput>, "onValueChange"> & {
+}: Omit<ComponentProps<typeof NumberInput>, "onValueChange" | "size"> & {
   unit: string;
   units: { value: string; label: string }[];
   /** Accessible name of the unit menu. */
@@ -194,7 +195,7 @@ export function QuantityInput({
   onUnitChange,
   className,
   ...props
-}: Omit<ComponentProps<typeof DecimalInput>, "scale"> & {
+}: Omit<ComponentProps<typeof DecimalInput>, "scale" | "size"> & {
   unit: string;
   onUnitChange: (unit: string) => void;
   units: { value: string; label: ReactNode; wholeOnly: boolean }[];
@@ -395,7 +396,7 @@ export function OtpInput({
       sanitizeValue={(v) => toWesternDigits(v).replace(/\D/g, "")}
       autoComplete="one-time-code"
       // Radix reads dir for arrow keys but does not render it; the class sets the box order.
-      className={cn("flex gap-2 [direction:ltr]", className)}
+      className={cn("flex min-w-0 gap-2 [direction:ltr]", className)}
       aria-labelledby={props["aria-label"] ? undefined : labelledBy}
       {...props}
       aria-describedby={field["aria-describedby"]}
@@ -421,7 +422,7 @@ export function OtpInput({
             const filled = t.value && !(t.selectionStart === 0 && (t.selectionEnd ?? 0) > 0);
             if (filled && e.key.length === 1 && !/[0-9]/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
           }}
-          className="size-12 rounded-field border border-line-strong bg-field text-center font-mono text-xl text-fg transition-colors hover:border-fg-3 focus-visible:border-fg aria-invalid:border-danger"
+          className="h-12 w-12 min-w-9 rounded-field border border-line-strong bg-field text-center font-mono text-xl text-fg transition-colors hover:border-fg-3 focus-visible:border-fg aria-invalid:border-danger"
         />
       ))}
       <Otp.HiddenInput />

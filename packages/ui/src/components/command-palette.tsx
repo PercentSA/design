@@ -114,7 +114,7 @@ function Palette({
         onMouseMove={() => setActive(i)}
         onClick={() => run(c)}
       >
-        {c.icon && <span className={cn("flex shrink-0 text-fg-3 [&_svg]:size-4", c.disabled && "opacity-50")}>{c.icon}</span>}
+        {c.icon && <span className={cn("flex shrink-0 text-fg-3 [&_:where(svg:not([data-riyal]))]:size-4", c.disabled && "opacity-50")}>{c.icon}</span>}
         <span className="min-w-0 flex-1">
           <span className={cn("block truncate", c.disabled && "opacity-50")}>{c.label}</span>
           {(c.disabled || c.description) && <span className="block truncate text-xs text-fg-3 [[data-highlighted]_&]:text-fg-2">{c.disabled || c.description}</span>}

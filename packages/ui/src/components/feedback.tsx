@@ -131,11 +131,11 @@ export type StatusDotStatus = keyof typeof DOT;
 const hasText = (c: ReactNode) => !(c == null || typeof c === "boolean" || c === "" || (Array.isArray(c) && c.length === 0));
 
 /** Small coloured dot: the only place green is allowed. Give it text; colour alone says nothing. */
-export function StatusDot({ status, children, className }: { status: StatusDotStatus; children?: ReactNode; className?: string }) {
+export function StatusDot({ status, still, children, className }: { status: StatusDotStatus; /** The live dot does not move. */ still?: boolean; children?: ReactNode; className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 text-sm text-fg-2", className)}>
       <span aria-hidden="true" className="relative flex size-2">
-        {status === "live" && <span className="absolute inset-0 animate-ping rounded-dot bg-live opacity-60 motion-reduce:animate-none" />}
+        {status === "live" && !still && <span className="absolute inset-0 animate-ping rounded-dot bg-live opacity-60 motion-reduce:animate-none" />}
         <span className={cn("relative size-2 rounded-dot", DOT[status])} />
       </span>
       {hasText(children) && <span>{children}</span>}
@@ -228,7 +228,7 @@ export function EmptyState({
       <div
         className={cn(
           "mb-2",
-          icon != null || error || !logo ? "text-fg-3 [&_svg]:size-6" : "[&_svg:not([width],[height],[style],[class*='w-'],[class*='h-'],[class*='size-'])]:size-6",
+          icon != null || error || !logo ? "text-fg-3 [&_:where(svg:not([data-riyal]))]:size-6" : "[&_svg:not([width],[height],[style],[class*='w-'],[class*='h-'],[class*='size-'])]:size-6",
           error && "text-danger",
         )}
       >{icon ?? (error ? <CircleAlert aria-hidden /> : (logo ?? <Mark className="h-6" />))}</div>

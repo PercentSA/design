@@ -68,7 +68,7 @@ function Items({ parts: P, items }: { parts: Parts; items: MenuItem[] }) {
         onSelect={item.onSelect}
         disabled={item.disabled}
         aria-describedby={item.description ? `${id}${i}` : undefined}
-        className={cn(MENU_ITEM, "pe-3 [&_svg]:size-4", item.danger && "text-danger data-highlighted:text-danger", faded && cn("data-disabled:opacity-100", FADE_BUT_TEXT))}
+        className={cn(MENU_ITEM, "pe-3 [&_:where(svg:not([data-riyal]))]:size-4", item.danger && "text-danger data-highlighted:text-danger", faded && cn("data-disabled:opacity-100", FADE_BUT_TEXT))}
       >
         {link ? (
           <L href={item.href} target={item.target} rel={item.target === "_blank" ? "noopener noreferrer" : undefined}>

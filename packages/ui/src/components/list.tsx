@@ -112,7 +112,7 @@ export function ListItem({
         className,
       )}
     >
-      {leading && <div className={cn("shrink-0 text-fg-3 [&_svg]:size-5", faded)}>{leading}</div>}
+      {leading && <div className={cn("shrink-0 text-fg-3 [&_:where(svg:not([data-riyal]))]:size-5", faded)}>{leading}</div>}
       <div className="grid min-w-0 flex-1 gap-0.5">
         <div className={cn("text-sm font-medium text-fg", faded)}>
           {href ? (

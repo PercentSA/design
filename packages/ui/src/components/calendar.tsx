@@ -30,7 +30,7 @@ import { fieldContext, useFieldControl, useFieldLabelId } from "./field";
 import { Select } from "./inputs";
 import { TEXT_BOX } from "./input-classes";
 
-const NAV_BTN = "grid size-9 shrink-0 place-items-center rounded-control text-control-fg transition-colors hover:bg-surface-2 hover:text-fg [&_svg]:size-4";
+const NAV_BTN = "grid size-9 shrink-0 place-items-center rounded-control text-control-fg transition-colors hover:bg-surface-2 hover:text-fg [&_:where(svg:not([data-riyal]))]:size-4";
 const LIST = "h-(--p-control-h-sm) px-2.5 text-sm";
 const monthIndex = (v: MonthView) => v.year * 12 + v.month - 1;
 
@@ -248,7 +248,7 @@ export function Calendar(props: (CalendarProps & { mode?: "single" }) | RangeCal
 // One look for the clear button of DatePicker and DateRangePicker.
 const clearButtonClass = (size: "sm" | "md") =>
   cn(
-    "absolute end-1.5 top-1/2 grid -translate-y-1/2 place-items-center rounded-control text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4",
+    "absolute end-1.5 top-1/2 grid -translate-y-1/2 place-items-center rounded-control text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-50 [&_:where(svg:not([data-riyal]))]:size-4",
     size === "sm" ? "size-7" : "size-8",
   );
 

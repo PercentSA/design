@@ -8,7 +8,7 @@ import { FieldList } from "./field-list";
 import { Input } from "./inputs";
 import { MENU_ITEM, MONO_INPUT, inView } from "./input-classes";
 
-export type AutocompleteProps = Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "ref"> & {
+export type AutocompleteProps = Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "ref" | "size"> & {
   value: string;
   onValueChange: (value: string) => void;
   suggestions: AutocompleteSuggestion[];

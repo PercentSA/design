@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Bold, Italic, Link2, Plus, ThumbsUp, Trash2 } from "lucide-react";
-import { BackToTop, Button, ButtonGroup, CopyButton, Inline, SegmentedControl, Stack, Toggle, ToggleGroup } from "@percentsa/ui";
+import { BackToTop, Button, ButtonGroup, CopyButton, Inline, Kbd, Money, SegmentedControl, Stack, Toggle, ToggleGroup } from "@percentsa/ui";
 import { useT } from "~/lib/t";
 
 export function ButtonVariants() {
@@ -27,6 +27,34 @@ export function ButtonSizes() {
       <Button>{t("Medium", "متوسط")}</Button>
       <Button size="lg">{t("Large", "كبير")}</Button>
     </Inline>
+  );
+}
+
+/** Size xl for the main actions of a till: 64 px in every density. A pressed secondary button marks the chosen one; a quiet `Kbd` names a key on any colour. */
+export function ButtonXlExample() {
+  const t = useT();
+  const [method, setMethod] = useState("card");
+  return (
+    <Stack gap={3} className="w-full items-start">
+      <Inline gap={3}>
+        {[
+          ["cash", t("Cash", "نقدًا")],
+          ["card", t("Card", "بطاقة")],
+        ].map(([value, label]) => (
+          <Button key={value} size="xl" variant="secondary" aria-pressed={method === value} onClick={() => setMethod(value!)}>
+            {label}
+          </Button>
+        ))}
+        <Button size="xl" variant="secondary" iconOnly aria-label={t("Add", "إضافة")}>
+          <Plus aria-hidden />
+        </Button>
+      </Inline>
+      <Button size="xl">
+        {t("Pay", "ادفع")}
+        <Money amount={128.5} decimals={2} />
+        <Kbd tone="quiet">F9</Kbd>
+      </Button>
+    </Stack>
   );
 }
 

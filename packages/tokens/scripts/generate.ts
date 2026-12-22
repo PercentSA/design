@@ -29,6 +29,8 @@ export function tokensCss(): string {
     `[data-density="compact"] {\n${decl(density.compact)}\n}`,
     `[data-density="touch"] {\n${decl(density.compact)}\n}`,
     `@media (pointer: coarse) {\n  [data-density="touch"] {\n${decl(density.touch).replace(/^/gm, "  ")}\n  }\n}`,
+    // A till: the finger sizes with every pointer.
+    `[data-density="till"] {\n${decl(density.touch)}\n}`,
     `html[lang="ar"] {\n${decl({ "font-sans": "var(--p-font-sans-ar)" })}\n}`,
     "",
   ].join("\n\n");

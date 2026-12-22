@@ -101,7 +101,7 @@ export const layer = { base: 0, sticky: 20, header: 40, overlay: 50, toast: 60, 
 export const density = {
   comfortable: { "control-h": "48px", "control-h-sm": "40px", "control-h-xs": "2rem", "control-px": "16px" },
   compact: { "control-h": "40px", "control-h-sm": "32px", "control-h-xs": "2rem", "control-px": "12px" },
-  /** `data-density="touch"`: on a coarse pointer (a finger) these values; on a fine pointer the compact ones. */
+  /** `data-density="touch"`: on a coarse pointer (a finger) these values; on a fine pointer the compact ones. `data-density="till"`: these values with every pointer. */
   touch: { "control-h": "48px", "control-h-sm": "44px", "control-h-xs": "44px", "control-px": "12px" },
 } as const;
 

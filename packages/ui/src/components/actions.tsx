@@ -87,7 +87,7 @@ export const ButtonGroup = ({ className, ...rest }: HTMLAttributes<HTMLDivElemen
 
 const TOGGLE_ITEM =
   // A minimum height, not a fixed one: a label that wraps to two lines keeps space above and below it.
-  "inline-flex min-h-(--p-control-h-xs) min-w-(--p-control-h-xs) items-center justify-center gap-2 px-3 py-1 text-center text-button-md leading-tight font-medium text-fg-2 transition-colors hover:text-fg data-[state=on]:bg-surface-2 data-[state=on]:text-fg disabled:opacity-50 [&_svg]:size-4 forced-colors:data-[state=on]:bg-[Highlight] forced-colors:data-[state=on]:text-[HighlightText] forced-colors:data-[state=on]:outline-[CanvasText] forced-colors:data-[state=on]:forced-color-adjust-none";
+  "inline-flex min-h-(--p-control-h-xs) min-w-(--p-control-h-xs) items-center justify-center gap-2 px-3 py-1 text-center text-button-md leading-tight font-medium text-fg-2 transition-colors hover:text-fg data-[state=on]:bg-surface-2 data-[state=on]:text-fg disabled:opacity-50 [&_:where(svg:not([data-riyal]))]:size-4 forced-colors:data-[state=on]:bg-[Highlight] forced-colors:data-[state=on]:text-[HighlightText] forced-colors:data-[state=on]:outline-[CanvasText] forced-colors:data-[state=on]:forced-color-adjust-none";
 
 // A brand's radius-control, never rounder than a pill of one row; unset (999px) keeps the pill of one row, also with a small radius-pill.
 const TOGGLE_RADIUS = "rounded-[min(var(--p-radius-control,999px),calc(var(--p-control-h-xs)/2))]";

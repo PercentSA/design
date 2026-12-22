@@ -16,6 +16,6 @@ test("a brand's mark keeps its own size and colour; icons and Percent's mark kee
   const mark = <svg className="size-10" />;
   // An svg with no size of its own still gets 24 px (without it, it has no width); a sized mark is not touched.
   expect(box({ mark })).toBe("mb-2 [&_svg:not([width],[height],[style],[class*='w-'],[class*='h-'],[class*='size-'])]:size-6");
-  expect(box()).toContain("[&_svg]:size-6");
-  expect(box({ mark }, { tone: "error" })).toContain("[&_svg]:size-6");
+  expect(box()).toContain("[&_:where(svg:not([data-riyal]))]:size-6");
+  expect(box({ mark }, { tone: "error" })).toContain("[&_:where(svg:not([data-riyal]))]:size-6");
 });

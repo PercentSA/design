@@ -2,6 +2,30 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.35.0
+
+### Upgrade
+
+- Update `@percentsa/tokens` together with `@percentsa/ui` for `data-density="till"`.
+- `Input` and the fields built on it take no native `size` number any more. `Input`, `MoneyInput` and `NumberInput` take `size="md"` or `"lg"`. A wrapper that passes `ComponentProps<"input">` on to `Input` must use `ComponentProps<typeof Input>`.
+- `RiyalSign` used as an icon takes the height of the digits. Give it a size, for example `className="size-4"`. A `[&_svg]:size-*` rule on a parent of a Button now also sets the icons in the button.
+
+### New
+
+- [Combobox](https://design.percent.sa/en/components/combobox): `onLoadMore`, `hasMore` and `loadingMore` load a long list in pages, on scroll and with ArrowDown. New string `loadingMore`.
+- Density `data-density="till"` (and `AppShell density="till"`): the finger sizes of `touch` with every pointer, also in [ActionBar](https://design.percent.sa/en/components/action-bar).
+- [Button](https://design.percent.sa/en/components/button): `size="xl"`, 64 px high in every density. A secondary button with `aria-pressed` shows as pressed; FilterBar toggles use it.
+- [Input](https://design.percent.sa/en/components/input), [MoneyInput](https://design.percent.sa/en/components/money-input) and [NumberInput](https://design.percent.sa/en/components/number-input): `size="lg"`, 64 px high with large digits.
+- `Kbd tone="quiet"`, `Display numeric` and `StatusDot still`.
+- [PrintArea](https://design.percent.sa/en/components/print-area): `paper="receipt-80"` prints an 80 mm receipt on one page.
+
+### Fixed
+
+- Buttons, fields, menu rows and other parts set an icon size on the Riyal sign of `Money` too: the sign was too large. It now has the height of the digits.
+- [NumberInput](https://design.percent.sa/en/components/number-input): the number is centred.
+- Dialog and Sheet: the close button is 44 px in the densities `till` and `touch` (on a touch screen).
+- [OtpInput](https://design.percent.sa/en/components/otp-input): the boxes shrink on a narrow screen (at least 36 px wide).
+
 ## 0.34.0
 
 ### Upgrade
