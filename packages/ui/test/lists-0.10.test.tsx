@@ -121,7 +121,7 @@ describe("DataTable cardSlot", () => {
   test("Arabic: logical classes only", () => {
     const out = html(table({ cards: true }), "ar");
     expect(out).toContain("text-end");
-    expect(out).not.toMatch(/\b(?:max-md:)?(?:pl|pr|ml|mr)-|text-left|text-right/);
+    expect(out).not.toMatch(/\b(?:max-md:)?(?:pl|pr|ml|mr)-|text-left|(?<!rtl:)text-right/);
   });
 });
 

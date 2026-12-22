@@ -353,7 +353,7 @@ export function LineItemsEditor<Line>({
                   {columns.map((c, ci) =>
                     c.readOnly ? (
                       <TableCell key={c.key} align={c.align} className="py-2 align-top">
-                        <div className={cn("flex min-h-(--p-control-h) items-center", c.align === "end" && "justify-end")}>{c.cell(line, ctxOf(i, ci))}</div>
+                        <div className={cn("flex min-h-(--p-control-h) items-center", c.align === "end" && "justify-end rtl:justify-start")}>{c.cell(line, ctxOf(i, ci))}</div>
                       </TableCell>
                     ) : (
                       <TableCell key={c.key} align={c.align} data-lc="" data-line={i} data-col={ci} className="py-2 align-top">
@@ -385,7 +385,7 @@ export function LineItemsEditor<Line>({
     c.readOnly ? (
       <div key={c.key} className="grid gap-1">
         {c.card !== "title" && <span className="text-xs text-fg-3">{c.header}</span>}
-        <div className={cn("min-w-0", c.align === "end" && "text-end")}>{c.cell(line, ctxOf(i, ci))}</div>
+        <div className={cn("min-w-0", c.align === "end" && "text-end rtl:text-right")}>{c.cell(line, ctxOf(i, ci))}</div>
       </div>
     ) : (
       <div key={c.key} data-lc="" data-line={i} data-col={ci} className="min-w-0">

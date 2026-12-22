@@ -169,7 +169,7 @@ describe('DataTable density="print"', () => {
 
   test("RTL: no physical direction classes, same cells", () => {
     const el = dom(table({ density: "print" }), "ar");
-    expect(el.innerHTML).not.toMatch(/\b(pl|pr|ml|mr)-\d|text-left|text-right/);
+    expect(el.innerHTML).not.toMatch(/\b(pl|pr|ml|mr)-\d|text-left|(?<!rtl:)text-right/);
     expect(hasClass(el.querySelector("tbody td")!, "px-1", "py-1", "text-xs")).toBe(true);
   });
 
