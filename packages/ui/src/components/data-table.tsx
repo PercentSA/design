@@ -365,8 +365,8 @@ export function DataTable<Row>({
                   k === titleAt && href && "font-medium",
                   cards && (k === titleAt ? "p-cards:min-w-0 p-cards:flex-1 p-cards:p-0 p-cards:font-medium" : fieldClass),
                   cards && (c.hideOnCard || (slot && !hasValue(value) && !note)) && "p-cards:hidden",
-                  // No column to line up on a card: the value and its description stand at the end edge.
-                  cards && c.align === "end" && "p-cards:text-end",
+                  // No column to line up on a card: the value and its description stand at the end edge; a meta or block slot starts its line.
+                  cards && c.align === "end" && slot !== "meta" && slot !== "block" && "p-cards:text-end",
                 )}
               >
                 {/* A hidden text names the row for the checkbox and the row menu (the cell also holds the link's own name). */}
