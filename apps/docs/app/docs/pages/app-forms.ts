@@ -89,8 +89,8 @@ export const pages: DocPage[] = [
     "app",
     "FormBar",
     ["FormBarExample", "FormBarTotalExample"],
-    "The action bar at the end of a form page or a long sheet form: a short live summary at the start (a total, a count; screen readers read changes politely) and the buttons at the end, secondary first and the submit last. From 640 px it is one row; below that the summary has its own line and the buttons share the row equally. It sticks to the bottom of the scroll area; `sticky={false}` turns that off. Put the value in `<b>` for medium weight. In a Sheet, give it `className=\"-mx-6 -mb-6 px-6\"` to reach the sheet's edges.",
-    "شريط الإجراءات في نهاية صفحة نموذج أو نموذج طويل في لوحة: ملخص حيّ قصير في البداية (إجمالي أو عدد؛ تقرأ قارئات الشاشة تغييراته بهدوء) والأزرار في النهاية، الثانوي أولًا وزر الإرسال أخيرًا. من 640 بكسل يكون صفًا واحدًا؛ وتحت ذلك يأخذ الملخص سطره وتتقاسم الأزرار الصف بالتساوي. يلتصق بأسفل منطقة التمرير؛ ويوقف `sticky={false}` ذلك. ضع القيمة في `<b>` لوزن متوسط. داخل Sheet أعطه `className=\"-mx-6 -mb-6 px-6\"` ليبلغ حافتي اللوحة.",
+    "The action bar at the end of a form page or a long sheet form: a short live summary at the start (a total, a count; screen readers read changes politely) and the buttons at the end, secondary first and the submit last. From 640 px it is one row; below that the summary has its own line and the buttons share the row equally. It sticks to the bottom of the scroll area; `sticky={false}` turns that off. Put the value in `<b>` for medium weight. In a Sheet, give it `className=\"-mx-6 -bottom-6 -mb-6 mt-auto px-6\"` to reach the sheet's edges.",
+    "شريط الإجراءات في نهاية صفحة نموذج أو نموذج طويل في لوحة: ملخص حيّ قصير في البداية (إجمالي أو عدد؛ تقرأ قارئات الشاشة تغييراته بهدوء) والأزرار في النهاية، الثانوي أولًا وزر الإرسال أخيرًا. من 640 بكسل يكون صفًا واحدًا؛ وتحت ذلك يأخذ الملخص سطره وتتقاسم الأزرار الصف بالتساوي. يلتصق بأسفل منطقة التمرير؛ ويوقف `sticky={false}` ذلك. ضع القيمة في `<b>` لوزن متوسط. داخل Sheet أعطه `className=\"-mx-6 -bottom-6 -mb-6 mt-auto px-6\"` ليبلغ حافتي اللوحة.",
   ),
   p(
     "pin-pad",

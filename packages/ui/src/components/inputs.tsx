@@ -110,7 +110,9 @@ export function Select({
         aria-label={label}
         className={cn(TEXT_BOX, "group flex items-center justify-between gap-2 text-start data-placeholder:text-fg-3", className)}
       >
-        <RadixSelect.Value placeholder={placeholder}>{emptyLabel && current === "" ? undefined : valueText}</RadixSelect.Value>
+        <span className="min-w-0 flex-1 truncate text-start">
+          <RadixSelect.Value placeholder={placeholder}>{emptyLabel && current === "" ? undefined : valueText}</RadixSelect.Value>
+        </span>
         <RadixSelect.Icon>
           <ChevronDown aria-hidden className="size-4 text-fg-3 transition-transform group-data-[state=open]:rotate-180" />
         </RadixSelect.Icon>
