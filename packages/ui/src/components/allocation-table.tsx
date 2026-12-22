@@ -98,6 +98,7 @@ export function AllocationTable<Row extends { id: string; open: string }>({
                       {amountWord}
                     </span>
                     <MoneyInput
+                      className="rtl:[&_input]:text-right"
                       value={text}
                       onValueChange={(next) => onValueChange({ ...value, [row.id]: next })}
                       aria-labelledby={`${uid}t${i} ${uid}c${i}`}
