@@ -86,7 +86,7 @@ export const ButtonGroup = ({ className, ...rest }: HTMLAttributes<HTMLDivElemen
 
 const TOGGLE_ITEM =
   // A minimum height, not a fixed one: a label that wraps to two lines keeps space above and below it.
-  "inline-flex min-h-(--p-control-h-xs) min-w-(--p-control-h-xs) items-center justify-center gap-2 px-3 py-1 text-center text-[13px] leading-tight font-medium text-fg-2 transition-colors hover:text-fg data-[state=on]:bg-surface-2 data-[state=on]:text-fg disabled:opacity-50 [&_svg]:size-4";
+  "inline-flex min-h-(--p-control-h-xs) min-w-(--p-control-h-xs) items-center justify-center gap-2 px-3 py-1 text-center text-button-md leading-tight font-medium text-fg-2 transition-colors hover:text-fg data-[state=on]:bg-surface-2 data-[state=on]:text-fg disabled:opacity-50 [&_svg]:size-4";
 
 // A brand's radius-control, never rounder than a pill of one row; unset (999px) keeps the pill of one row, also with a small radius-pill.
 const TOGGLE_RADIUS = "rounded-[min(var(--p-radius-control,999px),calc(var(--p-control-h-xs)/2))]";
@@ -191,8 +191,20 @@ export function ToggleGroup({
   );
 }
 
-/** Copies `value`; shows "Copied" for 2 s and announces it. `label` replaces "Copy" as the visible text, or as the name of an icon-only button ("Copy host"). */
-export function CopyButton({ value, iconOnly, label: copyLabel, className }: { value: string; iconOnly?: boolean; label?: string; className?: string }) {
+/** Copies `value`; shows "Copied" for 2 s and announces it. `label` replaces "Copy" as the visible text, or as the name of an icon-only button ("Copy host"). `icons` replaces the two icons. */
+export function CopyButton({
+  value,
+  iconOnly,
+  label: copyLabel,
+  icons,
+  className,
+}: {
+  value: string;
+  iconOnly?: boolean;
+  label?: string;
+  icons?: { copy: ReactNode; copied: ReactNode };
+  className?: string;
+}) {
   const s = useStrings();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -208,7 +220,8 @@ export function CopyButton({ value, iconOnly, label: copyLabel, className }: { v
     timer.current = setTimeout(() => setCopied(false), 2000);
   };
   const label = copied ? s.copied : (copyLabel ?? s.copy);
-  const icon = copied ? <Check aria-hidden /> : <Copy aria-hidden />;
+  const { copy: copyIcon, copied: copiedIcon } = icons ?? { copy: <Copy aria-hidden />, copied: <Check aria-hidden /> };
+  const icon = copied ? copiedIcon : copyIcon;
   return (
     <>
       {iconOnly ? (

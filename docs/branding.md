@@ -107,8 +107,8 @@ SiteFooter({
 - SlashReveal computes its run in CSS from `var(--p-slash-run)` and an inline `--p-aspect` (today it writes `--p-run` inline from the JS constant), so the server HTML keeps working and one CSS variable sets the angle. The success wipe (runs after mount) reads `--p-slash-run` from computed style, fallback the JS `SLASH_RUN`. **(builder call)**
 - `ScrambleProvider` gets `noise?: string` (default `LATIN_NOISE`, which keeps "%"). **(builder call)**
 
-### 9. Shape, fills and label weight (0.32.0)
-A brand can also set these five. Unset, a component uses the fallback, so a brand file without them looks as before; `tokens.css` writes none of them.
+### 9. Shape, fills, small text and menu motion (0.32.0, 0.33.0)
+A brand can also set these. Unset, a component uses the fallback, so a brand file without them looks as before; `tokens.css` writes none of them.
 
 | Brand value | Variable | Utility | Fallback | Used by |
 |---|---|---|---|---|
@@ -117,6 +117,10 @@ A brand can also set these five. Unset, a component uses the fallback, so a bran
 | `vars["weight-label"]` | `--p-weight-label` | `font-label` | medium (500) | column headers, Badge |
 | `field` (dark, light) | `--p-field` | `bg-field` | `surface` | text fields, checkboxes, radios |
 | `raised` (dark, light) | `--p-raised` | `bg-raised` | `surface-2` | menus, sheets, dialogs, popovers, toasts |
+| `vars["text-button"]` (0.33.0) | `--p-text-button` | `text-button-sm`, `-md`, `-lg` | 12, 13 and 14 px by size (toggles: 13 px) | Button (every size and the link variant) and every part drawn with it or with `buttonClass()`; the items of Toggle, ToggleGroup and SegmentedControl |
+| `vars["radius-dot"]` (0.33.0) | `--p-radius-dot` | `rounded-dot` | `--p-radius-pill` | the dots of StatusDot, StatusBadge, toasts, Timeline and the sidebar |
+| `vars["duration-menu"]` (0.33.0) | `--p-duration-menu` | none | 600ms | the entry of the phone menu; its delays scale with it |
+| `vars["rise-menu"]` (0.33.0) | `--p-rise-menu` | none | 1.25rem | how far the links and the footer of the phone menu rise |
 
 ```ts
 export const brand = {
@@ -124,6 +128,8 @@ export const brand = {
   vars: { "radius-control": "8px", "radius-badge": "6px", "weight-label": "400" },
 };
 ```
+
+`text-button` is one size for the three button sizes and for the toggle and segmented control items. The mark of a single choice (RadioGroup, the tick circle of ChoiceCardGroup) is always a circle, so that it does not look like a checkbox.
 
 `checkBrand()` needs 4.5:1 for `fg`, `fg-2` and `fg-3` on a set `field` or `raised`. It does not check `line-strong` against `field`: a brand should give the edge of a field 3:1 there (WCAG 1.4.11).
 

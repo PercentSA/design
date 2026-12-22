@@ -13,7 +13,7 @@ const ar = (node: ReactNode) => renderToStaticMarkup(<PercentProvider lang="ar">
 describe("StatusBadge", () => {
   test.each(TONES)("StatusBadge %s: colour on the dot only", (tone) => {
     const html = renderToStaticMarkup(<StatusBadge tone={tone}>Paid</StatusBadge>);
-    expect(dotClass(html)).toContain("rounded-pill");
+    expect(dotClass(html)).toContain("rounded-dot");
     expect(html).toContain(">Paid<");
     expect(html).not.toMatch(/text-(danger|warning|live|success)/);
   });

@@ -80,10 +80,10 @@ export function RadioGroup({ options, className, ...props }: ComponentProps<type
           <RadixRadioGroup.Item
             value={o.value}
             disabled={o.disabled}
-            className="mt-px grid size-5 shrink-0 place-items-center rounded-pill border border-line-strong bg-field disabled:opacity-50 data-[state=checked]:border-primary"
+            className="mt-px grid size-5 shrink-0 place-items-center rounded-full border border-line-strong bg-field disabled:opacity-50 data-[state=checked]:border-primary"
             {...rowAria(`${id}-${i}`, o.description)}
           >
-            <RadixRadioGroup.Indicator className="block size-2.5 rounded-pill bg-primary" />
+            <RadixRadioGroup.Indicator className="block size-2.5 rounded-full bg-primary" />
           </RadixRadioGroup.Item>
           <RowText id={`${id}-${i}`} label={o.label} description={o.description} />
         </label>
@@ -169,7 +169,7 @@ export function ChoiceCardGroup(props: NativeChoiceProps) {
               PEER_FOCUS,
             )}
           >
-            <span className="p-check absolute end-5 top-5 grid size-5 place-items-center rounded-pill border border-line-strong text-transparent">
+            <span className="p-check absolute end-5 top-5 grid size-5 place-items-center rounded-full border border-line-strong text-transparent">
               <Check aria-hidden className="size-3" strokeWidth={3} />
             </span>
             <span id={o.description ? `${id}-${i}-label` : undefined} className="p-label text-base font-medium text-fg">
