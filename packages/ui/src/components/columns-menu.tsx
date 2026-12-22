@@ -2,7 +2,7 @@
 
 import { Check, Columns3 } from "lucide-react";
 import { DropdownMenu as RadixDropdown } from "radix-ui";
-import { useStrings, useText } from "../provider";
+import { useStrings, useText, usePortalContainer } from "../provider";
 import { Button } from "./actions";
 import type { DataTableColumn } from "./data-table";
 import { DROPDOWN_CONTENT, MENU_ITEM } from "./input-classes";
@@ -20,6 +20,7 @@ export function ColumnsMenu({
   onHiddenChange: (hidden: string[]) => void;
   className?: string;
 }) {
+  const container = usePortalContainer();
   const s = useStrings();
   const t = useText();
   return (
@@ -30,7 +31,7 @@ export function ColumnsMenu({
           {t(s.columns)}
         </Button>
       </RadixDropdown.Trigger>
-      <RadixDropdown.Portal>
+      <RadixDropdown.Portal container={container}>
         <RadixDropdown.Content align="end" sideOffset={6} collisionPadding={16} className={DROPDOWN_CONTENT}>
           {columns
             .filter((c) => c.hideable !== false)

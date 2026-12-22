@@ -1,10 +1,11 @@
 import { cn } from "../lib/cn";
 
 const VARIANT = {
-  primary: "bg-primary text-primary-fg font-semibold hover:bg-primary/85",
+  // forced-colors: the fill is gone there, so the button takes an edge, and a pressed one the highlight.
+  primary: "bg-primary text-primary-fg font-semibold hover:bg-primary/85 forced-colors:border forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText] forced-colors:aria-pressed:outline-[CanvasText] forced-colors:aria-pressed:forced-color-adjust-none",
   secondary: "border border-line-strong text-fg-2 hover:border-fg-3 hover:text-fg",
   ghost: "text-fg-2 hover:bg-surface-2 hover:text-fg",
-  danger: "bg-danger text-danger-fg font-semibold hover:bg-danger/85",
+  danger: "bg-danger text-danger-fg font-semibold hover:bg-danger/85 forced-colors:border",
   // aria-pressed: the chosen item of a list of link buttons (an offer or a driver whose rows show) is marked.
   link: "text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg aria-pressed:font-semibold aria-pressed:decoration-fg",
 } as const;

@@ -3,7 +3,7 @@
 import { useEffect, useId, type ReactNode } from "react";
 import { ContextMenu as RadixContextMenu, DropdownMenu as RadixDropdown } from "radix-ui";
 import { cn } from "../lib/cn";
-import { useLinkComponent, useStrings } from "../provider";
+import { useLinkComponent, useStrings, usePortalContainer } from "../provider";
 import { forgetContextFocus, rememberContextFocus } from "./dialog-parts";
 import { DROPDOWN_CONTENT, FADE_BUT_TEXT, MENU_CONTENT, MENU_ITEM } from "./input-classes";
 
@@ -98,13 +98,14 @@ export function DropdownMenu({
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
+  const container = usePortalContainer();
   const menuId = useId();
   return (
     <RadixDropdown.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       <RadixDropdown.Trigger asChild data-p-menu={menuId}>
         {trigger}
       </RadixDropdown.Trigger>
-      <RadixDropdown.Portal>
+      <RadixDropdown.Portal container={container}>
         <RadixDropdown.Content align={align} sideOffset={6} collisionPadding={16} className={DROPDOWN_CONTENT} data-p-menu={menuId}>
           <Items parts={RadixDropdown} items={items} />
         </RadixDropdown.Content>
@@ -115,6 +116,7 @@ export function DropdownMenu({
 
 /** Right-click (long-press on touch) menu for an area. Offer the same actions elsewhere too. */
 export function ContextMenu({ children, items }: { children: ReactNode; items: MenuItem[] }) {
+  const container = usePortalContainer();
   const menuId = useId();
   useEffect(() => () => forgetContextFocus(menuId), [menuId]);
   return (
@@ -122,7 +124,7 @@ export function ContextMenu({ children, items }: { children: ReactNode; items: M
       <RadixContextMenu.Trigger asChild data-p-menu={menuId}>
         {children}
       </RadixContextMenu.Trigger>
-      <RadixContextMenu.Portal>
+      <RadixContextMenu.Portal container={container}>
         <RadixContextMenu.Content collisionPadding={16} className={cn(MENU_CONTENT, "max-h-(--radix-context-menu-content-available-height)")} data-p-menu={menuId}>
           <Items parts={RadixContextMenu} items={items} />
         </RadixContextMenu.Content>

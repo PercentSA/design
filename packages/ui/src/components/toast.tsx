@@ -12,6 +12,8 @@ type ToastData = {
   title: ReactNode;
   description?: ReactNode;
   tone?: "default" | "success" | "danger";
+  /** Replaces the dot of the tone, as given (no size or colour is added). `null`: no dot. */
+  icon?: ReactNode;
   duration?: number;
   /** One button, for example "Undo". A click calls `onClick` and closes the toast. */
   action?: { label: string; onClick: () => void };
@@ -68,7 +70,7 @@ export function Toaster() {
           className="p-toast relative grid gap-1 rounded-card border border-line bg-raised p-4 pe-12 text-fg shadow-overlay"
         >
           <RadixToast.Title className="flex items-center gap-2 text-sm font-medium">
-            {t.tone && t.tone !== "default" && <span aria-hidden="true" className={cn("size-2 rounded-dot", DOT[t.tone])} />}
+            {t.icon !== undefined ? t.icon : t.tone && t.tone !== "default" && <span aria-hidden="true" className={cn("size-2 rounded-dot", DOT[t.tone])} />}
             {t.title}
           </RadixToast.Title>
           {t.description && <RadixToast.Description className="text-sm text-fg-2">{t.description}</RadixToast.Description>}

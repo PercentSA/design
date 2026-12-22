@@ -147,9 +147,9 @@ type ProgressProps = { value: number; max?: number; "aria-label"?: string; class
 
 export function Progress({ value, max = 100, className, ...aria }: ProgressProps) {
   return (
-    <RadixProgress.Root value={value} max={max} className={cn("relative h-1.5 w-full overflow-hidden rounded-pill bg-line-strong", className)} {...aria}>
+    <RadixProgress.Root value={value} max={max} className={cn("relative h-1.5 w-full overflow-hidden rounded-pill bg-line-strong forced-colors:border", className)} {...aria}>
       {/* Width, not translate: it fills from the start side in both directions. */}
-      <RadixProgress.Indicator className="h-full rounded-pill bg-primary transition-[width] duration-(--p-duration-slow)" style={{ width: `${(value / max) * 100}%` }} />
+      <RadixProgress.Indicator className="h-full rounded-pill bg-primary transition-[width] duration-(--p-duration-slow) forced-colors:bg-[Highlight]" style={{ width: `${(value / max) * 100}%` }} />
     </RadixProgress.Root>
   );
 }
@@ -169,7 +169,7 @@ export function ProgressRing({ value, max = 100, size = 48, showValue, className
       {...aria}
     >
       <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx="24" cy="24" r={r} fill="none" strokeWidth="4" className="stroke-line-strong" />
+        <circle cx="24" cy="24" r={r} fill="none" strokeWidth="4" className="stroke-line-strong forced-colors:stroke-[GrayText]" />
         <circle
           cx="24"
           cy="24"
@@ -179,7 +179,7 @@ export function ProgressRing({ value, max = 100, size = 48, showValue, className
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - value / max)}
-          className="stroke-primary transition-[stroke-dashoffset] duration-(--p-duration-slow)"
+          className="stroke-primary transition-[stroke-dashoffset] duration-(--p-duration-slow) forced-colors:stroke-[CanvasText]"
         />
       </svg>
       {showValue && (

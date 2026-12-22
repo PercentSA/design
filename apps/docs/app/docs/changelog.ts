@@ -17,6 +17,16 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.34.0",
+    date: null,
+    summary: "Menus now work inside the phone menu, high contrast mode shows every chosen and on state, and a toast takes an own icon.",
+    changes: [
+      c("new", "`toast({ icon })` replaces the dot of the tone with your own icon; `icon: null` shows none."),
+      c("fixed", "Phone menu: a menu, list, popover, calendar or tooltip opened from it showed behind it and could not be pressed. Escape now closes it first, then the phone menu."),
+      c("fixed", "High contrast mode: switches, chosen items, current pages and steps, progress bars, sliders and the highlighted row of a menu now show, and primary and danger buttons have an edge. Outside this mode nothing changes."),
+    ],
+  },
+  {
     version: "0.33.0",
     date: "2026-12-22",
     summary: "A brand can set the button text size, the shape of status dots and the motion of the phone menu; Alert and CopyButton take own icons.",

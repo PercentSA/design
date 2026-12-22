@@ -51,7 +51,7 @@ const SidebarRail = createContext(false);
 export const useSidebarRail = () => useContext(SidebarRail);
 
 const ITEM =
-  "relative flex h-9 items-center gap-3 rounded-field px-3 text-sm text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-fg [&_svg]:size-4 [&_svg]:shrink-0";
+  "relative flex h-9 items-center gap-3 rounded-field px-3 text-sm text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-fg [&_svg]:size-4 [&_svg]:shrink-0 forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:outline-[CanvasText] forced-colors:aria-[current=page]:forced-color-adjust-none forced-colors:data-has-current:bg-[Highlight] forced-colors:data-has-current:text-[HighlightText] forced-colors:data-has-current:outline-[CanvasText] forced-colors:data-has-current:forced-color-adjust-none";
 
 /** The badge dot on an icon rail item (Sidebar rail, SideNav `iconOnly`). The ring takes `--p-dot-ring`: the page colour unless a parent with another background sets it. */
 export const RAIL_DOT = "absolute size-2 rounded-dot bg-fg ring-2 ring-[color:var(--p-dot-ring,var(--p-bg))]";

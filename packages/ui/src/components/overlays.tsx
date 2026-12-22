@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type Pointer
 import { X } from "lucide-react";
 import { AlertDialog as RadixAlert, Dialog as RadixDialog, HoverCard as RadixHoverCard, Popover as RadixPopover, Tooltip as RadixTooltip } from "radix-ui";
 import { cn } from "../lib/cn";
-import { useDir, useStrings } from "../provider";
+import { useDir, useStrings, usePortalContainer } from "../provider";
 import { Button } from "./actions";
 import { buttonClass } from "./button-class";
 import { useFocusReturn } from "./dialog-parts";
@@ -328,11 +328,12 @@ function usePhysicalSide(side: Placement["side"]) {
 }
 
 export function Popover({ trigger, children, label, side, align = "start", className, ...state }: OpenState & Placement & { trigger: ReactNode; children: ReactNode; /** The accessible name of the popover. */ label?: string; className?: string }) {
+  const container = usePortalContainer();
   const physical = usePhysicalSide(side);
   return (
     <RadixPopover.Root {...state}>
       <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>
-      <RadixPopover.Portal>
+      <RadixPopover.Portal container={container}>
         <RadixPopover.Content aria-label={label} side={physical} align={align} sideOffset={8} collisionPadding={16} className={cn(FLOAT, "w-72", className)}>
           {children}
         </RadixPopover.Content>
@@ -343,11 +344,12 @@ export function Popover({ trigger, children, label, side, align = "start", class
 
 /** Extra detail on hover for mouse users. Never put the only copy of information here. */
 export function HoverCard({ trigger, children, side, align, className, ...state }: OpenState & Placement & { trigger: ReactNode; children: ReactNode; className?: string }) {
+  const container = usePortalContainer();
   const physical = usePhysicalSide(side);
   return (
     <RadixHoverCard.Root openDelay={300} {...state}>
       <RadixHoverCard.Trigger asChild>{trigger}</RadixHoverCard.Trigger>
-      <RadixHoverCard.Portal>
+      <RadixHoverCard.Portal container={container}>
         <RadixHoverCard.Content side={physical} align={align} sideOffset={8} collisionPadding={16} className={cn(FLOAT, "w-80 rounded-card p-5", className)}>
           {children}
         </RadixHoverCard.Content>
@@ -358,6 +360,7 @@ export function HoverCard({ trigger, children, side, align, className, ...state 
 
 /** A short label for an icon button. Works without <PercentProvider>. */
 export function Tooltip({ content, children, side = "top", open, defaultOpen, onOpenChange }: OpenState & { content: ReactNode; children: ReactNode; side?: Placement["side"] }) {
+  const container = usePortalContainer();
   const physical = usePhysicalSide(side);
   const [own, setOwn] = useState(defaultOpen ?? false);
   // For 300 ms after a focus open, only a close that the person caused goes through: the focus moves the page to the trigger, and that must not close it.
@@ -419,7 +422,7 @@ export function Tooltip({ content, children, side = "top", open, defaultOpen, on
         >
           {children}
         </RadixTooltip.Trigger>
-        <RadixTooltip.Portal>
+        <RadixTooltip.Portal container={container}>
           <RadixTooltip.Content side={physical} sideOffset={6} className={TOOLTIP} onEscapeKeyDown={byPerson}>
             {content}
           </RadixTooltip.Content>
