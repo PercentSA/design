@@ -73,7 +73,7 @@ export function Alert({
 }
 
 const BADGE = {
-  solid: "bg-fg text-bg",
+  solid: "bg-primary text-primary-fg",
   subtle: "bg-surface-2 text-fg-2",
   outline: "border border-line-strong text-fg-2",
 } as const;
