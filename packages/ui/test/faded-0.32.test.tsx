@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Combobox, DropdownMenu, PageHeader, PercentProvider } from "../src";
+import { Combobox, DropdownMenu, List, ListItem, PageHeader, PercentProvider } from "../src";
 import { click, mount, press, useDom } from "./dom";
 
 useDom();
@@ -8,7 +8,7 @@ const items = [{ label: "L", description: why, disabled: true, icon: <svg /> }];
 const faded = (c: string) => c === "opacity-50" || c === "data-disabled:opacity-50" || c === "disabled:opacity-50";
 /** No class that fades on the description or on a parent of it (a `…:opacity-100` cancels the item's own). */
 const full = () => {
-  const description = [...document.querySelectorAll("span")].find((s) => s.textContent === why && !s.firstElementChild)!;
+  const description = [...document.querySelectorAll("span, div")].find((s) => s.textContent === why && !s.firstElementChild)!;
   for (let at: Element | null = description; at; at = at.parentElement) {
     const classes = (at.getAttribute("class") ?? "").split(" ");
     expect(classes.filter(faded)).toEqual([]);
@@ -45,4 +45,16 @@ test("the phone menu of PageHeader too", async () => {
   );
   await click([...document.querySelectorAll("button")].find((b) => b.textContent === "More actions")!);
   full();
+});
+
+test("a disabled ListItem keeps its description; the title fades", async () => {
+  const el = await mount(
+    <PercentProvider lang="en">
+      <List>
+        <ListItem title="L" description={why} onSelect={() => {}} disabled trailing="T" />
+      </List>
+    </PercentProvider>,
+  );
+  full();
+  expect(el.querySelector("button")!.parentElement!.className).toContain("opacity-50");
 });

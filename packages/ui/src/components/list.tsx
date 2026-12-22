@@ -73,6 +73,8 @@ export function ListItem({
 }) {
   const L = useLinkComponent();
   const pick = !href && !!onSelect;
+  // The description keeps its strength: it often says why the row is blocked.
+  const faded = pick && disabled && "opacity-50";
   const id = useId();
   const s = useStrings();
   const up = useRef<HTMLButtonElement>(null);
@@ -107,13 +109,12 @@ export function ListItem({
       className={cn(
         "relative flex items-center gap-4 px-3 py-3",
         (href || pick) && cn("transition-colors", !(pick && disabled) && "hover:bg-surface-2", ABOVE_STRETCHED_LINK),
-        pick && disabled && "opacity-50",
         className,
       )}
     >
-      {leading && <div className="shrink-0 text-fg-3 [&_svg]:size-5">{leading}</div>}
+      {leading && <div className={cn("shrink-0 text-fg-3 [&_svg]:size-5", faded)}>{leading}</div>}
       <div className="grid min-w-0 flex-1 gap-0.5">
-        <div className="text-sm font-medium text-fg">
+        <div className={cn("text-sm font-medium text-fg", faded)}>
           {href ? (
             <L href={href} data-stretched="" className={STRETCHED_LINK}>
               {title}
@@ -144,7 +145,7 @@ export function ListItem({
         </div>
       )}
       {trailing && (
-        <div id={`${id}t`} className="shrink-0 text-sm text-fg-3">
+        <div id={`${id}t`} className={cn("shrink-0 text-sm text-fg-3", faded)}>
           {trailing}
         </div>
       )}

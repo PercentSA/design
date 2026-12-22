@@ -115,7 +115,7 @@ describe("ListItem onSelect", () => {
     const li = el.querySelector("li")!;
     const b = li.querySelector("button")!;
     await click(b);
-    expect([b.disabled, pick.mock.calls.length, li.className.includes("opacity-50"), li.className.includes("hover:bg-surface-2")]).toEqual([true, 0, true, false]);
+    expect([b.disabled, pick.mock.calls.length, b.parentElement!.className.includes("opacity-50"), li.className.includes("hover:bg-surface-2")]).toEqual([true, 0, true, false]);
   });
 
   test("no onSelect: plain text as before; with href, href wins", () => {
