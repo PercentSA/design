@@ -5,7 +5,7 @@ import { ContextMenu as RadixContextMenu, DropdownMenu as RadixDropdown } from "
 import { cn } from "../lib/cn";
 import { useLinkComponent, useStrings } from "../provider";
 import { forgetContextFocus, rememberContextFocus } from "./dialog-parts";
-import { MENU_ITEM } from "./input-classes";
+import { DROPDOWN_CONTENT, MENU_CONTENT, MENU_ITEM } from "./input-classes";
 
 export type MenuItem =
   | "separator"
@@ -23,8 +23,6 @@ export type MenuItem =
       danger?: boolean;
       disabled?: boolean;
     };
-
-const CONTENT = "p-float z-(--p-z-overlay) min-w-48 rounded-field border border-line bg-raised p-1.5 text-fg shadow-overlay";
 
 // Dropdown and context menus share their part names, so one renderer serves both.
 type Parts = typeof RadixDropdown | typeof RadixContextMenu;
@@ -106,7 +104,7 @@ export function DropdownMenu({
         {trigger}
       </RadixDropdown.Trigger>
       <RadixDropdown.Portal>
-        <RadixDropdown.Content align={align} sideOffset={6} collisionPadding={16} className={CONTENT} data-p-menu={menuId}>
+        <RadixDropdown.Content align={align} sideOffset={6} collisionPadding={16} className={DROPDOWN_CONTENT} data-p-menu={menuId}>
           <Items parts={RadixDropdown} items={items} />
         </RadixDropdown.Content>
       </RadixDropdown.Portal>
@@ -124,7 +122,7 @@ export function ContextMenu({ children, items }: { children: ReactNode; items: M
         {children}
       </RadixContextMenu.Trigger>
       <RadixContextMenu.Portal>
-        <RadixContextMenu.Content collisionPadding={16} className={CONTENT} data-p-menu={menuId}>
+        <RadixContextMenu.Content collisionPadding={16} className={cn(MENU_CONTENT, "max-h-(--radix-context-menu-content-available-height)")} data-p-menu={menuId}>
           <Items parts={RadixContextMenu} items={items} />
         </RadixContextMenu.Content>
       </RadixContextMenu.Portal>

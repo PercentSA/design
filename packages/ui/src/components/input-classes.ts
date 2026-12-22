@@ -4,6 +4,10 @@ export const FIELD_BOX =
   "w-full min-w-0 rounded-field border border-line-strong bg-field text-base text-fg transition-colors hover:border-fg-3 aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50";
 export const TEXT_BOX = cn(FIELD_BOX, "h-(--p-control-h) px-(--p-control-px) placeholder:text-fg-3");
 
+/** The panel of a dropdown or context menu. The caller adds the height limit of its Radix part, so a long menu scrolls and stays on the screen. */
+export const MENU_CONTENT = "p-float z-(--p-z-overlay) min-w-48 overflow-y-auto rounded-field border border-line bg-raised p-1.5 text-fg shadow-overlay";
+export const DROPDOWN_CONTENT = `${MENU_CONTENT} max-h-(--radix-dropdown-menu-content-available-height)`;
+
 export const MENU_ITEM =
   "relative flex min-h-(--p-control-h-xs) cursor-default items-center gap-2 rounded-lg py-2 ps-3 pe-8 text-sm text-fg-2 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-fg/10 data-highlighted:text-fg";
 

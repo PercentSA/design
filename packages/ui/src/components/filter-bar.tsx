@@ -10,7 +10,7 @@ import { Button } from "./actions";
 import { Checkbox, RadioGroup } from "./choices";
 import { Fieldset } from "./field";
 import { Badge, Tag } from "./feedback";
-import { MENU_ITEM } from "./input-classes";
+import { DROPDOWN_CONTENT, MENU_ITEM } from "./input-classes";
 import { Sheet } from "./overlays";
 import { Autocomplete } from "./autocomplete";
 import { SearchInput, useSearchInputProps } from "./special-inputs";
@@ -47,7 +47,6 @@ function SearchField({ search }: { search: FilterSearch }) {
   return <Autocomplete {...common} value={search.value} onValueChange={search.onValueChange} suggestions={search.suggestions.map((w) => ({ value: w }))} />;
 }
 
-const CONTENT = "p-float z-(--p-z-overlay) min-w-48 rounded-field border border-line bg-raised p-1.5 text-fg shadow-overlay";
 
 const Indicator = () => (
   <RadixDropdown.ItemIndicator className="absolute end-3">
@@ -140,7 +139,7 @@ export function FilterBar({
                 </Button>
               </RadixDropdown.Trigger>
               <RadixDropdown.Portal>
-                <RadixDropdown.Content align="start" sideOffset={6} collisionPadding={16} className={CONTENT}>
+                <RadixDropdown.Content align="start" sideOffset={6} collisionPadding={16} className={DROPDOWN_CONTENT}>
                   {f.multiple ? (
                     f.options.map((o) => (
                       <RadixDropdown.CheckboxItem
