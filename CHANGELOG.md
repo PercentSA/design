@@ -2,6 +2,14 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.35.1
+
+### Fixed
+
+- [Button](https://design.percent.sa/en/components/button): a button keeps the focus when `blocked` changes.
+- [PageHeader](https://design.percent.sa/en/components/page-header): on a phone, "More actions" does not show when `secondary` renders nothing.
+- [NumberInput](https://design.percent.sa/en/components/number-input), [MoneyInput](https://design.percent.sa/en/components/money-input), [DecimalInput](https://design.percent.sa/en/components/decimal-input) and [QuantityInput](https://design.percent.sa/en/components/quantity-input): a pasted or dropped text that is not a number changes nothing. Before, "-3" could become 3 and "1e2" 12.
+
 ## 0.35.0
 
 ### Upgrade

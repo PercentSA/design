@@ -17,6 +17,16 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.35.1",
+    date: null,
+    summary: "Three faults are fixed: lost focus on a blocked button, an empty “More actions” on a phone, and a pasted text that became another number.",
+    changes: [
+      c("fixed", "A button keeps the focus when it gets blocked or free."),
+      c("fixed", "On a phone, “More actions” does not show when there is nothing to open."),
+      c("fixed", "A pasted text that is not a number changes nothing in a number or money field."),
+    ],
+  },
+  {
     version: "0.35.0",
     date: "2026-12-22",
     summary: "A search list loads more rows as you scroll, and an app can build a till: large buttons and number fields, finger sizes with every pointer and 80 mm receipt paper.",
