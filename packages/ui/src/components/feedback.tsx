@@ -220,7 +220,13 @@ export function EmptyState({
   return (
     <div role={error ? "alert" : undefined} className={cn("flex flex-col items-center gap-3", variant === "framed" && "rounded-card border border-dashed border-line", "px-6 py-14 text-center", className)}>
       {/* A brand's mark keeps its own size and colour; an `icon`, the error icon and Percent's mark take the box's. */}
-      <div className={cn("mb-2", (icon != null || error || !logo) && "text-fg-3 [&_svg]:size-6", error && "text-danger")}>{icon ?? (error ? <CircleAlert aria-hidden /> : (logo ?? <Mark className="h-6" />))}</div>
+      <div
+        className={cn(
+          "mb-2",
+          icon != null || error || !logo ? "text-fg-3 [&_svg]:size-6" : "[&_svg:not([width],[height],[style],[class*='w-'],[class*='h-'],[class*='size-'])]:size-6",
+          error && "text-danger",
+        )}
+      >{icon ?? (error ? <CircleAlert aria-hidden /> : (logo ?? <Mark className="h-6" />))}</div>
       <p className="heading text-lg">{title}</p>
       {description && <p className="max-w-sm text-sm text-fg-2">{description}</p>}
       {(action || onRetry) && (
