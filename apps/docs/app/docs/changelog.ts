@@ -21,8 +21,9 @@ export const RELEASES: Release[] = [
     date: "2026-12-22",
     summary: "Menus now work inside the phone menu, chosen and on states show in high contrast mode, a toast takes an own icon, and a brand can set the text colour of quiet controls.",
     changes: [
+      c("action", "To set `control-fg`, update `@percentsa/tokens` together with `@percentsa/ui`."),
       c("new", "`toast({ icon })` replaces the dot of the tone with your own icon; `icon: null` shows none."),
-      c("new", "Brand colour `control-fg`: the text and icons of secondary and ghost buttons and menu rows. Unset it is `fg-2`, as before. Update `@percentsa/tokens` together with `@percentsa/ui`."),
+      c("new", "Brand colour `control-fg`: the text and icons of secondary and ghost buttons and menu rows. Unset it is `fg-2`, as before."),
       c("fixed", "Phone menu: a menu, list, popover, calendar or tooltip opened from it showed behind it and could not be pressed. Escape now closes it first, then the phone menu."),
       c("fixed", "High contrast mode: switches, chosen options, tabs, the current page and step, the chosen day (of a range: the two ends), progress bars, sliders and the highlighted row of a menu now show, and primary and danger buttons have an edge. Tree rows and the days inside a range do not change. Outside this mode nothing changes."),
     ],
