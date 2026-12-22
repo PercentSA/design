@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type FocusEvent, type HTMLAttributes, type ReactNode } from "react";
 import { ArrowUp, Check, Copy } from "lucide-react";
 import { Slot, Tooltip as RadixTooltip, Toggle as RadixToggle, ToggleGroup as RadixToggleGroup } from "radix-ui";
 import { cn } from "../lib/cn";
@@ -27,46 +27,36 @@ export function Button({ variant, size, loading, asChild, blocked, iconOnly, cla
   const s = useStrings();
   const reasonId = useId();
   const [tip, setTip] = useState(false);
+  // A freed button forgets the open reason, so that it does not open by itself at the next block.
+  if (tip && !blocked) setTip(false);
   if (asChild) return <Slot.Root className={cn(buttonClass(variant, size, iconOnly), className)} {...rest}>{children}</Slot.Root>;
-  if (blocked) {
-    return (
-      <RadixTooltip.Provider delayDuration={300}>
-        <RadixTooltip.Root open={tip} onOpenChange={setTip}>
-          <RadixTooltip.Trigger asChild>
-            <button
-              type={type}
-              {...rest}
-              // preventDefault (in blockedProps) keeps the tooltip trigger from closing it again; a tap shows the reason.
-              {...blockedProps(reasonId, () => setTip(true))}
-              aria-describedby={[rest["aria-describedby"], reasonId].filter(Boolean).join(" ")}
-              className={cn(buttonClass(variant, size, iconOnly), blockedProps(reasonId).className, className)}
-            >
-              {children}
-              {/* hidden, not sr-only: aria-describedby reads it, and it stays out of the button's name. */}
-              <span id={reasonId} hidden>{blocked}</span>
-            </button>
-          </RadixTooltip.Trigger>
-          <RadixTooltip.Portal container={container}>
-            <RadixTooltip.Content side="top" sideOffset={6} className={TOOLTIP}>
-              {blocked}
-            </RadixTooltip.Content>
-          </RadixTooltip.Portal>
-        </RadixTooltip.Root>
-      </RadixTooltip.Provider>
-    );
-  }
+  const off = blocked ? blockedProps(reasonId, () => setTip(true)) : undefined;
+  const busy = loading && !off;
+  // One <button> in every state, so it keeps the focus when `blocked`, `loading` or `disabled` change.
   return (
     <button
       type={type}
-      disabled={disabled}
+      disabled={off ? undefined : disabled}
       // Loading: aria-disabled, not disabled, so the button keeps focus and its name; clicks do nothing.
-      aria-disabled={loading || undefined}
-      aria-busy={loading || undefined}
-      className={cn(buttonClass(variant, size, iconOnly), loading && "cursor-progress", className)}
+      aria-disabled={busy || undefined}
+      aria-busy={busy || undefined}
+      className={cn(buttonClass(variant, size, iconOnly), busy && "cursor-progress", off?.className, className)}
       {...rest}
-      onClick={loading ? (e) => e.preventDefault() : rest.onClick}
+      {...(off && {
+        "aria-disabled": true,
+        "aria-describedby": [rest["aria-describedby"], reasonId].filter(Boolean).join(" "),
+        onFocus: (e: FocusEvent<HTMLButtonElement>) => {
+          rest.onFocus?.(e);
+          setTip(true);
+        },
+        onBlur: (e: FocusEvent<HTMLButtonElement>) => {
+          rest.onBlur?.(e);
+          setTip(false);
+        },
+      })}
+      onClick={off ? off.onClick : busy ? (e) => e.preventDefault() : rest.onClick}
     >
-      {loading ? (
+      {busy ? (
         <>
           <span className="inline-flex items-center gap-2 opacity-0">{children}</span>
           <span className="absolute inset-0 grid place-items-center">
@@ -76,6 +66,25 @@ export function Button({ variant, size, loading, asChild, blocked, iconOnly, cla
         </>
       ) : (
         children
+      )}
+      {off && (
+        <>
+          {/* hidden, not sr-only: aria-describedby reads it, and it stays out of the button's name. */}
+          <span id={reasonId} hidden>{blocked}</span>
+          {/* The tooltip's trigger lies over the button instead of around it: a wrapper would make React replace the button. */}
+          <RadixTooltip.Provider delayDuration={300}>
+            <RadixTooltip.Root open={tip} onOpenChange={setTip}>
+              <RadixTooltip.Trigger asChild>
+                <span aria-hidden="true" className="absolute inset-0" />
+              </RadixTooltip.Trigger>
+              <RadixTooltip.Portal container={container}>
+                <RadixTooltip.Content side="top" sideOffset={6} className={TOOLTIP}>
+                  {blocked}
+                </RadixTooltip.Content>
+              </RadixTooltip.Portal>
+            </RadixTooltip.Root>
+          </RadixTooltip.Provider>
+        </>
       )}
     </button>
   );

@@ -481,3 +481,13 @@
     display: none;
   }
 }
+
+/* PageHeader: `secondary` that renders nothing (also inside empty wrappers) leaves no "More actions" and no gap.
+   CSS, so there is no flash and late content is followed. Unlayered: it must beat the `flex` utilities.
+   shortcut: an empty wrapper inside a wrapper counts as content; nested :has() is not valid CSS. */
+/* page-header-blank */
+.p-header-actions:is(:has(> .p-header-more:empty), :has(> .p-header-more > :is(div, span):empty):not(:has(> .p-header-more > :not(:is(div, span):empty)))) > .p-header-toggle,
+.p-header-actions:is(:has(> .p-header-more:empty), :has(> .p-header-more > :is(div, span):empty):not(:has(> .p-header-more > :not(:is(div, span):empty)))) > .p-header-more,
+.p-header-actions:is(:has(> .p-header-more:empty), :has(> .p-header-more > :is(div, span):empty):not(:has(> .p-header-more > :not(:is(div, span):empty)))):not(:has(> :not(.p-header-toggle, .p-header-more))) {
+  display: none;
+}

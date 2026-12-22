@@ -1,13 +1,13 @@
 "use client";
 
-import { useContext, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useContext, useEffect, useId, useRef, useState, type ChangeEvent, type ComponentProps, type ReactNode } from "react";
 import { Eye, EyeOff, Minus, Plus, Search } from "lucide-react";
 import { unstable_OneTimePasswordField as Otp } from "radix-ui";
 import { cn } from "../lib/cn";
 import { useLang, useStrings } from "../provider";
 import { toWesternDigits } from "../saudi/digits";
 import { RiyalSign } from "../saudi/money";
-import { compareDecimal, normalizeAmount, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, stepNumber } from "../saudi/normalize";
+import { compareDecimal, normalizeAmount, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, plainNumber, stepNumber } from "../saudi/normalize";
 import { formatIban } from "../saudi/validators";
 import { GCC_PHONE_COUNTRIES, getPhoneCountry, getPhoneIssue, type PhoneCountryCode } from "../saudi/phone";
 import { phoneIssueMessage } from "../saudi/errors";
@@ -45,6 +45,27 @@ export function reformat(input: HTMLInputElement, prev: string, clean: (raw: str
     input.setSelectionRange(i, i);
   }
   return value;
+}
+
+/**
+ * A paste or a drop into a number field, before `reformat`: the whole new text must be one plain number, else the field
+ * keeps `prev` and this returns false. Signs and grouping go, so that `clean` cannot read them as other digits.
+ */
+function pasteNumber(e: ChangeEvent<HTMLInputElement>, prev: string, terms: Parameters<typeof plainNumber>[1]) {
+  const type = (e.nativeEvent as InputEvent).inputType;
+  if (type !== "insertFromPaste" && type !== "insertFromDrop") return true;
+  const input = e.target;
+  const raw = input.value;
+  const number = plainNumber(raw, terms);
+  if (number === null) {
+    const at = Math.max(0, (input.selectionStart ?? raw.length) - (raw.length - prev.length));
+    input.value = prev;
+    input.setSelectionRange(at, at);
+    return false;
+  }
+  // Unchanged text keeps its caret.
+  if (number !== raw) input.value = number;
+  return true;
 }
 
 export function PasswordInput(props: Omit<ComponentProps<"input">, "type" | "size">) {
@@ -118,6 +139,7 @@ export function NumberInput({
       disabled={disabled}
       className={cn("ps-1.5 pe-1.5 [&_input]:text-center", props.className)}
       onChange={(e) => {
+        if (!pasteNumber(e, draft, { scale: 2, negative: min < 0 })) return;
         const d = reformat(e.target, draft, (raw) => normalizeSignedAmount(raw, min < 0));
         setDraft(d);
         onValueChange(parseAmount(d));
@@ -264,7 +286,7 @@ export function DecimalInput({
       autoComplete={props.autoComplete ?? "off"}
       aria-invalid={outside ? true : props["aria-invalid"]}
       value={value}
-      onChange={(e) => onValueChange(reformat(e.target, value, (raw) => normalizeDecimal(raw, scale)))}
+      onChange={(e) => pasteNumber(e, value, { scale }) && onValueChange(reformat(e.target, value, (raw) => normalizeDecimal(raw, scale)))}
       onBlur={(e) => {
         // A lone "." is no number; a leading "." gets its 0, a trailing "." goes.
         const done = value === "." ? "" : value.replace(/^\./, "0.").replace(/\.$/, "");
@@ -336,7 +358,7 @@ export const MoneyInput = ({ value, onValueChange, ...props }: InputProps & { va
     inputMode="decimal"
     autoComplete={props.autoComplete ?? "off"}
     value={value}
-    onChange={(e) => onValueChange(reformat(e.target, value, normalizeAmount))}
+    onChange={(e) => pasteNumber(e, value, { scale: 2, currency: true }) && onValueChange(reformat(e.target, value, normalizeAmount))}
     start={<RiyalSign label={useStrings().riyal} className="text-fg" />}
     // The whole box is left to right, so the Riyal sign stays left of the number in Arabic too.
     className={cn("[direction:ltr]", props.className)}

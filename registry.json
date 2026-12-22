@@ -3315,7 +3315,7 @@
       "name": "saudi-normalize",
       "type": "registry:lib",
       "title": "normalizeDigits, normalizeAmount, normalizeDecimal, compareDecimal",
-      "description": "@percentsa/ui: normalizeDigits, normalizeAmount, normalizeDecimal, compareDecimal, normalizeSignedAmount, stepNumber, parseAmount, normalizeIban, searchKey",
+      "description": "@percentsa/ui: normalizeDigits, normalizeAmount, normalizeDecimal, compareDecimal, normalizeSignedAmount, stepNumber, parseAmount, plainNumber, normalizeIban, searchKey",
       "registryDependencies": [
         "@percentsa/saudi-digits"
       ],
@@ -3335,6 +3335,7 @@
           "normalizeSignedAmount",
           "stepNumber",
           "parseAmount",
+          "plainNumber",
           "normalizeIban",
           "searchKey"
         ]

@@ -61,6 +61,31 @@ export function parseAmount(draft: string) {
   return Number.isFinite(n) ? n : null;
 }
 
+/**
+ * A pasted or dropped number for a field with `scale` decimals: the number as the field writes it (Western digits, ".",
+ * no grouping), or null when the text is not one plain number. Spaces and direction marks may be around it, and the
+ * Riyal sign with `currency`.
+ */
+export function plainNumber(text: string, { scale, negative = false, currency = false }: { scale: number; negative?: boolean; currency?: boolean }) {
+  let t = toWesternDigits(text).replace(/\p{Bidi_Control}/gu, "").replace(/٫/g, ".").trim();
+  if (currency) t = t.replace(RIYAL, "").trim();
+  const sign = negative && /^[-−]/.test(t) ? "-" : "";
+  if (sign) t = t.slice(1).trimStart();
+  // One comma and no "." is a decimal mark when the digits after it fit the scale («10,5»); else commas group thousands.
+  if (scale > 0 && /^[^.,]*,[^.,]*$/.test(t) && t.split(",")[1]!.length <= scale) t = t.replace(",", ".");
+  const m = /^(\d{1,3}(?:[,٬\s]\d{3})+|\d*)(?:\.(\d*))?$/.exec(t);
+  if (!m || !(m[1] || m[2])) return null;
+  const fraction = m[2] ?? "";
+  // Decimals that the field would cut off change the number; trailing zeros do not.
+  if (/[1-9]/.test(fraction.slice(scale))) return null;
+  const dot = m[2] === undefined || scale === 0 ? "" : ".";
+  return sign + m[1]!.replace(/\D/g, "") + dot + fraction.slice(0, scale);
+}
+
+// The Riyal signs (U+20C1 and U+FDFC) and the written forms, before or after the number.
+const RIYAL_FORMS = `(?:${String.fromCharCode(0x20c1)}|${String.fromCharCode(0xfdfc)}|ر\\.س\\.?|SAR)`;
+const RIYAL = new RegExp(`^${RIYAL_FORMS}|${RIYAL_FORMS}$`, "i");
+
 /** Upper case letters and Western digits, no spaces, 24 characters at most (Saudi IBAN length). */
 export const normalizeIban = (raw: string) => toWesternDigits(raw).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 24);
 

@@ -85,7 +85,8 @@ function PanelItems({ items, onDone }: { items: MenuItem[]; onDone: () => void }
  * The top of a list or record page: the title with status badges, a meta line, a back link to the list (ERP pages go
  * list → record, so no breadcrumb trail), one primary action, secondary actions and a "⋯" menu. From 768 px the
  * actions sit at the end; below it the primary is full width and "More actions" opens the rest. `secondary` renders
- * once and is only hidden by CSS, so dialogs inside it stay mounted. `sticky`: from 768 px it stays under the
+ * once and is only hidden by CSS, so dialogs inside it stay mounted. While it renders nothing (and there is no menu),
+ * "More actions" does not show (styles.css). `sticky`: from 768 px it stays under the
  * AppShell header (`--p-sticky-top`).
  */
 export function PageHeader({
@@ -175,7 +176,7 @@ export function PageHeader({
       </div>
       {(primary || more) && (
         // One order at every width (primary, secondary, "⋯"), so the visual order is the focus order (WCAG 2.4.3).
-        <div className="flex shrink-0 flex-col gap-2 md:flex-row md:items-center">
+        <div className="p-header-actions flex shrink-0 flex-col gap-2 md:flex-row md:items-center">
           {primary && <div className="grid md:flex">{primary}</div>}
           {more && (
             <button
@@ -184,14 +185,14 @@ export function PageHeader({
               aria-expanded={open}
               aria-controls={panelId}
               onClick={() => setOpen((o) => !o)}
-              className={cn(buttonClass("secondary"), "w-full md:hidden")}
+              className={cn(buttonClass("secondary"), "p-header-toggle w-full md:hidden")}
             >
               {t(s.moreActions)}
               <ChevronDown aria-hidden className={cn("transition-transform motion-reduce:transition-none", open && "rotate-180")} />
             </button>
           )}
           {more && (
-            <div id={panelId} className={cn(open ? "flex" : "hidden", "flex-col gap-2 md:flex md:flex-row md:items-center max-md:[&>*]:w-full")}>
+            <div id={panelId} className={cn(open ? "flex" : "hidden", "p-header-more flex-col gap-2 md:flex md:flex-row md:items-center max-md:[&>*]:w-full")}>
               {secondary}
               {items.length > 0 && <PanelItems items={items} onDone={() => { toggle.current?.focus(); setOpen(false); }} />}
             </div>
