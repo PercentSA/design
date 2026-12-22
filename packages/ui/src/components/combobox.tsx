@@ -34,9 +34,12 @@ export function Combobox({
   valueLabel,
   limit,
   onCreate,
+  size = "md",
   className,
   ...props
-}: Omit<ComponentProps<"input">, "value" | "onChange" | "name"> & {
+}: Omit<ComponentProps<"input">, "value" | "onChange" | "name" | "size"> & {
+  /** "sm": the toolbar height (`--p-control-h-sm`, as Button size md and DatePicker size sm), for a filter row. Default "md": the field height. */
+  size?: "sm" | "md";
   options: ComboboxOption[];
   value: string | null;
   onValueChange: (value: string) => void;
@@ -98,6 +101,7 @@ export function Combobox({
       <div ref={anchor} className={cn("relative", className)}>
         <Input
           {...props}
+          className={size === "sm" ? "h-(--p-control-h-sm)" : undefined}
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}
