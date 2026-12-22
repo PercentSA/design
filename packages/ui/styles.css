@@ -9,6 +9,12 @@
   --font-weight-label: var(--p-weight-label, var(--font-weight-medium));
   --color-field: var(--p-field, var(--p-surface));
   --color-raised: var(--p-raised, var(--p-surface-2));
+  --radius-dot: var(--p-radius-dot, var(--p-radius-pill));
+  --text-button-sm: var(--p-text-button, var(--text-xs));
+  --text-button-sm--line-height: var(--text-xs--line-height);
+  --text-button-md: var(--p-text-button, 13px);
+  --text-button-lg: var(--p-text-button, var(--text-sm));
+  --text-button-lg--line-height: var(--text-sm--line-height);
 }
 
 /* DataTable cards: below 768 px, and in the cards view (DataTable viewKey) at every width. */
@@ -368,7 +374,8 @@
     }
   }
 
-  /* <MobileMenu>: the dialog fades; links and the footer rise one after another. */
+  /* <MobileMenu>: the dialog fades; links and the footer rise one after another. Their delays are parts of the duration,
+     so a brand's --p-duration-menu scales the whole sequence. */
   .p-menu {
     opacity: 0;
     transition:
@@ -385,22 +392,22 @@
     }
   }
   .p-menu[open] :is(nav > *, .p-menu-foot) {
-    animation: p-rise 0.6s 0.1s var(--p-ease-out) both;
+    animation: p-rise var(--p-duration-menu, 600ms) calc(var(--p-duration-menu, 600ms) / 6) var(--p-ease-out) both;
   }
   .p-menu[open] nav > :nth-child(2) {
-    animation-delay: 0.16s;
+    animation-delay: calc(var(--p-duration-menu, 600ms) * 4 / 15);
   }
   .p-menu[open] nav > :nth-child(3) {
-    animation-delay: 0.22s;
+    animation-delay: calc(var(--p-duration-menu, 600ms) * 11 / 30);
   }
   .p-menu[open] nav > :nth-child(4) {
-    animation-delay: 0.28s;
+    animation-delay: calc(var(--p-duration-menu, 600ms) * 7 / 15);
   }
   .p-menu[open] nav > :nth-child(n + 5) {
-    animation-delay: 0.34s;
+    animation-delay: calc(var(--p-duration-menu, 600ms) * 17 / 30);
   }
   .p-menu[open] .p-menu-foot {
-    animation-delay: 0.36s;
+    animation-delay: calc(var(--p-duration-menu, 600ms) * 3 / 5);
   }
   @media (prefers-reduced-motion: reduce) {
     .p-menu[open] :is(nav > *, .p-menu-foot) {
@@ -410,7 +417,7 @@
   @keyframes p-rise {
     from {
       opacity: 0;
-      translate: 0 1.25rem;
+      translate: 0 var(--p-rise-menu, 1.25rem);
     }
   }
   /* The page behind a modal menu does not scroll. */

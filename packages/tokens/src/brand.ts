@@ -11,6 +11,10 @@ export type BrandVar =
   | "radius-control"
   | "radius-badge"
   | "weight-label"
+  | "text-button"
+  | "radius-dot"
+  | "duration-menu"
+  | "rise-menu"
   | `duration-${keyof typeof duration}`
   | `ease-${keyof typeof easing}`
   | "slash-run"

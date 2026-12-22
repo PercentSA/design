@@ -85,7 +85,7 @@ function Step({ item, next, last, onSelect }: { item: TimelineItem; next?: Timel
   return (
     <li data-status={status} aria-current={status === "current" ? "step" : undefined} className="grid grid-cols-[0.75rem_1fr] gap-x-4">
       <span aria-hidden="true" className="flex flex-col items-center">
-        <span className={cn("mt-1.5 size-3 shrink-0 rounded-pill", DOT[status ?? "none"])} />
+        <span className={cn("mt-1.5 size-3 shrink-0 rounded-dot", DOT[status ?? "none"])} />
         {!last && <span className={cn("my-1.5 w-px flex-1", reached(next) ? "bg-primary" : "bg-line-strong")} />}
       </span>
       <div className={cn("grid gap-0.5", !last && "pb-8")}>

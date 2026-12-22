@@ -11,12 +11,12 @@ const VARIANT = {
 
 // sm, md and lg follow the density tokens (smaller in data-density="compact").
 const SIZE = {
-  sm: "h-(--p-control-h-xs) px-3 text-xs",
-  md: "h-(--p-control-h-sm) px-[18px] text-[13px]",
-  lg: "h-(--p-control-h) px-6 text-sm",
+  sm: "h-(--p-control-h-xs) px-3 text-button-sm",
+  md: "h-(--p-control-h-sm) px-[18px] text-button-md",
+  lg: "h-(--p-control-h) px-6 text-button-lg",
 } as const;
 const ICON_SIZE = { sm: "size-(--p-control-h-xs)", md: "size-(--p-control-h-sm)", lg: "size-(--p-control-h)" } as const;
-const LINK_SIZE = { sm: "text-xs", md: "text-[13px]", lg: "text-sm" } as const;
+const LINK_SIZE = { sm: "text-button-sm", md: "text-button-md", lg: "text-button-lg" } as const;
 
 export type ButtonVariant = keyof typeof VARIANT;
 export type ButtonSize = keyof typeof SIZE;

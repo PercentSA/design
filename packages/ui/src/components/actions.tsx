@@ -191,8 +191,20 @@ export function ToggleGroup({
   );
 }
 
-/** Copies `value`; shows "Copied" for 2 s and announces it. `label` replaces "Copy" as the visible text, or as the name of an icon-only button ("Copy host"). */
-export function CopyButton({ value, iconOnly, label: copyLabel, className }: { value: string; iconOnly?: boolean; label?: string; className?: string }) {
+/** Copies `value`; shows "Copied" for 2 s and announces it. `label` replaces "Copy" as the visible text, or as the name of an icon-only button ("Copy host"). `icons` replaces the two icons. */
+export function CopyButton({
+  value,
+  iconOnly,
+  label: copyLabel,
+  icons,
+  className,
+}: {
+  value: string;
+  iconOnly?: boolean;
+  label?: string;
+  icons?: { copy: ReactNode; copied: ReactNode };
+  className?: string;
+}) {
   const s = useStrings();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -208,7 +220,8 @@ export function CopyButton({ value, iconOnly, label: copyLabel, className }: { v
     timer.current = setTimeout(() => setCopied(false), 2000);
   };
   const label = copied ? s.copied : (copyLabel ?? s.copy);
-  const icon = copied ? <Check aria-hidden /> : <Copy aria-hidden />;
+  const { copy: copyIcon, copied: copiedIcon } = icons ?? { copy: <Copy aria-hidden />, copied: <Check aria-hidden /> };
+  const icon = copied ? copiedIcon : copyIcon;
   return (
     <>
       {iconOnly ? (

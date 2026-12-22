@@ -71,6 +71,12 @@ export function themeCss(): string {
     "--font-weight-label: var(--p-weight-label, var(--font-weight-medium));",
     "--color-field: var(--p-field, var(--p-surface));",
     "--color-raised: var(--p-raised, var(--p-surface-2));",
+    "--radius-dot: var(--p-radius-dot, var(--p-radius-pill));",
+    "--text-button-sm: var(--p-text-button, var(--text-xs));",
+    "--text-button-sm--line-height: var(--text-xs--line-height);",
+    "--text-button-md: var(--p-text-button, 13px);",
+    "--text-button-lg: var(--p-text-button, var(--text-sm));",
+    "--text-button-lg--line-height: var(--text-sm--line-height);",
   ];
   return [
     "/* Generated from src/tokens.ts. Do not edit. */",

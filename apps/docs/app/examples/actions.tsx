@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Bold, Italic, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Bold, Italic, Link2, Plus, ThumbsUp, Trash2 } from "lucide-react";
 import { BackToTop, Button, ButtonGroup, CopyButton, Inline, SegmentedControl, Stack, Toggle, ToggleGroup } from "@percentsa/ui";
 import { useT } from "~/lib/t";
 
@@ -171,6 +171,10 @@ export function CopyButtonExample() {
       <CopyButton value="SA0380000000608010167519" iconOnly label={t("Copy IBAN", "انسخ رقم الآيبان")} />
     </Inline>
   );
+}
+
+export function CopyButtonIconsExample() {
+  return <CopyButton value="https://percent.sa" icons={{ copy: <Link2 aria-hidden />, copied: <ThumbsUp aria-hidden /> }} />;
 }
 
 export function BackToTopExample() {

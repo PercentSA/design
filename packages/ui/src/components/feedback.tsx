@@ -28,6 +28,7 @@ export function Alert({
   children,
   action,
   collapsible,
+  icon,
   className,
 }: {
   tone?: keyof typeof ALERT;
@@ -35,6 +36,8 @@ export function Alert({
   children?: ReactNode;
   action?: ReactNode;
   collapsible?: boolean;
+  /** Replaces the icon of the tone, as given (no size or colour is added). `null`: no icon. */
+  icon?: ReactNode;
   className?: string;
 }) {
   const s = useStrings();
@@ -43,15 +46,17 @@ export function Alert({
   const t = ALERT[tone];
   const fold = !!collapsible && !!(children || action);
   const hidden = fold && !open && "max-md:hidden";
+  const mark = icon === undefined ? <t.icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", t.color)} /> : icon;
   return (
     <div
       role={tone === "danger" || tone === "warning" ? "alert" : "status"}
       className={cn("rounded-field border bg-surface p-4 text-sm", fold ? "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 md:flex md:gap-3" : "flex items-start gap-3", t.border, className)}
     >
-      <t.icon aria-hidden className={cn("mt-0.5 size-4 shrink-0", t.color)} />
+      {mark}
       {/* On a phone the text column dissolves: the title row holds the icon, the title and the button; the opened body and the action take the full width below it. */}
       <div className={cn("flex-1", fold ? "max-md:contents md:grid md:gap-1" : "grid gap-1")}>
-        <p className="font-medium text-fg">{title}</p>
+        {/* Without an icon the title also takes the icon's column of the folded grid. */}
+        <p className={cn("font-medium text-fg", fold && !mark && "max-md:col-span-2")}>{title}</p>
         {children && (
           <div id={bodyId} className={cn("text-fg-2", fold && "max-md:col-span-3", hidden)}>
             {children}
@@ -113,7 +118,7 @@ const STATUS_DOT: Record<StatusTone, string> = {
 export function StatusBadge({ tone = "neutral", children, className }: { tone?: StatusTone; children: ReactNode; className?: string }) {
   return (
     <Badge variant="subtle" className={className}>
-      <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-pill", STATUS_DOT[tone])} />
+      <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-dot", STATUS_DOT[tone])} />
       {children}
     </Badge>
   );
@@ -130,8 +135,8 @@ export function StatusDot({ status, children, className }: { status: StatusDotSt
   return (
     <span className={cn("inline-flex items-center gap-2 text-sm text-fg-2", className)}>
       <span aria-hidden="true" className="relative flex size-2">
-        {status === "live" && <span className="absolute inset-0 animate-ping rounded-pill bg-live opacity-60 motion-reduce:animate-none" />}
-        <span className={cn("relative size-2 rounded-pill", DOT[status])} />
+        {status === "live" && <span className="absolute inset-0 animate-ping rounded-dot bg-live opacity-60 motion-reduce:animate-none" />}
+        <span className={cn("relative size-2 rounded-dot", DOT[status])} />
       </span>
       {hasText(children) && <span>{children}</span>}
     </span>

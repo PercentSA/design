@@ -92,8 +92,8 @@ describe("SideNav iconOnly", () => {
   test("a badge is a dot, its value stays for screen readers", () => {
     const out = html(<SideNav groups={groups} label="Settings" iconOnly />);
     expect(out).toContain('<span class="sr-only">2</span>');
-    expect(out).toContain("size-2 rounded-pill bg-fg ring-2");
-    expect(out.match(/size-2 rounded-pill/g)).toHaveLength(1);
+    expect(out).toContain("size-2 rounded-dot bg-fg ring-2");
+    expect(out.match(/size-2 rounded-dot/g)).toHaveLength(1);
   });
 
   test("no icon: the first letter of a text label; none for a node label", () => {

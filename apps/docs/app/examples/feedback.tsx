@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, Megaphone } from "lucide-react";
 import { Alert, Badge, Button, Card, EmptyState, Forbidden, Inline, NotFound, Progress, ProgressRing, Skeleton, Spinner, Stack, StatusBadge, StatusDot, Tag, TimeText } from "@percentsa/ui";
 import { useT } from "~/lib/t";
 
@@ -23,6 +23,16 @@ export function AlertCollapsibleExample() {
     <Alert collapsible tone="warning" title={t("Backup is late", "النسخ الاحتياطي متأخر")} action={<Button size="sm" variant="secondary">{t("Run now", "شغّل الآن")}</Button>} className="w-full max-w-xl">
       {t("The last run failed. Narrow the window to see it fold.", "فشل التشغيل الأخير. ضيّق النافذة لترى الطي.")}
     </Alert>
+  );
+}
+
+export function AlertIconExample() {
+  const t = useT();
+  return (
+    <Stack gap={3} className="w-full max-w-xl">
+      <Alert icon={<Megaphone aria-hidden className="mt-0.5 size-4 shrink-0" />} title={t("New version", "إصدار جديد")} />
+      <Alert icon={null} title={t("Message sent", "أُرسلت الرسالة")} />
+    </Stack>
   );
 }
 

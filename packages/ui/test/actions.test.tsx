@@ -16,7 +16,7 @@ describe("Button", () => {
     expect(html(<Button variant="secondary">x</Button>)).toContain("border-line-strong");
     expect(html(<Button variant="danger">x</Button>)).toContain("bg-danger");
     expect(html(<Button type="submit">x</Button>)).toContain('type="submit"');
-    expect(html(<Button variant="link">x</Button>)).toContain("text-[13px]");
+    expect(html(<Button variant="link">x</Button>)).toContain("text-button-md");
   });
   test("loading marks the button busy and keeps its width and its label (for screen readers too)", () => {
     const out = html(<Button loading>Send</Button>);

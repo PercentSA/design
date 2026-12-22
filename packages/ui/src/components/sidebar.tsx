@@ -54,7 +54,7 @@ const ITEM =
   "relative flex h-9 items-center gap-3 rounded-field px-3 text-sm text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-fg [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** The badge dot on an icon rail item (Sidebar rail, SideNav `iconOnly`). The ring takes `--p-dot-ring`: the page colour unless a parent with another background sets it. */
-export const RAIL_DOT = "absolute size-2 rounded-pill bg-fg ring-2 ring-[color:var(--p-dot-ring,var(--p-bg))]";
+export const RAIL_DOT = "absolute size-2 rounded-dot bg-fg ring-2 ring-[color:var(--p-dot-ring,var(--p-bg))]";
 // An item's own current and hover backgrounds are not the rail background: the ring follows them.
 export const RAIL_ITEM_RING = "hover:[--p-dot-ring:var(--p-surface-2)] aria-[current=page]:[--p-dot-ring:var(--p-surface-2)]";
 
@@ -69,7 +69,7 @@ function StatusText({ item }: { item: SidebarItem }) {
 // An expanded row's dot sits before the badge; in the rail it sits on the icon in place of the badge dot.
 function statusDot(item: SidebarItem, collapsed: boolean) {
   if (!item.status) return null;
-  return <span aria-hidden className={cn("size-2 shrink-0 rounded-pill", DOT[item.status], collapsed && "absolute end-2.5 top-1.5")} />;
+  return <span aria-hidden className={cn("size-2 shrink-0 rounded-dot", DOT[item.status], collapsed && "absolute end-2.5 top-1.5")} />;
 }
 
 // The status label shows as a tooltip on an expanded row; the rail's tooltip adds it to the label.
