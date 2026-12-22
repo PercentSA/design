@@ -64,7 +64,7 @@ export function PrintArea({
 
 // A receipt: until the print ends the area is laid out unseen on screen, so it can be measured, and the page around it
 // adds no height on paper.
-const RECEIPT_CSS = `@media screen { [data-print-area][data-print-active] { display: block !important; position: absolute; visibility: hidden } }
+const RECEIPT_CSS = `@media screen { [data-print-area][data-print-active] { display: block !important; position: fixed; top: 0; visibility: hidden } }
 @media print { html, body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important } }`;
 
 /**

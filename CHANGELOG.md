@@ -7,12 +7,13 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 ### Upgrade
 
 - Update `@percentsa/tokens` together with `@percentsa/ui` for `data-density="till"`.
-- `Input` and the fields built on it take no native `size` number any more. `Input`, `MoneyInput` and `NumberInput` take `size="md"` or `"lg"`.
+- `Input` and the fields built on it take no native `size` number any more. `Input`, `MoneyInput` and `NumberInput` take `size="md"` or `"lg"`. A wrapper that passes `ComponentProps<"input">` on to `Input` must use `ComponentProps<typeof Input>`.
+- `RiyalSign` used as an icon takes the height of the digits. Give it a size, for example `className="size-4"`. A `[&_svg]:size-*` rule on a parent of a Button now also sets the icons in the button.
 
 ### New
 
 - [Combobox](https://design.percent.sa/en/components/combobox): `onLoadMore`, `hasMore` and `loadingMore` load a long list in pages, on scroll and with ArrowDown. New string `loadingMore`.
-- Density `data-density="till"` (and `AppShell density="till"`): the finger sizes of `touch` with every pointer.
+- Density `data-density="till"` (and `AppShell density="till"`): the finger sizes of `touch` with every pointer, also in [ActionBar](https://design.percent.sa/en/components/action-bar).
 - [Button](https://design.percent.sa/en/components/button): `size="xl"`, 64 px high in every density. A secondary button with `aria-pressed` shows as pressed; FilterBar toggles use it.
 - [Input](https://design.percent.sa/en/components/input), [MoneyInput](https://design.percent.sa/en/components/money-input) and [NumberInput](https://design.percent.sa/en/components/number-input): `size="lg"`, 64 px high with large digits.
 - `Kbd tone="quiet"`, `Display numeric` and `StatusDot still`.

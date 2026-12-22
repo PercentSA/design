@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.35.0",
-    date: null,
+    date: "2026-12-22",
     summary: "A search list loads more rows as you scroll, and an app can build a till: large buttons and number fields, finger sizes with every pointer and 80 mm receipt paper.",
     changes: [
       c("action", "Update `@percentsa/tokens` together with `@percentsa/ui` for the `till` density. `Input` takes no number `size` any more."),

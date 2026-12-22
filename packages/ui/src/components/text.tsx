@@ -95,8 +95,8 @@ export const Kbd = ({ tone = "default", className, ...rest }: HTMLAttributes<HTM
     dir="ltr"
     className={cn(
       "inline-flex min-w-6 items-center justify-center rounded-md border px-1.5 font-mono text-xs",
-      // The border takes the faded text colour.
-      tone === "quiet" ? "border-current bg-transparent text-[color-mix(in_srgb,currentColor_60%,transparent)]" : "border-line-strong bg-surface text-fg-2",
+      // Only the border fades: the text keeps the contrast of the button text.
+      tone === "quiet" ? "border-[color-mix(in_srgb,currentColor_60%,transparent)] bg-transparent text-current" : "border-line-strong bg-surface text-fg-2",
       className,
     )}
     {...rest}

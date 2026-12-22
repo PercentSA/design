@@ -385,6 +385,7 @@ describe("ActionBar", () => {
     expect(tiles.map((t) => t.textContent)).toEqual(["?HelpF1", "oOrdersF2", "xClose shift"]);
     expect(tiles.every((t) => hasClass(t, "flex-1", "basis-0", "h-14", "rounded-field", "border-line") || t.className.includes("border-danger"))).toBe(true);
     expect(tiles[0]!.className).toContain("in-data-[density=touch]:h-16");
+    expect(tiles[0]!.className).toContain("in-data-[density=till]:h-16");
     const kbd = tiles[0]!.querySelector("kbd")!;
     expect([kbd.getAttribute("dir"), kbd.className.includes("pointer-coarse:hidden")]).toEqual(["ltr", true]);
     expect(tiles[0]!.title).toBe("Help");
@@ -756,6 +757,7 @@ describe("ActionBar height", () => {
     const withKeys = h(dom(<ActionBar label="A" items={[{ id: "a", label: "A", icon: null, keyHint: "F1", onSelect: () => {} }, { id: "b", label: "B", icon: null, onSelect: () => {} }]} />));
     expect(withKeys.every((c) => hasClass({ className: c } as Element, "pointer-fine:h-18", "pointer-fine:justify-evenly", "h-14", "in-data-[density=touch]:h-16"))).toBe(true);
     expect(withKeys.every((c) => c.includes("pointer-fine:in-data-[density=touch]:h-18"))).toBe(true);
+    expect(withKeys.every((c) => c.includes("pointer-fine:in-data-[density=till]:h-18"))).toBe(true);
     const without = h(dom(<ActionBar label="A" items={[{ id: "a", label: "A", icon: null, onSelect: () => {} }]} />));
     expect(without[0]).toContain("h-14");
     expect(without[0]).toContain("in-data-[density=touch]:h-16");

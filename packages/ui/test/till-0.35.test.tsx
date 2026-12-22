@@ -63,8 +63,9 @@ describe("size lg of the number fields", () => {
 describe("small marks", () => {
   test("Kbd quiet takes the colour around it", () => {
     const quiet = renderToStaticMarkup(<Kbd tone="quiet">F2</Kbd>);
-    expect(quiet).toContain("color-mix(in_srgb,currentColor_60%,transparent)");
-    expect(quiet).toContain("border-current");
+    expect(quiet).toContain("border-[color-mix(in_srgb,currentColor_60%,transparent)]");
+    // The text is not faded (AA on every button colour).
+    expect(quiet).toContain("text-current");
     expect(quiet).toContain("bg-transparent");
     expect(quiet).not.toContain("bg-surface");
     expect(renderToStaticMarkup(<Kbd>F2</Kbd>)).toContain("border-line-strong bg-surface");

@@ -26,8 +26,8 @@ class FakeObserver {
   disconnect() {
     observers = observers.filter((o) => o !== this);
   }
-  fire() {
-    this.callback([{ isIntersecting: true } as IntersectionObserverEntry], this as never);
+  fire(isIntersecting = true) {
+    this.callback([{ isIntersecting } as IntersectionObserverEntry], this as never);
   }
 }
 const real = globalThis.IntersectionObserver;
@@ -40,6 +40,7 @@ afterEach(() => {
 });
 /** The end of the list comes into view. */
 const reachEnd = () => act(async () => observers.forEach((o) => o.fire()));
+const leaveEnd = () => act(async () => observers.forEach((o) => o.fire(false)));
 
 const rows = (n: number, prefix = "Name") => Array.from({ length: n }, (_, i) => ({ value: `${prefix}${i + 1}`, label: `${prefix} ${i + 1}` }));
 const input = () => document.querySelector<HTMLInputElement>('[role="combobox"]')!;
@@ -161,6 +162,48 @@ describe("Combobox loads more", () => {
     expect(highlighted()).toBe('Add "x"');
   });
 
+  test("a first page that fails is not asked again by the list", async () => {
+    await open({ options: [], hasMore: true, loading: true });
+    await set({ loading: false });
+    await reachEnd();
+    await press(input(), { key: "ArrowDown" });
+    expect(calls).toBe(0);
+  });
+
+  test("a later page that fails: ArrowDown or a scroll away and back asks one more time", async () => {
+    await open({ options: rows(2), hasMore: true });
+    await reachEnd();
+    const fail = async () => {
+      await set({ loadingMore: true });
+      // An action during the load does not use up the next try.
+      await press(input(), { key: "ArrowDown" });
+      await leaveEnd();
+      await set({ loadingMore: false });
+      await reachEnd();
+    };
+    await fail();
+    expect(calls).toBe(1);
+    await leaveEnd();
+    await reachEnd();
+    await reachEnd();
+    expect(calls).toBe(2);
+    await fail();
+    await press(input(), { key: "ArrowDown" });
+    await press(input(), { key: "ArrowDown" });
+    await press(input(), { key: "ArrowDown" });
+    expect(highlighted()).toBe("Name 2");
+    expect(calls).toBe(3);
+  });
+
+  test("a screen reader hears that the list is busy and that its length is not known", async () => {
+    await open({ options: rows(2), hasMore: true, loadingMore: true });
+    expect(list().getAttribute("aria-busy")).toBe("true");
+    expect(document.querySelector('[role="option"]')!.getAttribute("aria-setsize")).toBe("-1");
+    await set({ hasMore: false, loadingMore: false });
+    expect(list().hasAttribute("aria-busy")).toBe(false);
+    expect(document.querySelector('[role="option"]')!.hasAttribute("aria-setsize")).toBe(false);
+  });
+
   test("limit cuts first: no load behind a limit", async () => {
     await open({ options: rows(5), hasMore: true }, { limit: 3 });
     expect(observers).toHaveLength(0);
@@ -177,4 +220,31 @@ describe("Combobox loads more", () => {
     expect(optionTexts()).toEqual(["Name 1", "Name 2"]);
     expect(observers).toHaveLength(0);
   });
+});
+
+describe("Combobox onCreate: Enter takes the first match after an empty list", () => {
+  for (const [name, server] of [
+    ["local list", false],
+    ["server search", true],
+  ] as const)
+    test(name, async () => {
+      let picked = "";
+      let created = "";
+      const city = [{ value: "riyadh", label: "Riyadh" }];
+      let show: (options: ComboboxOption[], loading?: boolean) => Promise<void> = async () => {};
+      function Host() {
+        const [state, setState] = useState<{ options: ComboboxOption[]; loading?: boolean }>({ options: server ? [] : city });
+        show = (options, loading) => act(async () => setState({ options, loading }));
+        return <Combobox aria-label="City" {...state} value={null} onValueChange={(v) => (picked = v)} onCreate={(q) => (created = q)} onQueryChange={server ? noop : undefined} />;
+      }
+      await mount(<Host />);
+      await click(input());
+      await type(server ? "riy" : "riyx");
+      if (server) {
+        await show([], true);
+        await show(city);
+      } else await type("riy");
+      await press(input(), { key: "Enter" });
+      expect({ picked, created }).toEqual({ picked: "riyadh", created: "" });
+    });
 });
