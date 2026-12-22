@@ -65,6 +65,12 @@ export function themeCss(): string {
     ...Object.keys(radius).map((k) => `--radius-${k}: var(--p-radius-${k});`),
     ...Object.keys(easing).map((k) => `--ease-${k}: var(--p-ease-${k});`),
     "--shadow-overlay: var(--p-shadow-overlay);",
+    // Brand values that tokens.css does not set: the fallback at the place of use keeps the look of a brand without them.
+    "--radius-control: var(--p-radius-control, var(--p-radius-pill));",
+    "--radius-badge: var(--p-radius-badge, var(--p-radius-pill));",
+    "--font-weight-label: var(--p-weight-label, var(--font-weight-medium));",
+    "--color-field: var(--p-field, var(--p-surface));",
+    "--color-raised: var(--p-raised, var(--p-surface-2));",
   ];
   return [
     "/* Generated from src/tokens.ts. Do not edit. */",

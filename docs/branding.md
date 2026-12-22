@@ -106,3 +106,25 @@ SiteFooter({
 ### 8. Motion settings
 - SlashReveal computes its run in CSS from `var(--p-slash-run)` and an inline `--p-aspect` (today it writes `--p-run` inline from the JS constant), so the server HTML keeps working and one CSS variable sets the angle. The success wipe (runs after mount) reads `--p-slash-run` from computed style, fallback the JS `SLASH_RUN`. **(builder call)**
 - `ScrambleProvider` gets `noise?: string` (default `LATIN_NOISE`, which keeps "%"). **(builder call)**
+
+### 9. Shape, fills and label weight (0.32.0)
+A brand can also set these five. Unset, a component uses the fallback, so a brand file without them looks as before; `tokens.css` writes none of them.
+
+| Brand value | Variable | Utility | Fallback | Used by |
+|---|---|---|---|---|
+| `vars["radius-control"]` | `--p-radius-control` | `rounded-control` | `--p-radius-pill` | buttons, segmented control, toggles, chips, page buttons, calendar days |
+| `vars["radius-badge"]` | `--p-radius-badge` | `rounded-badge` | `--p-radius-pill` | Badge, Tag |
+| `vars["weight-label"]` | `--p-weight-label` | `font-label` | medium (500) | column headers, Badge |
+| `field` (dark, light) | `--p-field` | `bg-field` | `surface` | text fields, checkboxes, radios |
+| `raised` (dark, light) | `--p-raised` | `bg-raised` | `surface-2` | menus, sheets, dialogs, popovers, toasts |
+
+```ts
+export const brand = {
+  light: { field: "#ffffff", raised: "#ffffff" },
+  vars: { "radius-control": "8px", "radius-badge": "6px", "weight-label": "400" },
+};
+```
+
+`checkBrand()` needs 4.5:1 for `fg`, `fg-2` and `fg-3` on a set `field` or `raised`. It does not check `line-strong` against `field`: a brand should give the edge of a field 3:1 there (WCAG 1.4.11).
+
+With `raised` set, `brandCss()` also writes `--p-raised-hover` (`surface-2`), the hover of the close button on a raised panel; without it that hover is `surface`. A project that writes the CSS by hand and sets `--p-raised` to the same colour as `surface` sets `--p-raised-hover` too.
