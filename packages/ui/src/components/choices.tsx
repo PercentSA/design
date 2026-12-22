@@ -6,12 +6,12 @@ import { Checkbox as RadixCheckbox, RadioGroup as RadixRadioGroup, Switch as Rad
 import { cn } from "../lib/cn";
 
 // A disabled row fades its box and label only: the description often says why the choice is blocked.
-const ROW = "group/row inline-flex cursor-pointer items-start gap-3 text-sm text-fg-2 has-disabled:cursor-not-allowed";
+const ROW = "group/p-choice inline-flex cursor-pointer items-start gap-3 text-sm text-fg-2 has-disabled:cursor-not-allowed";
 
 function RowText({ id, label, description }: { id: string; label: ReactNode; description?: ReactNode }) {
   return (
     <span className="grid gap-0.5">
-      <span id={`${id}-label`} className="text-fg group-has-disabled/row:opacity-50">{label}</span>
+      <span id={`${id}-label`} className="text-fg group-has-disabled/p-choice:opacity-50">{label}</span>
       {description && <span id={`${id}-desc`} className="text-fg-3">{description}</span>}
     </span>
   );

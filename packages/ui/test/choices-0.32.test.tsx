@@ -14,5 +14,16 @@ for (const [name, node] of [
     el.innerHTML = renderToStaticMarkup(<PercentProvider lang="en">{node}</PercentProvider>);
     const description = [...el.querySelectorAll("span")].find((s) => s.textContent === why && !s.firstElementChild)!;
     for (let at: Element | null = description; at; at = at.parentElement) expect(at.className.split(" ").filter((c) => c === "opacity-50" || c === "has-disabled:opacity-50")).toEqual([]);
-    expect(el.innerHTML).toContain("opacity-50");
+    const label = [...el.querySelectorAll("span")].find((s) => s.textContent === "L" && !s.firstElementChild)!;
+    // The card fades its label by a class on the card; the rows by a class on the label.
+    expect(name === "ChoiceCardGroup" ? label.parentElement!.className : label.className).toContain(name === "ChoiceCardGroup" ? "[input:disabled+&_.p-label]:opacity-50" : "group-has-disabled/p-choice:opacity-50");
   });
+
+test("an app's own `group/row` around an enabled choice does not fade it", () => {
+  const h = renderToStaticMarkup(
+    <PercentProvider lang="en">
+      <Checkbox label="L" />
+    </PercentProvider>,
+  );
+  expect(h).not.toContain("/row");
+});
