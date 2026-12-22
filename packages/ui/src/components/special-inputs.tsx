@@ -100,7 +100,7 @@ export function NumberInput({
   useEffect(() => {
     if (parseAmount(draft) !== value) setDraft(value == null ? "" : format(value));
   }, [value]);
-  const stepButton = cn(ADORN_BTN, props.size === "lg" && "size-12 [&_svg]:size-6");
+  const stepButton = cn(ADORN_BTN, props.size === "lg" && "size-12 [&_:where(svg:not([data-riyal]))]:size-6");
   // At a limit the step button stays focusable (aria-disabled): a disabled button would drop focus.
   const atMin = (value ?? 0) <= min;
   const atMax = (value ?? 0) >= max;
@@ -116,7 +116,7 @@ export function NumberInput({
       inputMode="decimal"
       value={draft}
       disabled={disabled}
-      className={cn("ps-1.5 pe-1.5 text-center", props.className)}
+      className={cn("ps-1.5 pe-1.5 [&_input]:text-center", props.className)}
       onChange={(e) => {
         const d = reformat(e.target, draft, (raw) => normalizeSignedAmount(raw, min < 0));
         setDraft(d);
@@ -396,7 +396,7 @@ export function OtpInput({
       sanitizeValue={(v) => toWesternDigits(v).replace(/\D/g, "")}
       autoComplete="one-time-code"
       // Radix reads dir for arrow keys but does not render it; the class sets the box order.
-      className={cn("flex gap-2 [direction:ltr]", className)}
+      className={cn("flex min-w-0 gap-2 [direction:ltr]", className)}
       aria-labelledby={props["aria-label"] ? undefined : labelledBy}
       {...props}
       aria-describedby={field["aria-describedby"]}
@@ -422,7 +422,7 @@ export function OtpInput({
             const filled = t.value && !(t.selectionStart === 0 && (t.selectionEnd ?? 0) > 0);
             if (filled && e.key.length === 1 && !/[0-9]/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
           }}
-          className="size-12 rounded-field border border-line-strong bg-field text-center font-mono text-xl text-fg transition-colors hover:border-fg-3 focus-visible:border-fg aria-invalid:border-danger"
+          className="h-12 w-12 min-w-9 rounded-field border border-line-strong bg-field text-center font-mono text-xl text-fg transition-colors hover:border-fg-3 focus-visible:border-fg aria-invalid:border-danger"
         />
       ))}
       <Otp.HiddenInput />

@@ -8,6 +8,8 @@ import { RIYAL_VIEWBOX, RIYAL_PATHS, formatMoney, type MoneyOptions } from "./mo
 export function RiyalSign({ className, label }: { className?: string; label?: string }) {
   return (
     <svg
+      // An icon size rule of a button or a field skips the sign: it takes the height of the digits.
+      data-riyal=""
       viewBox={RIYAL_VIEWBOX}
       className={cn("inline-block h-[0.72em] w-auto align-baseline", className)}
       fill="currentColor"

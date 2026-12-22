@@ -228,7 +228,7 @@ export function EmptyState({
       <div
         className={cn(
           "mb-2",
-          icon != null || error || !logo ? "text-fg-3 [&_svg]:size-6" : "[&_svg:not([width],[height],[style],[class*='w-'],[class*='h-'],[class*='size-'])]:size-6",
+          icon != null || error || !logo ? "text-fg-3 [&_:where(svg:not([data-riyal]))]:size-6" : "[&_svg:not([width],[height],[style],[class*='w-'],[class*='h-'],[class*='size-'])]:size-6",
           error && "text-danger",
         )}
       >{icon ?? (error ? <CircleAlert aria-hidden /> : (logo ?? <Mark className="h-6" />))}</div>

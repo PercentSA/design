@@ -1,7 +1,7 @@
 // Shared by overlays.tsx and actions.tsx (actions.tsx cannot import overlays.tsx: overlays.tsx imports Button).
 export const BACKDROP = "p-overlay fixed inset-0 z-(--p-z-overlay) bg-bg/70 backdrop-blur-sm";
 export const PANEL = "border border-line bg-raised text-fg shadow-overlay";
-export const CLOSE = "absolute end-4 top-4 grid size-9 place-items-center rounded-control text-fg-3 transition-colors hover:bg-(--p-raised-hover,var(--p-surface)) hover:text-fg [&_svg]:size-4";
+export const CLOSE = "absolute end-4 top-4 grid size-9 place-items-center rounded-control text-fg-3 transition-colors hover:bg-(--p-raised-hover,var(--p-surface)) hover:text-fg in-data-[density=till]:size-(--p-control-h-sm) pointer-coarse:in-data-[density=touch]:size-(--p-control-h-sm) [&_:where(svg:not([data-riyal]))]:size-4";
 export const TOOLTIP = "p-float z-(--p-z-overlay) rounded-lg bg-fg px-2.5 py-1.5 text-xs font-medium text-bg";
 // A dialog that fills the screen below 768 px (md).
 export const FULL_ON_PHONE = "max-md:inset-0 max-md:h-dvh";

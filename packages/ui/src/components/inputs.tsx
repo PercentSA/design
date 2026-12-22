@@ -26,7 +26,7 @@ export function Input({
   const p = useFieldControl(props);
   const lg = size === "lg";
   const box = cn(TEXT_BOX, lg && "h-16 text-2xl font-semibold tabular-nums");
-  const adorn = cn("flex shrink-0 items-center text-fg-3 [&_svg]:size-4", lg && "[&_svg]:size-6");
+  const adorn = cn("flex shrink-0 items-center text-fg-3 [&_:where(svg:not([data-riyal]))]:size-4", lg && "[&_:where(svg:not([data-riyal]))]:size-6");
   if (!start && !end) return <input className={cn(box, className)} {...p} />;
   return (
     <div

@@ -16,9 +16,9 @@ const SIZE = {
   sm: "h-(--p-control-h-xs) px-3 text-button-sm",
   md: "h-(--p-control-h-sm) px-[18px] text-button-md",
   lg: "h-(--p-control-h) px-6 text-button-lg",
-  xl: "h-16 px-8 text-lg [&_svg]:size-5",
+  xl: "h-16 px-8 text-lg [&_:where(svg:not([data-riyal]))]:size-5",
 } as const;
-const ICON_SIZE = { sm: "size-(--p-control-h-xs)", md: "size-(--p-control-h-sm)", lg: "size-(--p-control-h)", xl: "size-16 [&_svg]:size-5" } as const;
+const ICON_SIZE = { sm: "size-(--p-control-h-xs)", md: "size-(--p-control-h-sm)", lg: "size-(--p-control-h)", xl: "size-16 [&_:where(svg:not([data-riyal]))]:size-5" } as const;
 const LINK_SIZE = { sm: "text-button-sm", md: "text-button-md", lg: "text-button-lg", xl: "text-lg" } as const;
 
 export type ButtonVariant = keyof typeof VARIANT;
@@ -27,7 +27,7 @@ export type ButtonSize = keyof typeof SIZE;
 export const buttonClass = (variant: ButtonVariant = "primary", size: ButtonSize = "md", iconOnly = false) =>
   cn(
     "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-colors",
-    "disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+    "disabled:pointer-events-none disabled:opacity-50 [&_:where(svg:not([data-riyal]))]:size-4 [&_svg]:shrink-0",
     VARIANT[variant],
     variant === "link" ? cn("h-auto p-0", LINK_SIZE[size]) : iconOnly ? cn(ICON_SIZE[size], "p-0") : SIZE[size],
   );

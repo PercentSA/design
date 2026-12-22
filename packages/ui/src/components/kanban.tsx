@@ -285,7 +285,7 @@ export function Kanban<Card>({
                               type="button"
                               data-move
                               aria-label={`${s.moveCard} ${label}`}
-                              className="-me-1.5 -mt-1.5 grid size-(--p-control-h-xs) shrink-0 place-items-center rounded-control text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg [&_svg]:size-4"
+                              className="-me-1.5 -mt-1.5 grid size-(--p-control-h-xs) shrink-0 place-items-center rounded-control text-fg-3 transition-colors hover:bg-surface-2 hover:text-fg [&_:where(svg:not([data-riyal]))]:size-4"
                             >
                               <ArrowRightLeft aria-hidden />
                             </button>
