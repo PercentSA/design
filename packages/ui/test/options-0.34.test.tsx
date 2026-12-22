@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { act, type ReactNode } from "react";
-import { Button, Combobox, DatePicker, DropdownMenu, MobileMenu, PercentProvider, Popover, Select, Toaster, Tooltip, toast } from "../src";
+import { Button, ColumnsMenu, Combobox, ContextMenu, DatePicker, DateRangePicker, DropdownMenu, FilterBar, HoverCard, MobileMenu, PercentProvider, Popover, Select, Sheet, Toaster, Tooltip, toast } from "../src";
 import { click, mount, press, useDom } from "./dom";
 
 useDom();
@@ -8,18 +8,27 @@ useDom();
 const app = (node: ReactNode) => <PercentProvider lang="en">{node}</PercentProvider>;
 const tick = () => act(() => new Promise<void>((r) => setTimeout(r, 0)));
 const dialog = () => document.querySelector("dialog")!;
+const openMenu = () => click(document.querySelector('button[aria-haspopup="dialog"]')!);
+const foot = () => dialog().querySelector<HTMLElement>(".p-menu-foot button, .p-menu-foot input, .p-menu-foot [data-area]")!;
+const enter = async (el: HTMLElement) => {
+  el.focus();
+  await press(el, { key: "Enter" });
+};
+const rightClick = (el: HTMLElement) => act(async () => void el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })));
 
 const PARTS: [name: string, node: ReactNode, floating: string][] = [
   ["DropdownMenu", <DropdownMenu key="m" defaultOpen trigger={<Button>Account</Button>} items={[{ label: "Sign out" }]} />, '[role="menu"]'],
   ["Select", <Select key="s" defaultOpen aria-label="Plan" options={[{ value: "a", label: "A" }]} />, '[role="listbox"]'],
   ["Popover", <Popover key="p" defaultOpen label="Help" trigger={<Button>Help</Button>}>Text</Popover>, '[role="dialog"][aria-label="Help"]'],
   ["Tooltip", <Tooltip key="t" defaultOpen content="Tip"><Button>i</Button></Tooltip>, '[role="tooltip"]'],
+  ["HoverCard", <HoverCard key="h" defaultOpen className="card" trigger={<a href="#a">Name</a>}>Card</HoverCard>, ".card"],
 ];
 
 describe("floating parts and the phone menu", () => {
   for (const [name, node, floating] of PARTS) {
     test(`${name}: inside the dialog in the phone menu`, async () => {
       await mount(app(<MobileMenu links={[]} footer={node} />));
+      await openMenu();
       await tick();
       expect(dialog().querySelector(floating)).not.toBeNull();
     });
@@ -31,21 +40,54 @@ describe("floating parts and the phone menu", () => {
     });
   }
 
-  for (const [name, node, floating] of [
-    ["blocked button tooltip", <Button key="b" blocked="No seats">Buy</Button>, '[role="tooltip"]'],
-    ["Combobox list", <Combobox key="c" aria-label="City" value="" onValueChange={() => {}} options={[{ value: "a", label: "A" }]} />, '[role="listbox"]'],
-    ["DatePicker calendar", <DatePicker key="d" aria-label="Day" value={null} onValueChange={() => {}} />, '[role="grid"]'],
+  for (const [name, node, floating, show] of [
+    ["blocked button tooltip", <Button key="b" blocked="No seats">Buy</Button>, '[role="tooltip"]', click],
+    ["Combobox list", <Combobox key="c" aria-label="City" value="" onValueChange={() => {}} options={[{ value: "a", label: "A" }]} />, '[role="listbox"]', click],
+    ["DatePicker calendar", <DatePicker key="d" aria-label="Day" value={null} onValueChange={() => {}} />, '[role="grid"]', click],
+    ["DateRangePicker calendar", <DateRangePicker key="r" value={{ from: null, to: null }} onValueChange={() => {}} />, '[role="grid"]', click],
+    ["ContextMenu", <ContextMenu key="x" items={[{ label: "Copy" }]}><div data-area="">Area</div></ContextMenu>, '[role="menu"]', rightClick],
+    ["ColumnsMenu", <ColumnsMenu key="o" columns={[{ key: "a", header: "A" }]} hidden={[]} onHiddenChange={() => {}} />, '[role="menu"]', enter],
+    ["FilterBar menu", <FilterBar key="f" filters={[{ key: "s", label: "State", options: [{ value: "a", label: "A" }] }]} value={{}} onValueChange={() => {}} />, '[role="menu"]', enter],
   ] as const)
     test(`${name}: inside the dialog in the phone menu`, async () => {
       await mount(app(<MobileMenu links={[]} footer={node} />));
-      await click(dialog().querySelector(".p-menu-foot button, .p-menu-foot input")!);
+      await openMenu();
+      await show(foot());
       await tick();
       expect(dialog().querySelector(floating)).not.toBeNull();
     });
 
+  test("after the menu closes, a Select in a Sheet from the footer opens in body", async () => {
+    await mount(app(<MobileMenu links={[]} footer={<Sheet title="Edit" trigger={<Button>Edit</Button>}><Select aria-label="Plan" options={[{ value: "a", label: "A" }]} /></Sheet>} />));
+    await openMenu();
+    await click(foot());
+    await act(async () => dialog().close());
+    await tick();
+    await enter(document.querySelector<HTMLElement>('[role="combobox"]')!);
+    await tick();
+    const list = document.querySelector('[role="listbox"]');
+    expect(list).not.toBeNull();
+    expect(dialog().contains(list)).toBe(false);
+  });
+
+  test("a DropdownMenu that was open when the menu closed leaves no lock after a press", async () => {
+    await mount(app(<MobileMenu links={[]} footer={<DropdownMenu trigger={<Button>Account</Button>} items={[{ label: "Sign out" }]} />} />));
+    await openMenu();
+    await enter(foot());
+    await tick();
+    await act(async () => dialog().close());
+    await tick();
+    expect(dialog().querySelector('[role="menu"]')).toBeNull();
+    await act(async () => void document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 })));
+    await tick();
+    expect(document.querySelector('[role="menu"]')).toBeNull();
+    expect(document.body.style.pointerEvents).toBe("");
+    expect(document.body.getAttribute("data-scroll-locked")).toBeNull();
+  });
+
   test("Escape closes the inner menu only, and the focus goes back to its trigger", async () => {
     await mount(app(<MobileMenu links={[]} footer={<DropdownMenu trigger={<Button>Account</Button>} items={[{ label: "Sign out" }]} />} />));
-    await click(document.querySelector("button")!); // the Menu button
+    await openMenu();
     const trigger = dialog().querySelector<HTMLButtonElement>(".p-menu-foot button")!;
     trigger.focus();
     await press(trigger, { key: "Enter" });

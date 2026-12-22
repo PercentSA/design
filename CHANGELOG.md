@@ -11,7 +11,7 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 ### Fixed
 
 - Phone menu (MobileMenu, SiteHeader): a menu, list, popover, calendar or tooltip opened from it showed behind it and could not be pressed. It now opens inside the menu. Escape closes it first, then the phone menu.
-- High contrast mode (`forced-colors`): states that were only a background did not show. This covers Switch, the edge of primary and danger buttons, the chosen item of SegmentedControl, ToggleGroup, Toggle and ChipGroup, a pressed primary button, the mixed Checkbox, RadioGroup, ChoiceCardGroup, Tabs, RouteTabs, Progress, ProgressRing, Slider, the current step of Steps, the current page of Pagination and Sidebar, the chosen days of the calendars and the highlighted row of menus and lists. Outside this mode nothing changes.
+- High contrast mode (`forced-colors`): states that were only a background did not show. This covers Switch, the edge of primary and danger buttons, the chosen item of SegmentedControl, ToggleGroup, Toggle and ChipGroup, a pressed primary button, the mixed Checkbox, RadioGroup, ChoiceCardGroup, Tabs, RouteTabs, Progress, ProgressRing, Slider, the current step of Steps, the current page of Pagination, Sidebar and SideNav, the chosen day of a calendar (of a range: the two ends) and the highlighted row of menus and lists. The selected row of Tree and the days inside a range do not change. Outside this mode nothing changes.
 
 ## 0.33.0
 

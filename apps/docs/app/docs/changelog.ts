@@ -23,7 +23,7 @@ export const RELEASES: Release[] = [
     changes: [
       c("new", "`toast({ icon })` replaces the dot of the tone with your own icon; `icon: null` shows none."),
       c("fixed", "Phone menu: a menu, list, popover, calendar or tooltip opened from it showed behind it and could not be pressed. Escape now closes it first, then the phone menu."),
-      c("fixed", "High contrast mode: switches, chosen items, current pages and steps, progress bars, sliders and the highlighted row of a menu now show, and primary and danger buttons have an edge. Outside this mode nothing changes."),
+      c("fixed", "High contrast mode: switches, chosen options, tabs, the current page and step, the chosen day (of a range: the two ends), progress bars, sliders and the highlighted row of a menu now show, and primary and danger buttons have an edge. Tree rows and the days inside a range do not change. Outside this mode nothing changes."),
     ],
   },
   {

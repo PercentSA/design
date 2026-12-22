@@ -13,7 +13,7 @@ export type SideNavGroup = { label?: ReactNode; items: SideNavItem[] };
 
 // Same tokens as the Sidebar item; a label wraps (min height, not a fixed one).
 const ROW =
-  "flex items-center gap-3 text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-fg [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex items-center gap-3 text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-fg [&_svg]:size-4 [&_svg]:shrink-0 forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:outline-[CanvasText] forced-colors:aria-[current=page]:forced-color-adjust-none";
 
 function Group({ group, list, iconOnly }: { group: SideNavGroup; list: boolean; iconOnly: boolean }) {
   const L = useLinkComponent();

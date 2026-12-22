@@ -212,7 +212,7 @@ export function Calendar(props: (CalendarProps & { mode?: "single" }) | RangeCal
                         className={cn(
                           "grid size-10 place-content-center rounded-control leading-none transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-30",
                           d === today && "ring-1 ring-line-strong",
-                          isEnd(d) && "bg-primary text-primary-fg hover:bg-primary forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:outline-[CanvasText] forced-colors:forced-color-adjust-none forced-colors:**:text-[HighlightText]",
+                          isEnd(d) && "bg-primary text-primary-fg hover:bg-primary forced-colors:bg-[Highlight] forced-colors:hover:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:outline-[CanvasText] forced-colors:forced-color-adjust-none forced-colors:**:text-[HighlightText]",
                         )}
                       >
                         <span className="text-sm tabular-nums">{partsOf(d, calendar).day}</span>
