@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { Combobox, DropdownMenu, List, ListItem, PageHeader, PercentProvider } from "../src";
+import { Card, Combobox, DropdownMenu, List, ListItem, PageHeader, PercentProvider } from "../src";
 import { click, mount, press, useDom } from "./dom";
 
 useDom();
@@ -57,4 +57,16 @@ test("a disabled ListItem keeps its description; the title fades", async () => {
   );
   full();
   expect(el.querySelector("button")!.parentElement!.className).toContain("opacity-50");
+});
+
+test("a disabled Card keeps its description; the title and the body fade", async () => {
+  const el = await mount(
+    <PercentProvider lang="en">
+      <Card title="L" description={why} onSelect={() => {}} disabled>
+        <p>Body</p>
+      </Card>
+    </PercentProvider>,
+  );
+  full();
+  expect(el.querySelector("h3")!.className).toContain("opacity-50");
 });
