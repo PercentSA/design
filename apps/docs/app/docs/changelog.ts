@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.33.0",
-    date: null,
+    date: "2026-12-22",
     summary: "A brand can set the button text size, the shape of status dots and the motion of the phone menu; Alert and CopyButton take own icons.",
     changes: [
       c("action", "Update `@percentsa/tokens` together with `@percentsa/ui`: the components read new utilities from its `theme.css`, and `brandCss()` takes the new names."),
