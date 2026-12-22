@@ -47,7 +47,6 @@ function SearchField({ search }: { search: FilterSearch }) {
   return <Autocomplete {...common} value={search.value} onValueChange={search.onValueChange} suggestions={search.suggestions.map((w) => ({ value: w }))} />;
 }
 
-
 const Indicator = () => (
   <RadixDropdown.ItemIndicator className="absolute end-3">
     <Check aria-hidden className="size-4" />

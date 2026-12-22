@@ -7,7 +7,6 @@ import { Button } from "./actions";
 import type { DataTableColumn } from "./data-table";
 import { DROPDOWN_CONTENT, MENU_ITEM } from "./input-classes";
 
-
 /** Shows and hides table columns. Takes the DataTable's columns and lists the hideable ones; give `hidden` to DataTable as `hiddenColumns`. */
 export function ColumnsMenu({
   columns,

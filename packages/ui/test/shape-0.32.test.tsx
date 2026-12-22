@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Badge, Button, Checkbox, Input, Pagination, PercentProvider, SegmentedControl, Table, TableHead, TableHeader, TableRow, Tag, Toggle } from "../src";
+import { Badge, Button, Checkbox, Dialog, DropdownMenu, Input, Pagination, PercentProvider, SegmentedControl, Sheet, Table, TableHead, TableHeader, TableRow, Tag, Toggle } from "../src";
+import { mount, useDom } from "./dom";
+
+useDom();
 
 const html = (node: ReactNode) => renderToStaticMarkup(<PercentProvider lang="en">{node}</PercentProvider>);
 const options = [
@@ -42,12 +44,15 @@ describe("brand shape, fills and label weight", () => {
     expect(head).toContain("font-label");
     expect(html(<Badge>3</Badge>)).toContain("font-label");
   });
-  test("no raised panel keeps a surface-2 fill, and no control keeps a pill radius", () => {
-    const dir = new URL("../src/components/", import.meta.url);
-    const all = readdirSync(dir)
-      .filter((f) => f.endsWith(".ts") || f.endsWith(".tsx"))
-      .map((f) => readFileSync(new URL(f, dir), "utf8"))
-      .join("\n");
-    for (const panel of [/PANEL = "[^"]*bg-surface-2/, /(MENU|CONTENT) = "[^"]*bg-surface-2/, /p-sheet fixed[^"]*bg-surface-2/, /sticky [^"]*bg-surface-2/]) expect(all).not.toMatch(panel);
-  });
+  for (const [name, role, node] of [
+    ["sheet", "dialog", <Sheet key="s" open title="T">x</Sheet>],
+    ["dialog", "dialog", <Dialog key="d" open title="T">x</Dialog>],
+    ["menu", "menu", <DropdownMenu key="m" open items={[{ label: "One" }]} trigger={<button type="button">M</button>} />],
+  ] as const)
+    test(`the panel of a ${name} takes bg-raised`, async () => {
+      await mount(<PercentProvider lang="en">{node}</PercentProvider>);
+      const classes = document.querySelector(`[role="${role}"]`)!.className.split(" ");
+      expect(classes).toContain("bg-raised");
+      expect(classes).not.toContain("bg-surface-2");
+    });
 });
