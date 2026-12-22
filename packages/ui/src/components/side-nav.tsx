@@ -13,7 +13,7 @@ export type SideNavGroup = { label?: ReactNode; items: SideNavItem[] };
 
 // Same tokens as the Sidebar item; a label wraps (min height, not a fixed one).
 const ROW =
-  "flex items-center gap-3 text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-fg [&_svg]:size-4 [&_svg]:shrink-0";
+  "flex items-center gap-3 text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg aria-[current=page]:bg-surface-2 aria-[current=page]:font-medium aria-[current=page]:text-fg [&_svg]:size-4 [&_svg]:shrink-0 forced-colors:aria-[current=page]:bg-[Highlight] forced-colors:aria-[current=page]:text-[HighlightText] forced-colors:aria-[current=page]:outline-[CanvasText] forced-colors:aria-[current=page]:forced-color-adjust-none";
 
 function Group({ group, list, iconOnly }: { group: SideNavGroup; list: boolean; iconOnly: boolean }) {
   const L = useLinkComponent();
@@ -39,10 +39,10 @@ function Group({ group, list, iconOnly }: { group: SideNavGroup; list: boolean; 
                   {item.icon != null && <span aria-hidden className="contents">{item.icon}</span>}
                   <span className="min-w-0 flex-1">
                     <span className="block break-words">{item.label}</span>
-                    {list && item.description != null && <span className="mt-0.5 block text-sm font-normal text-fg-3">{item.description}</span>}
+                    {list && item.description != null && <span className="mt-0.5 block text-sm font-normal text-fg-3 forced-colors:[[aria-current=page]_&]:text-[HighlightText]">{item.description}</span>}
                   </span>
                   {item.badge != null && <Badge className="h-5 px-2">{item.badge}</Badge>}
-                  {list && <ChevronRight aria-hidden className="text-fg-3 rtl:-scale-x-100" />}
+                  {list && <ChevronRight aria-hidden className="text-fg-3 forced-colors:[[aria-current=page]_&]:text-[HighlightText] rtl:-scale-x-100" />}
                 </L>
               </li>
             );

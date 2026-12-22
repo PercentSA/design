@@ -133,7 +133,7 @@ function Step({ item, next, last, onSelect }: { item: TimelineItem; next?: Timel
               aria-expanded={open}
               aria-controls={open ? id : undefined}
               onClick={() => setOpen(!open)}
-              className="inline-flex min-h-6 items-center gap-1 justify-self-start text-xs text-fg-2 hover:text-fg"
+              className="inline-flex min-h-6 items-center gap-1 justify-self-start text-xs text-control-fg hover:text-fg"
             >
               <ChevronDown aria-hidden className={cn("size-3.5 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
               {open ? s.hideDetails : s.showDetails}

@@ -4,7 +4,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Select as RadixSelect, Slider as RadixSlider } from "radix-ui";
 import { cn } from "../lib/cn";
-import { useStrings, useDir } from "../provider";
+import { useStrings, useDir, usePortalContainer } from "../provider";
 import { useFieldControl, useFieldLabelId } from "./field";
 import { FIELD_BOX, TEXT_BOX, MENU_ITEM } from "./input-classes";
 
@@ -85,6 +85,7 @@ export function Select({
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
 }) {
+  const container = usePortalContainer();
   const [own, setOwn] = useState(root.defaultValue ?? "");
   const rtl = useDir() === "rtl";
   const { required, ...trigger } = useFieldControl({ id, "aria-describedby": describedBy, "aria-invalid": invalid, required: root.required });
@@ -127,7 +128,7 @@ export function Select({
           <ChevronDown aria-hidden className="size-4 text-fg-3 transition-transform group-data-[state=open]:rotate-180" />
         </RadixSelect.Icon>
       </RadixSelect.Trigger>
-      <RadixSelect.Portal>
+      <RadixSelect.Portal container={container}>
         <RadixSelect.Content position="popper" sideOffset={6} className={cn(MENU, "max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width)")}>
           <RadixSelect.Viewport className="p-1.5">
             {emptyLabel && (
@@ -176,8 +177,8 @@ export function Slider({
       className={cn("relative flex h-6 w-full touch-none items-center select-none data-disabled:opacity-50", className)}
       {...props}
     >
-      <RadixSlider.Track className="relative h-1 grow overflow-hidden rounded-pill bg-line-strong">
-        <RadixSlider.Range className="absolute h-full bg-primary" />
+      <RadixSlider.Track className="relative h-1 grow overflow-hidden rounded-pill bg-line-strong forced-colors:bg-[GrayText]">
+        <RadixSlider.Range className="absolute h-full bg-primary forced-colors:bg-[Highlight]" />
       </RadixSlider.Track>
       {Array.from({ length: thumbs }, (_, i) => (
         <RadixSlider.Thumb

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEventHandler, type ReactNode } from "react";
 import { cn } from "../lib/cn";
-import { useBrand, useLang, useLinkComponent, useStrings, useText } from "../provider";
+import { portalContext, useBrand, useLang, useLinkComponent, useStrings, useText } from "../provider";
 import { buttonClass } from "./button-class";
 import { Logo, MadeInKsa, Mark } from "./brand";
 import { SkipLink } from "./navigation";
@@ -59,7 +59,13 @@ export function MobileMenu({ links, footer, brand, className }: { links: NavItem
   const logo = useBrand()?.mark;
   const t = useText();
   const dialog = useRef<HTMLDialogElement>(null);
+  // The dialog, only while it is open: floating parts inside render in it, and in `body` again after it closes.
+  const [container, setContainer] = useState<HTMLDialogElement>();
   const close = () => dialog.current?.close();
+  const open = () => {
+    dialog.current?.showModal();
+    setContainer(dialog.current ?? undefined);
+  };
   // An open modal dialog on a wide screen would leave the page inert while the menu is hidden.
   useEffect(() => {
     const wide = matchMedia("(min-width: 768px)");
@@ -69,27 +75,31 @@ export function MobileMenu({ links, footer, brand, className }: { links: NavItem
   }, []);
   return (
     <>
-      <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} className={cn(buttonClass("secondary"), "md:hidden", className)}>
+      <button type="button" aria-haspopup="dialog" onClick={open} className={cn(buttonClass("secondary"), "md:hidden", className)}>
         {t(s.menu)}
       </button>
       <dialog
         ref={dialog}
+        // React also sends here the close of a <dialog> inside.
+        onClose={(e) => e.target === e.currentTarget && setContainer(undefined)}
         aria-label={s.menu}
         onClick={(e) => (e.target as Element).closest("a") && close()}
         className="p-menu fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-bg p-0 text-fg backdrop:bg-transparent md:hidden"
       >
-        <div className="flex h-full flex-col px-(--p-gutter) pb-10">
-          <div className="flex h-16 items-center justify-between">
-            {brand ?? logo ?? <Mark />}
-            <button type="button" onClick={close} className={buttonClass("secondary")}>
-              {t(s.close)}
-            </button>
+        <portalContext.Provider value={container}>
+          <div className="flex h-full flex-col px-(--p-gutter) pb-10">
+            <div className="flex h-16 items-center justify-between">
+              {brand ?? logo ?? <Mark />}
+              <button type="button" onClick={close} className={buttonClass("secondary")}>
+                {t(s.close)}
+              </button>
+            </div>
+            <nav aria-label={s.menu} className="display mt-12 grid gap-6 text-5xl">
+              <NavLinks links={links} className="aria-[current=page]:text-fg-2" />
+            </nav>
+            {footer && <div className="p-menu-foot mt-auto flex flex-wrap gap-3">{footer}</div>}
           </div>
-          <nav aria-label={s.menu} className="display mt-12 grid gap-6 text-5xl">
-            <NavLinks links={links} className="aria-[current=page]:text-fg-2" />
-          </nav>
-          {footer && <div className="p-menu-foot mt-auto flex flex-wrap gap-3">{footer}</div>}
-        </div>
+        </portalContext.Provider>
       </dialog>
     </>
   );

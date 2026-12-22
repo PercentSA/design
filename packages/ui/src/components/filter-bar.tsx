@@ -5,7 +5,7 @@ import { Check, ChevronDown, ListFilter } from "lucide-react";
 import { DropdownMenu as RadixDropdown } from "radix-ui";
 import { cn } from "../lib/cn";
 import { useFlip } from "../lib/flip";
-import { useStrings, useText } from "../provider";
+import { useStrings, useText, usePortalContainer } from "../provider";
 import { Button } from "./actions";
 import { Checkbox, RadioGroup } from "./choices";
 import { Fieldset } from "./field";
@@ -75,6 +75,7 @@ export function FilterBar({
   collapseOnPhone?: boolean;
   className?: string;
 }) {
+  const container = usePortalContainer();
   const s = useStrings();
   const t = useText();
   // Removing a tag or clearing removes the focused button; focus goes to a filter button instead of the page.
@@ -137,7 +138,7 @@ export function FilterBar({
                   <ChevronDown aria-hidden className="text-fg-3 transition-transform group-data-[state=open]:rotate-180" />
                 </Button>
               </RadixDropdown.Trigger>
-              <RadixDropdown.Portal>
+              <RadixDropdown.Portal container={container}>
                 <RadixDropdown.Content align="start" sideOffset={6} collisionPadding={16} className={DROPDOWN_CONTENT}>
                   {f.multiple ? (
                     f.options.map((o) => (

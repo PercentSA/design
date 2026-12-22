@@ -1080,7 +1080,8 @@
         "radix-ui@1.8.1"
       ],
       "registryDependencies": [
-        "@percentsa/cn"
+        "@percentsa/cn",
+        "@percentsa/provider"
       ],
       "files": [
         {
@@ -3057,7 +3058,7 @@
       "name": "provider",
       "type": "registry:ui",
       "title": "PercentProvider",
-      "description": "@percentsa/ui: PercentProvider, useLang, useDir, useStrings, useLinkComponent, useText, useHourCycle, useOtherYearForm, useAgoForm, useBrand, usePendingHref",
+      "description": "@percentsa/ui: portalContext, usePortalContainer, PercentProvider, useLang, useDir, useStrings, useLinkComponent, useText, useHourCycle, useOtherYearForm, useAgoForm, useBrand, usePendingHref",
       "dependencies": [
         "radix-ui@1.8.1"
       ],
@@ -3075,6 +3076,8 @@
       ],
       "meta": {
         "exports": [
+          "portalContext",
+          "usePortalContainer",
           "PercentProvider",
           "useLang",
           "useDir",

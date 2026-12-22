@@ -9,6 +9,7 @@
   --font-weight-label: var(--p-weight-label, var(--font-weight-medium));
   --color-field: var(--p-field, var(--p-surface));
   --color-raised: var(--p-raised, var(--p-surface-2));
+  --color-control-fg: var(--p-control-fg, var(--p-fg-2));
   --radius-dot: var(--p-radius-dot, var(--p-radius-pill));
   --text-button-sm: var(--p-text-button, var(--text-xs));
   --text-button-sm--line-height: var(--text-xs--line-height);

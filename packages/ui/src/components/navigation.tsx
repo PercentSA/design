@@ -147,7 +147,7 @@ export function Pagination({
             …
           </span>
         ) : n === page ? (
-          <span aria-current="page" className={cn(PAGE, "bg-primary font-medium text-primary-fg")}>
+          <span aria-current="page" className={cn(PAGE, "bg-primary font-medium text-primary-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none")}>
             {n}
           </span>
         ) : (
@@ -183,7 +183,7 @@ export function Steps({ items, current, className }: { items: StepItem[]; curren
                 className={cn(
                   "grid size-7 shrink-0 place-items-center rounded-pill border text-xs font-medium tabular-nums",
                   state === "done" && "border-primary bg-primary text-primary-fg",
-                  state === "current" && "border-primary text-fg",
+                  state === "current" && "border-primary text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none",
                   state === "next" && "border-line-strong text-fg-3",
                 )}
               >

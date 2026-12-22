@@ -9,7 +9,7 @@ export const MENU_CONTENT = "p-float z-(--p-z-overlay) min-w-48 overflow-y-auto 
 export const DROPDOWN_CONTENT = `${MENU_CONTENT} max-h-(--radix-dropdown-menu-content-available-height)`;
 
 export const MENU_ITEM =
-  "relative flex min-h-(--p-control-h-xs) cursor-default items-center gap-2 rounded-lg py-2 ps-3 pe-8 text-sm text-fg-2 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-fg/10 data-highlighted:text-fg";
+  "relative flex min-h-(--p-control-h-xs) cursor-default items-center gap-2 rounded-lg py-2 ps-3 pe-8 text-sm text-control-fg outline-none select-none data-disabled:opacity-50 data-highlighted:bg-fg/10 data-highlighted:text-fg forced-colors:data-highlighted:bg-[Highlight] forced-colors:data-highlighted:text-[HighlightText] forced-colors:data-highlighted:outline-[CanvasText] forced-colors:data-highlighted:forced-color-adjust-none forced-colors:data-highlighted:**:text-[HighlightText]";
 
 // A disabled item with a description fades all but its text block (`data-text`): the description often says why it is blocked.
 export const FADE_BUT_TEXT = "[&>:not([data-text])]:opacity-50";

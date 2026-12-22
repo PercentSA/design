@@ -34,6 +34,10 @@ const mergeStrings = (base: Strings, over: StringOverrides) => {
 
 const PercentContext = createContext<Ctx>({ lang: "en", dir: "ltr", strings: STRINGS.en, link: "a", text: plain, hourCycle: "h12", agoForm: "long", otherYearForm: "numeric" });
 
+/** Where floating parts (menus, popovers, tooltips) render; unset: `body`. A modal <dialog> makes the rest of the page inert, so MobileMenu sets itself. */
+export const portalContext = createContext<HTMLElement | undefined>(undefined);
+export const usePortalContainer = () => useContext(portalContext);
+
 // Its own context, so a click does not render every component that reads the main one.
 type Pending = { href: string | null; location?: string; start: (href: string) => void };
 const PendingContext = createContext<Pending>({ href: null, start: () => {} });

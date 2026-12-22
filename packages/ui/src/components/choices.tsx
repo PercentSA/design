@@ -39,7 +39,7 @@ export function Checkbox({
         {...props}
       >
         <RadixCheckbox.Indicator>
-          {props.checked === "indeterminate" ? <span className="block h-0.5 w-2.5 bg-current" /> : <Check aria-hidden className="size-3.5" strokeWidth={3} />}
+          {props.checked === "indeterminate" ? <span className="block h-0.5 w-2.5 bg-current forced-colors:bg-[CanvasText]" /> : <Check aria-hidden className="size-3.5" strokeWidth={3} />}
         </RadixCheckbox.Indicator>
       </RadixCheckbox.Root>
       <RowText id={id} label={label} description={description} />
@@ -58,11 +58,11 @@ export function Switch({
   return (
     <label className={cn(ROW, "items-center", className)}>
       <RadixSwitch.Root
-        className="inline-flex h-6 w-10 shrink-0 items-center rounded-pill bg-line-strong p-0.5 transition-colors disabled:opacity-50 data-[state=checked]:bg-primary"
+        className="inline-flex h-6 w-10 shrink-0 items-center rounded-pill bg-line-strong p-0.5 transition-colors disabled:opacity-50 data-[state=checked]:bg-primary forced-colors:border forced-colors:p-px forced-colors:data-[state=checked]:bg-[Highlight]"
         {...rowAria(id, description, describedBy, props["aria-label"])}
         {...props}
       >
-        <RadixSwitch.Thumb className="block size-5 rounded-pill bg-fg transition-transform duration-(--p-duration-fast) data-[state=checked]:translate-x-4 data-[state=checked]:bg-primary-fg rtl:data-[state=checked]:-translate-x-4" />
+        <RadixSwitch.Thumb className="block size-5 rounded-pill bg-fg transition-transform duration-(--p-duration-fast) data-[state=checked]:translate-x-4 data-[state=checked]:bg-primary-fg rtl:data-[state=checked]:-translate-x-4 forced-colors:bg-[CanvasText] forced-colors:data-[state=checked]:bg-[HighlightText]" />
       </RadixSwitch.Root>
       <RowText id={id} label={label} description={description} />
     </label>
@@ -83,7 +83,7 @@ export function RadioGroup({ options, className, ...props }: ComponentProps<type
             className="mt-px grid size-5 shrink-0 place-items-center rounded-full border border-line-strong bg-field disabled:opacity-50 data-[state=checked]:border-primary"
             {...rowAria(`${id}-${i}`, o.description)}
           >
-            <RadixRadioGroup.Indicator className="block size-2.5 rounded-full bg-primary" />
+            <RadixRadioGroup.Indicator className="block size-2.5 rounded-full bg-primary forced-colors:bg-[Highlight]" />
           </RadixRadioGroup.Item>
           <RowText id={`${id}-${i}`} label={o.label} description={o.description} />
         </label>
@@ -132,7 +132,7 @@ export function ChipGroup(props: NativeChoiceProps) {
           <input type={props.type} name={props.name} value={o.value} disabled={o.disabled} className="peer sr-only" {...state(o)} />
           <span
             className={cn(
-              "inline-flex rounded-control border border-line-strong px-4 py-2.5 text-sm text-fg-2 transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-fg [input:not(:checked)+&]:hover:border-fg-3 [input:not(:checked)+&]:hover:text-fg",
+              "inline-flex rounded-control border border-line-strong px-4 py-2.5 text-sm text-fg-2 transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-fg forced-colors:peer-checked:bg-[Highlight] forced-colors:peer-checked:text-[HighlightText] forced-colors:peer-checked:outline-[CanvasText] forced-colors:peer-checked:forced-color-adjust-none [input:not(:checked)+&]:hover:border-fg-3 [input:not(:checked)+&]:hover:text-fg",
               PEER_FOCUS,
             )}
           >
@@ -166,6 +166,8 @@ export function ChoiceCardGroup(props: NativeChoiceProps) {
               "relative flex h-full flex-col gap-1 rounded-card border border-line bg-surface p-5 pe-12 transition-colors peer-checked:border-primary [input:not(:checked)+&]:hover:border-line-strong",
               "[input:checked+&_.p-check]:border-primary [input:checked+&_.p-check]:bg-primary [input:checked+&_.p-check]:text-primary-fg",
               "[input:disabled+&_.p-check]:opacity-50 [input:disabled+&_.p-label]:opacity-50",
+              // forced-colors paints the transparent tick, so the one not chosen is hidden.
+              "forced-colors:[input:not(:checked)+&_.p-check>svg]:invisible",
               PEER_FOCUS,
             )}
           >

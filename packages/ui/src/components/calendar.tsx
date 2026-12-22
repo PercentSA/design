@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ComponentProps } from
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Popover } from "radix-ui";
 import { cn } from "../lib/cn";
-import { useDir, useLang, useStrings, useText } from "../provider";
+import { useDir, useLang, useStrings, useText, usePortalContainer } from "../provider";
 import {
   fromPlain,
   monthGrid,
@@ -30,7 +30,7 @@ import { fieldContext, useFieldControl, useFieldLabelId } from "./field";
 import { Select } from "./inputs";
 import { TEXT_BOX } from "./input-classes";
 
-const NAV_BTN = "grid size-9 shrink-0 place-items-center rounded-control text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg [&_svg]:size-4";
+const NAV_BTN = "grid size-9 shrink-0 place-items-center rounded-control text-control-fg transition-colors hover:bg-surface-2 hover:text-fg [&_svg]:size-4";
 const LIST = "h-(--p-control-h-sm) px-2.5 text-sm";
 const monthIndex = (v: MonthView) => v.year * 12 + v.month - 1;
 
@@ -212,7 +212,7 @@ export function Calendar(props: (CalendarProps & { mode?: "single" }) | RangeCal
                         className={cn(
                           "grid size-10 place-content-center rounded-control leading-none transition-colors hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-30",
                           d === today && "ring-1 ring-line-strong",
-                          isEnd(d) && "bg-primary text-primary-fg hover:bg-primary",
+                          isEnd(d) && "bg-primary text-primary-fg hover:bg-primary forced-colors:bg-[Highlight] forced-colors:hover:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:outline-[CanvasText] forced-colors:forced-color-adjust-none forced-colors:**:text-[HighlightText]",
                         )}
                       >
                         <span className="text-sm tabular-nums">{partsOf(d, calendar).day}</span>
@@ -299,6 +299,7 @@ export function DatePicker({
   placeholder?: string;
   className?: string;
 } & Pick<ComponentProps<"button">, "id" | "aria-describedby" | "aria-invalid" | "disabled" | "form">) {
+  const container = usePortalContainer();
   const lang = useLang();
   const s = useStrings();
   const valueId = useId();
@@ -322,7 +323,7 @@ export function DatePicker({
         {!clearable && <CalendarDays aria-hidden className="size-4 shrink-0 text-fg-3" />}
       </Popover.Trigger>
       {name && <input type="hidden" name={name} value={value ?? ""} form={props.form} disabled={props.disabled} />}
-      <Popover.Portal>
+      <Popover.Portal container={container}>
         <Popover.Content
           align="start"
           sideOffset={6}
@@ -401,6 +402,7 @@ export function DateRangePicker({
   size?: "sm" | "md";
   className?: string;
 } & Pick<ComponentProps<"button">, "id" | "aria-describedby" | "disabled">) {
+  const container = usePortalContainer();
   const s = useStrings();
   const t = useText();
   const valueId = useId();
@@ -432,7 +434,7 @@ export function DateRangePicker({
           </span>
           {!set && <CalendarDays aria-hidden className="size-4 shrink-0 text-fg-3" />}
         </Popover.Trigger>
-        <Popover.Portal>
+        <Popover.Portal container={container}>
           <Popover.Content
             align="start"
             sideOffset={6}
@@ -448,7 +450,7 @@ export function DateRangePicker({
                     onValueChange(rangePreset(id, todayPlain(), weekStart));
                     setOpen(false);
                   }}
-                  className="rounded-field px-3 py-2 text-start text-sm text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg"
+                  className="rounded-field px-3 py-2 text-start text-sm text-control-fg transition-colors hover:bg-surface-2 hover:text-fg"
                 >
                   {t(s[id])}
                 </button>

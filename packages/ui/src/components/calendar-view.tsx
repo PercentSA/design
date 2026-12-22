@@ -152,7 +152,7 @@ export function CalendarView({
                             trigger={
                               <button
                                 type="button"
-                                className="pointer-events-auto w-full truncate rounded-md px-1.5 text-start text-xs text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg focus-visible:outline-offset-0"
+                                className="pointer-events-auto w-full truncate rounded-md px-1.5 text-start text-xs text-control-fg transition-colors hover:bg-surface-2 hover:text-fg focus-visible:outline-offset-0"
                               >
                                 {t(s.moreEvents(list.length - MAX))}
                               </button>

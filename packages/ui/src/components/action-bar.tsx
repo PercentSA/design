@@ -26,7 +26,7 @@ const TILE =
 const HEIGHT = "h-14 in-data-[density=touch]:h-16";
 const HEIGHT_KEYS = "h-14 in-data-[density=touch]:h-16 pointer-fine:h-18 pointer-fine:in-data-[density=touch]:h-18 pointer-fine:justify-evenly pointer-fine:gap-1 pointer-fine:py-1";
 const TONE = {
-  default: "border-line text-fg-2 hover:border-fg-3 hover:text-fg",
+  default: "border-line text-control-fg hover:border-fg-3 hover:text-fg",
   danger: "border-danger text-danger hover:bg-danger/10",
 } as const;
 // A tile is never narrower than 5rem; the gap between tiles is 0.5rem (gap-2).

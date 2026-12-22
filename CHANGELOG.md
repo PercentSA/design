@@ -2,6 +2,22 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.34.0
+
+### Upgrade
+
+- To set `control-fg`, update `@percentsa/tokens` together with `@percentsa/ui`.
+
+### New
+
+- [Toast](https://design.percent.sa/en/components/toast): `toast({ icon })` replaces the dot of the tone; `icon: null` shows none.
+- Brand colour `control-fg` (dark, light; CSS `--p-control-fg`, utility `text-control-fg`): the text and icons of secondary and ghost buttons, menu and list rows and the controls drawn like them. Unset it is `fg-2`, as before.
+
+### Fixed
+
+- Phone menu (MobileMenu, SiteHeader): a menu, list, popover, calendar or tooltip opened from it showed behind it and could not be pressed. It now opens inside the menu. Escape closes it first, then the phone menu.
+- High contrast mode (`forced-colors`): states that were only a background did not show. This covers Switch, the edge of primary and danger buttons, the chosen item of SegmentedControl, ToggleGroup, Toggle and ChipGroup, a pressed primary button, the mixed Checkbox, RadioGroup, ChoiceCardGroup, Tabs, RouteTabs, Progress, ProgressRing, Slider, the current step of Steps, the current page of Pagination, Sidebar and SideNav, the chosen day of a calendar (of a range: the two ends) and the highlighted row of menus and lists. The selected row of Tree and the days inside a range do not change. Outside this mode nothing changes.
+
 ## 0.33.0
 
 ### Upgrade
