@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BrandPage } from "./brand-page";
 import { Desc } from "./desc";
 import { ServerComponentsPage } from "./server-components-page";
 import { brandCss, COLOR_TOKENS, color, contrast, density, duration, easing, layer, radius, SLASH_RUN, THEMES, type Brand } from "@percentsa/tokens";
-import { Code, CodeBlock, Display, Grid, Heading, isolate, Label, Mark, Stack, STRINGS, Surface, Text, useLang, type Localized } from "@percentsa/ui";
+import { Badge, Button, Code, CodeBlock, Display, Grid, Heading, Input, isolate, Label, Mark, Stack, STRINGS, Surface, Text, useLang, type Localized } from "@percentsa/ui";
 
 type Foundation = { slug: string; title: Localized; desc: Localized; Page: () => ReactNode };
 
@@ -297,6 +297,44 @@ const BRAND_CSS = brandCss(BRAND);
 const DEMO_CSS = `${BRAND_CSS.replaceAll(":root", ".brand-demo").replaceAll("[data-theme=", ".brand-demo [data-theme=")}
 [lang="ar"] .brand-demo { --p-font-sans: var(--p-font-sans-ar); }`;
 
+// The shape, fill and weight values beside the default. The variables sit on the sample; in a project they are in the brand file.
+const SHAPE: Brand = {
+  light: { field: "#ffffff", raised: "#ffffff" },
+  vars: { "radius-control": "8px", "radius-badge": "6px", "weight-label": "400" },
+};
+const SHAPE_STYLE = Object.fromEntries(Object.entries({ ...SHAPE.light, ...SHAPE.vars }).map(([k, v]) => [`--p-${k}`, v])) as CSSProperties;
+
+function Shape() {
+  const l = useL();
+  return (
+    <Stack gap={4}>
+      <Text tone="muted">
+        {l({
+          en: "Five values set shape, fill and weight; unset, a component uses the fallback. radius-control (buttons, segmented controls, chips, page buttons, calendar days) and radius-badge (Badge, Tag) fall back to the pill radius; weight-label (column headers, Badge) to medium; the colors field (text fields, checkboxes, radios) to surface and raised (menus, sheets, dialogs, toasts) to surface-2.",
+          ar: "خمس قيم تضبط الشكل والتعبئة والوزن؛ وما لم تُضبط يستعمل المكوّن القيمة الاحتياطية. radius-control (الأزرار ومفاتيح الأقسام والكبسولات وأزرار الصفحات وأيام التقويم) وradius-badge (‏Badge وTag) يرجعان إلى انحناء الكبسولة؛ وweight-label (رؤوس الأعمدة وBadge) إلى الوزن المتوسط؛ واللون field (الحقول النصية ومربعات الاختيار والأزرار المفردة) إلى surface، وraised (القوائم واللوحات والنوافذ والإشعارات) إلى surface-2.",
+        })}
+      </Text>
+      <pre dir="ltr" className="overflow-x-auto rounded-card border border-line bg-surface p-5 font-mono text-xs leading-relaxed text-fg-2">{`export const brand = ${JSON.stringify(SHAPE, null, 2)};`}</pre>
+      <Grid min="16rem" gap={4}>
+        {[
+          { name: l({ en: "Default", ar: "الافتراضي" }), style: undefined },
+          { name: l({ en: "Square controls", ar: "عناصر مربعة" }), style: SHAPE_STYLE },
+        ].map((s) => (
+          <section key={s.name} data-theme="light" style={s.style} className="grid content-start gap-4 rounded-card border border-line bg-bg p-6 text-fg">
+            <Label>{s.name}</Label>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button>{l({ en: "Save", ar: "حفظ" })}</Button>
+              <Button variant="secondary">{l({ en: "Cancel", ar: "إلغاء" })}</Button>
+              <Badge>{l({ en: "Draft", ar: "مسودة" })}</Badge>
+            </div>
+            <Input aria-label={l({ en: "Name", ar: "الاسم" })} placeholder={l({ en: "Name", ar: "الاسم" })} />
+          </section>
+        ))}
+      </Grid>
+    </Stack>
+  );
+}
+
 function Theming() {
   const l = useL();
   const pre = "overflow-x-auto rounded-card border border-line bg-surface p-5 font-mono text-xs leading-relaxed text-fg-2";
@@ -331,6 +369,7 @@ function Theming() {
           </section>
         ))}
       </Grid>
+      <Shape />
     </Stack>
   );
 }

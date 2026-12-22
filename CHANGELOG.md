@@ -2,6 +2,30 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.32.0
+
+### Upgrade
+
+- Update `@percentsa/tokens` together with `@percentsa/ui`: the components read new utilities from its `theme.css`.
+
+### New
+
+- Five brand values set the shape of controls and badges, the weight of small labels and the fill of fields and raised panels: `vars["radius-control"]`, `vars["radius-badge"]`, `vars["weight-label"]`, and the colors `field` and `raised` (dark, light). A brand that sets none of them looks as before. `checkBrand()` checks `fg`, `fg-2` and `fg-3` on a set `field` or `raised`.
+- Combobox: `size="sm"` has the height of a Button and of a small DatePicker, for a filter row.
+
+### Changed
+
+- Badge `variant="solid"` is `primary` with `primary-fg` text (was `fg` with `bg` text). With Percent's colors it looks the same; with a brand color, a count beside a primary button has the same color.
+
+### Fixed
+
+- Arabic: the number columns of Table, DataTable, TreeTable, AllocationTable, LineItemsEditor and Invoice, and the amounts of TotalsList, Invoice and AllocationTable totals, now end on the right, so the last digits stand under each other.
+- Select: a long chosen text wrapped past the box. It now stays on one line and ends with dots.
+- Checkbox, Switch, RadioGroup and ChoiceCardGroup: the description of a disabled choice keeps its full strength; only the box and the label fade.
+- FormBar in a Sheet: rows showed under the bar. Use `className="-mx-6 -bottom-6 -mb-6 mt-auto px-6"` (the docs had less).
+- EmptyState: a brand's `mark` keeps its own size and color. It was drawn 24 px and muted.
+- DropdownMenu, ContextMenu, FilterBar and ColumnsMenu: a long menu went off the screen. It now keeps to the screen and scrolls.
+
 ## 0.31.1
 
 ### Fixed

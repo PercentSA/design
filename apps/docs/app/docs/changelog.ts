@@ -17,6 +17,23 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.32.0",
+    date: null,
+    summary: "A brand can set the shape of controls and badges, field and panel fills and label weight; amounts line up in Arabic; long menus scroll.",
+    changes: [
+      c("action", "Update `@percentsa/tokens` together with `@percentsa/ui`: the components read new utilities from its `theme.css`."),
+      c("new", "Five brand values set the shape of controls and badges, the weight of small labels and the fill of fields and raised panels: `vars[\"radius-control\"]`, `vars[\"radius-badge\"]`, `vars[\"weight-label\"]`, and the colors `field` and `raised` (dark, light). A brand that sets none of them looks as before. `checkBrand()` checks `fg`, `fg-2` and `fg-3` on a set `field` or `raised`."),
+      c("new", "Combobox: `size=\"sm\"` has the height of a Button and of a small DatePicker, for a filter row."),
+      c("better", "Badge `variant=\"solid\"` is `primary` with `primary-fg` text (was `fg` with `bg` text). With Percent's colors it looks the same; with a brand color, a count beside a primary button has the same color."),
+      c("fixed", "Arabic: the number columns of Table, DataTable, TreeTable, AllocationTable, LineItemsEditor and Invoice, and the amounts of TotalsList, Invoice and AllocationTable totals, now end on the right, so the last digits stand under each other."),
+      c("fixed", "Select: a long chosen text wrapped past the box. It now stays on one line and ends with dots."),
+      c("fixed", "Checkbox, Switch, RadioGroup and ChoiceCardGroup: the description of a disabled choice keeps its full strength; only the box and the label fade."),
+      c("fixed", "FormBar in a Sheet: rows showed under the bar. Use `className=\"-mx-6 -bottom-6 -mb-6 mt-auto px-6\"` (the docs had less)."),
+      c("fixed", "EmptyState: a brand's `mark` keeps its own size and color. It was drawn 24 px and muted."),
+      c("fixed", "DropdownMenu, ContextMenu, FilterBar and ColumnsMenu: a long menu went off the screen. It now keeps to the screen and scrolls."),
+    ],
+  },
+  {
     version: "0.31.1",
     date: "2026-12-20",
     summary: "AttentionList badges are not cut; Chromium reads the sheet and line cell names without a space before the colon or comma.",
