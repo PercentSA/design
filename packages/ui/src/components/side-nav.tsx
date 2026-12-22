@@ -39,10 +39,10 @@ function Group({ group, list, iconOnly }: { group: SideNavGroup; list: boolean; 
                   {item.icon != null && <span aria-hidden className="contents">{item.icon}</span>}
                   <span className="min-w-0 flex-1">
                     <span className="block break-words">{item.label}</span>
-                    {list && item.description != null && <span className="mt-0.5 block text-sm font-normal text-fg-3">{item.description}</span>}
+                    {list && item.description != null && <span className="mt-0.5 block text-sm font-normal text-fg-3 forced-colors:[[aria-current=page]_&]:text-[HighlightText]">{item.description}</span>}
                   </span>
                   {item.badge != null && <Badge className="h-5 px-2">{item.badge}</Badge>}
-                  {list && <ChevronRight aria-hidden className="text-fg-3 rtl:-scale-x-100" />}
+                  {list && <ChevronRight aria-hidden className="text-fg-3 forced-colors:[[aria-current=page]_&]:text-[HighlightText] rtl:-scale-x-100" />}
                 </L>
               </li>
             );
