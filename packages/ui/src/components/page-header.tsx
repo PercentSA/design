@@ -7,6 +7,7 @@ import { useLinkComponent, useStrings, useText } from "../provider";
 import { buttonClass } from "./button-class";
 import { DropdownMenu, type MenuItem } from "./menus";
 import type { Crumb } from "./navigation";
+import { FADE_BUT_TEXT } from "./input-classes";
 
 const isDanger = (item: MenuItem) => typeof item === "object" && "label" in item && !!item.danger;
 
@@ -40,8 +41,8 @@ function PanelItems({ items, onDone }: { items: MenuItem[]; onDone: () => void }
         const content = (
           <>
             {item.icon}
-            <span className="flex-1">
-              {item.label}
+            <span data-text="" className="flex-1">
+              {item.disabled && item.description ? <span className="opacity-50">{item.label}</span> : item.label}
               {/* Kept out of the item's name; aria-describedby reads it as the description. */}
               {item.description && (
                 <span id={describedBy} aria-hidden="true" className="block text-xs text-fg-3">
@@ -51,7 +52,7 @@ function PanelItems({ items, onDone }: { items: MenuItem[]; onDone: () => void }
             </span>
           </>
         );
-        const className = cn(PANEL_ITEM, item.danger && "text-danger hover:text-danger");
+        const className = cn(PANEL_ITEM, item.danger && "text-danger hover:text-danger", item.disabled && item.description && cn("disabled:opacity-100", FADE_BUT_TEXT));
         // A disabled link item renders as a disabled button: nothing to follow.
         if (item.href && !item.disabled)
           return (

@@ -11,6 +11,9 @@ export const DROPDOWN_CONTENT = `${MENU_CONTENT} max-h-(--radix-dropdown-menu-co
 export const MENU_ITEM =
   "relative flex min-h-(--p-control-h-xs) cursor-default items-center gap-2 rounded-lg py-2 ps-3 pe-8 text-sm text-fg-2 outline-none select-none data-disabled:opacity-50 data-highlighted:bg-fg/10 data-highlighted:text-fg";
 
+// A disabled item with a description fades all but its text block (`data-text`): the description often says why it is blocked.
+export const FADE_BUT_TEXT = "[&>:not([data-text])]:opacity-50";
+
 // The highlighted option of a long list stays in view (runs when the highlight lands on an option).
 export const inView = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "nearest" });
 

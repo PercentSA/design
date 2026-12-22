@@ -156,13 +156,13 @@ export function Combobox({
               data-highlighted={i === active ? "" : undefined}
               data-disabled={o.disabled ? "" : undefined}
               ref={i === active ? inView : undefined}
-              className={MENU_ITEM}
+              className={cn(MENU_ITEM, o.disabled && o.description && "data-disabled:opacity-100")}
               onMouseMove={() => setActive(i)}
               onClick={() => choose(o)}
             >
               {o.description ? (
                 <span className="grid min-w-0">
-                  <span>{o.label}</span>
+                  <span className={o.disabled ? "opacity-50" : undefined}>{o.label}</span>
                   <span className="text-xs text-fg-3">{o.description}</span>
                 </span>
               ) : (

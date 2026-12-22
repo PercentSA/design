@@ -5,7 +5,7 @@ import { ContextMenu as RadixContextMenu, DropdownMenu as RadixDropdown } from "
 import { cn } from "../lib/cn";
 import { useLinkComponent, useStrings } from "../provider";
 import { forgetContextFocus, rememberContextFocus } from "./dialog-parts";
-import { DROPDOWN_CONTENT, MENU_CONTENT, MENU_ITEM } from "./input-classes";
+import { DROPDOWN_CONTENT, FADE_BUT_TEXT, MENU_CONTENT, MENU_ITEM } from "./input-classes";
 
 export type MenuItem =
   | "separator"
@@ -39,11 +39,12 @@ function Items({ parts: P, items }: { parts: Parts; items: MenuItem[] }) {
           {item.heading}
         </P.Label>
       );
+    const faded = !!item.disabled && !!item.description;
     const content = (
       <>
         {item.icon}
-        <span className="flex-1">
-          {item.label}
+        <span data-text="" className="flex-1">
+          {faded ? <span className="opacity-50">{item.label}</span> : item.label}
           {/* Kept out of the item's name; aria-describedby reads it as the description. */}
           {item.description && (
             <span id={`${id}${i}`} aria-hidden="true" className="block text-xs text-fg-3">
@@ -67,7 +68,7 @@ function Items({ parts: P, items }: { parts: Parts; items: MenuItem[] }) {
         onSelect={item.onSelect}
         disabled={item.disabled}
         aria-describedby={item.description ? `${id}${i}` : undefined}
-        className={cn(MENU_ITEM, "pe-3 [&_svg]:size-4", item.danger && "text-danger data-highlighted:text-danger")}
+        className={cn(MENU_ITEM, "pe-3 [&_svg]:size-4", item.danger && "text-danger data-highlighted:text-danger", faded && cn("data-disabled:opacity-100", FADE_BUT_TEXT))}
       >
         {link ? (
           <L href={item.href} target={item.target} rel={item.target === "_blank" ? "noopener noreferrer" : undefined}>
