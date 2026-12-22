@@ -4,7 +4,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Select as RadixSelect, Slider as RadixSlider } from "radix-ui";
 import { cn } from "../lib/cn";
-import { useStrings } from "../provider";
+import { useStrings, useDir } from "../provider";
 import { useFieldControl, useFieldLabelId } from "./field";
 import { FIELD_BOX, TEXT_BOX, MENU_ITEM } from "./input-classes";
 
@@ -86,6 +86,7 @@ export function Select({
   "aria-invalid"?: boolean;
 }) {
   const [own, setOwn] = useState(root.defaultValue ?? "");
+  const rtl = useDir() === "rtl";
   const { required, ...trigger } = useFieldControl({ id, "aria-describedby": describedBy, "aria-invalid": invalid, required: root.required });
   // Control follows the key, not the value: a controlled `value={undefined}` means the empty item.
   const current = ("value" in root ? root.value : own) ?? "";
@@ -101,7 +102,16 @@ export function Select({
           root.onValueChange?.(next);
         },
       }
-    : {};
+    : {
+        onValueChange: (v) => {
+          setOwn(v);
+          root.onValueChange?.(v);
+        },
+      };
+  // What the closed menu shows. A plain text takes its own direction, so a Latin name in an Arabic page is cut at its end,
+  // not at its start; it stays on the page's side. Other content (a badge, an icon) keeps the page's direction.
+  const shown = current === "" ? (emptyLabel ?? placeholder) : (valueText ?? options.find((o) => o.value === current)?.label);
+  const text = typeof shown === "string";
   return (
     <RadixSelect.Root {...root} {...empty} required={required}>
       {emptyLabel && root.name && <input type="hidden" name={root.name} value={current} form={root.form} disabled={root.disabled} />}
@@ -110,7 +120,7 @@ export function Select({
         aria-label={label}
         className={cn(TEXT_BOX, "group flex items-center justify-between gap-2 text-start data-placeholder:text-fg-3", className)}
       >
-        <span className="min-w-0 flex-1 truncate text-start">
+        <span dir={text ? "auto" : undefined} className={cn("min-w-0 flex-1 truncate", text ? (rtl ? "text-right" : "text-left") : "text-start")}>
           <RadixSelect.Value placeholder={placeholder}>{emptyLabel && current === "" ? undefined : valueText}</RadixSelect.Value>
         </span>
         <RadixSelect.Icon>
