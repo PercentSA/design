@@ -1,8 +1,8 @@
 import { contrast } from "./contrast";
 import { color, THEMES, type ColorToken, type duration, type easing, type radius, type Theme } from "./tokens";
 
-/** `field` (fill of fields, default `surface`) and `raised` (menus, sheets, dialogs, default `surface-2`) are unset unless a brand sets them. */
-export type BrandColor = ColorToken | "field" | "raised" | "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5";
+/** `field` (fill of fields, default `surface`), `raised` (menus, sheets, dialogs, default `surface-2`) and `control-fg` (text of secondary and ghost buttons and menu rows, default `fg-2`) are unset unless a brand sets them. */
+export type BrandColor = ColorToken | "field" | "raised" | "control-fg" | "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5";
 export type BrandVar =
   | "font-sans"
   | "font-sans-ar"
@@ -55,9 +55,9 @@ export function brandCss(brand: Brand): string {
   for (const [k, v] of Object.entries(brand.dark ?? {}) as [BrandColor, string | undefined][])
     if (v !== undefined) light[k] = (color.light as Partial<Record<BrandColor, string>>)[k] ?? "initial";
   for (const [k, v] of Object.entries(brand.light ?? {}) as [BrandColor, string | undefined][]) if (v !== undefined) light[k] = v;
-  // field and raised have no rule in tokens.css: a mode that does not set one resets it, so it cannot inherit the other mode's.
+  // field, raised and control-fg have no rule in tokens.css: a mode that does not set one resets it, so it cannot inherit the other mode's.
   const dark: Partial<Record<string, string>> = { ...brand.dark };
-  for (const k of ["field", "raised"] as const) if (light[k] !== undefined) dark[k] ??= "initial";
+  for (const k of ["field", "raised", "control-fg"] as const) if (light[k] !== undefined) dark[k] ??= "initial";
   // The hover of a close button on a raised panel: a brand's `raised` can equal `surface` or `surface-2`, so it is a tint of the text, as in a menu.
   const hover = (body: Partial<Record<string, string>>) =>
     body.raised === undefined ? body : { ...body, "raised-hover": body.raised === "initial" ? "initial" : "color-mix(in srgb, var(--p-fg) 10%, transparent)" };
@@ -70,7 +70,7 @@ export function brandCss(brand: Brand): string {
 }
 
 const PAIRS: [fg: BrandColor, bg: BrandColor, min: number][] = [
-  ...(["fg", "fg-2", "fg-3"] as const).flatMap((fg) => (["bg", "surface", "surface-2", "field", "raised"] as const).map((bg) => [fg, bg, 4.5] as [BrandColor, BrandColor, number])),
+  ...(["fg", "fg-2", "fg-3", "control-fg"] as const).flatMap((fg) => (["bg", "surface", "surface-2", "field", "raised"] as const).map((bg) => [fg, bg, 4.5] as [BrandColor, BrandColor, number])),
   ["primary-fg", "primary", 4.5],
   // Selected states (radio dot, tab line, slider) are primary: 3:1 like other UI parts (WCAG 1.4.11).
   ["primary", "bg", 3],

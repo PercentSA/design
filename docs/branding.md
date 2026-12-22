@@ -117,6 +117,7 @@ A brand can also set these. Unset, a component uses the fallback, so a brand fil
 | `vars["weight-label"]` | `--p-weight-label` | `font-label` | medium (500) | column headers, Badge |
 | `field` (dark, light) | `--p-field` | `bg-field` | `surface` | text fields, checkboxes, radios |
 | `raised` (dark, light) | `--p-raised` | `bg-raised` | `surface-2` | menus, sheets, dialogs, popovers, toasts |
+| `control-fg` (dark, light; 0.34.0) | `--p-control-fg` | `text-control-fg` | `fg-2` | text and icons of secondary and ghost buttons, menu and list rows, and the controls drawn like them; hover stays `fg` |
 | `vars["text-button"]` (0.33.0) | `--p-text-button` | `text-button-sm`, `-md`, `-lg` | 12, 13 and 14 px by size (toggles: 13 px) | Button (every size and the link variant) and every part drawn with it or with `buttonClass()`; the items of Toggle, ToggleGroup and SegmentedControl |
 | `vars["radius-dot"]` (0.33.0) | `--p-radius-dot` | `rounded-dot` | `--p-radius-pill` | the dots of StatusDot, StatusBadge, toasts, Timeline and the sidebar |
 | `vars["duration-menu"]` (0.33.0) | `--p-duration-menu` | none | 600ms | the entry of the phone menu; its delays scale with it |
@@ -131,6 +132,6 @@ export const brand = {
 
 `text-button` is one size for the three button sizes and for the toggle and segmented control items. The mark of a single choice (RadioGroup, the tick circle of ChoiceCardGroup) is always a circle, so that it does not look like a checkbox.
 
-`checkBrand()` needs 4.5:1 for `fg`, `fg-2` and `fg-3` on a set `field` or `raised`. It does not check `line-strong` against `field`: a brand should give the edge of a field 3:1 there (WCAG 1.4.11).
+`checkBrand()` needs 4.5:1 for `fg`, `fg-2` and `fg-3` on a set `field` or `raised`, and for a set `control-fg` on `bg`, `surface`, `surface-2`, `field` and `raised`. It does not check `line-strong` against `field`: a brand should give the edge of a field 3:1 there (WCAG 1.4.11).
 
 With `raised` set, `brandCss()` also writes `--p-raised-hover` (10% of `fg`), the hover of the close button on a raised panel; without it that hover is `surface`. A project that writes the CSS by hand and sets `--p-raised` to the same colour as `surface` sets `--p-raised-hover` too.

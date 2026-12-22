@@ -30,7 +30,7 @@ import { fieldContext, useFieldControl, useFieldLabelId } from "./field";
 import { Select } from "./inputs";
 import { TEXT_BOX } from "./input-classes";
 
-const NAV_BTN = "grid size-9 shrink-0 place-items-center rounded-control text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg [&_svg]:size-4";
+const NAV_BTN = "grid size-9 shrink-0 place-items-center rounded-control text-control-fg transition-colors hover:bg-surface-2 hover:text-fg [&_svg]:size-4";
 const LIST = "h-(--p-control-h-sm) px-2.5 text-sm";
 const monthIndex = (v: MonthView) => v.year * 12 + v.month - 1;
 
@@ -450,7 +450,7 @@ export function DateRangePicker({
                     onValueChange(rangePreset(id, todayPlain(), weekStart));
                     setOpen(false);
                   }}
-                  className="rounded-field px-3 py-2 text-start text-sm text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg"
+                  className="rounded-field px-3 py-2 text-start text-sm text-control-fg transition-colors hover:bg-surface-2 hover:text-fg"
                 >
                   {t(s[id])}
                 </button>

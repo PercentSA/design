@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { act, type ReactNode } from "react";
 import { Button, ColumnsMenu, Combobox, ContextMenu, DatePicker, DateRangePicker, DropdownMenu, FilterBar, HoverCard, MobileMenu, PercentProvider, Popover, Select, Sheet, Toaster, Tooltip, toast } from "../src";
+import { cn } from "../src/lib/cn";
 import { click, mount, press, useDom } from "./dom";
 
 useDom();
@@ -120,5 +121,26 @@ describe("toast icon", () => {
   });
   test("null: no dot and no icon", async () => {
     expect((await show({ title: "Saved", tone: "danger", icon: null })).querySelector(".rounded-dot")).toBeNull();
+  });
+});
+
+describe("control text colour", () => {
+  const classes = () => new Set([...document.querySelectorAll("button, [role=menuitem]")].map((e) => e.className.split(" ")));
+
+  test("secondary and ghost buttons and menu rows take control-fg and keep their text size", async () => {
+    await mount(app(<><Button variant="secondary">Two</Button><Button variant="ghost">Three</Button><DropdownMenu defaultOpen trigger={<Button>One</Button>} items={[{ label: "Row" }, { label: "Delete", danger: true }]} />
+</>));
+    await tick();
+    const [two, three, one, row, danger] = [...classes()];
+    for (const c of [two!, three!]) expect(c).toEqual(expect.arrayContaining(["text-control-fg", "text-button-md", "hover:text-fg"]));
+    expect(row).toEqual(expect.arrayContaining(["text-control-fg", "text-sm"]));
+    expect(one).not.toContain("text-control-fg"); // primary
+    expect(danger).toContain("text-danger");
+    expect(danger).not.toContain("text-control-fg");
+  });
+  test("cn: a text colour and control-fg replace each other, a text size stays", () => {
+    expect(cn("text-control-fg", "text-fg")).toBe("text-fg");
+    expect(cn("text-button-md text-control-fg")).toBe("text-button-md text-control-fg");
+    expect(cn("text-control-fg", "text-sm")).toBe("text-control-fg text-sm");
   });
 });

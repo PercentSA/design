@@ -7,6 +7,7 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 ### New
 
 - [Toast](https://design.percent.sa/en/components/toast): `toast({ icon })` replaces the dot of the tone; `icon: null` shows none.
+- Brand colour `control-fg` (dark, light; CSS `--p-control-fg`, utility `text-control-fg`): the text and icons of secondary and ghost buttons, menu and list rows and the controls drawn like them. Unset it is `fg-2`, as before. Update `@percentsa/tokens` together with `@percentsa/ui`.
 
 ### Fixed
 
