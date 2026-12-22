@@ -7,11 +7,13 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 ### Upgrade
 
 - Update `@percentsa/tokens` together with `@percentsa/ui`: the components read new utilities from its `theme.css`.
+- Arabic: a column with buttons that had `align="end"` takes `align="edge"`, or it moves to the right side of its cell. `edge` is new, on TableHead, TableCell and the columns of DataTable, TreeTable, AllocationTable and LineItemsEditor.
+- FormBar in a Sheet: rows showed under the bar, and on a white `raised` sheet the bar was grey. Use `className="-mx-6 -bottom-6 -mb-6 mt-auto bg-raised px-6"`.
 
 ### New
 
-- Five brand values set the shape of controls and badges, the weight of small labels and the fill of fields and raised panels: `vars["radius-control"]`, `vars["radius-badge"]`, `vars["weight-label"]`, and the colors `field` and `raised` (dark, light). A brand that sets none of them looks as before. `checkBrand()` checks `fg`, `fg-2` and `fg-3` on a set `field` or `raised`.
-- Combobox: `size="sm"` has the height of a Button and of a small DatePicker, for a filter row.
+- Five brand values set the shape of controls and badges, the weight of small labels and the fill of fields and raised panels: `vars["radius-control"]`, `vars["radius-badge"]`, `vars["weight-label"]`, and the colors `field` and `raised` (dark, light). A brand that sets none of them looks as before. `checkBrand()` checks `fg`, `fg-2` and `fg-3` on a set `field` or `raised`. With `raised` set, `brandCss()` also writes `--p-raised-hover`, the hover of a close button on a panel; CSS written by hand sets it too when `raised` equals `surface`.
+- Combobox: `size="sm"` has the height of a Button and of a small DatePicker, for a filter row. The native `size` number of the input is no longer a prop: `size={20}` is a type error.
 
 ### Changed
 
@@ -19,10 +21,10 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 
 ### Fixed
 
-- Arabic: the number columns of Table, DataTable, TreeTable, AllocationTable, LineItemsEditor and Invoice, and the amounts of TotalsList, Invoice and AllocationTable totals, now end on the right, so the last digits stand under each other.
+- Arabic: the number columns of Table, DataTable, TreeTable, AllocationTable, LineItemsEditor, LineItemsTable and Invoice, and the amounts of TotalsList, Invoice and AllocationTable totals, now end on the right, so the last digits stand under each other.
 - Select: a long chosen text wrapped past the box. It now stays on one line and ends with dots.
 - Checkbox, Switch, RadioGroup and ChoiceCardGroup: the description of a disabled choice keeps its full strength; only the box and the label fade.
-- FormBar in a Sheet: rows showed under the bar. Use `className="-mx-6 -bottom-6 -mb-6 mt-auto px-6"` (the docs had less).
+- A disabled menu item (also in the phone menu of PageHeader) and a disabled Combobox option keep their description at full strength.
 - EmptyState: a brand's `mark` keeps its own size and color. It was drawn 24 px and muted.
 - DropdownMenu, ContextMenu, FilterBar and ColumnsMenu: a long menu went off the screen. It now keeps to the screen and scrolls.
 
