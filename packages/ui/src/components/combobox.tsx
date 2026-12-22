@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useStrings, useText } from "../provider";
@@ -22,7 +22,7 @@ export type ComboboxOption = {
  * accents and Arabic letter forms. `name` posts the chosen value with the form. The list is a
  * popover layer: it is not clipped by its parents, and Escape inside a dialog closes only the list.
  * Server search: `onQueryChange` gets each typed query and `options` are its results, shown as given
- * (the app debounces). `limit` shows the first matches only; `onCreate` adds an "Add" option last.
+ * (the app debounces). `onLoadMore` with `hasMore` loads more rows on scroll. `limit` shows the first matches only; `onCreate` adds an "Add" option last.
  */
 export function Combobox({
   options,
@@ -32,6 +32,9 @@ export function Combobox({
   onQueryChange,
   loading,
   valueLabel,
+  onLoadMore,
+  hasMore,
+  loadingMore,
   limit,
   onCreate,
   size = "md",
@@ -50,7 +53,13 @@ export function Combobox({
   loading?: boolean;
   /** The label of the chosen value when it is not in `options` (server search). */
   valueLabel?: string;
-  /** Shows the first `limit` matches and a row that says how many more there are. */
+  /** Asks for the next rows: the end of the list is close, or ArrowDown is on the last row. Called once for each new number of options. */
+  onLoadMore?: () => void;
+  /** There are more rows than `options` holds. */
+  hasMore?: boolean;
+  /** Shows a last "Loading more" row under the rows that are there. */
+  loadingMore?: boolean;
+  /** Shows the first `limit` matches and a row that says how many more there are. Leave it out with `hasMore`. */
   limit?: number;
   /** Adds a last option, Add «query», when no option has the typed text as its label. */
   onCreate?: (query: string) => void;
@@ -71,6 +80,38 @@ export function Combobox({
   const create = onCreate && key && !loading && !options.some((o) => searchKey(o.label) === key) ? query.trim() : null;
   // Rows the arrows reach: the shown options, then the Add option.
   const count = shown.length + (create ? 1 : 0);
+  // Rows that load: rows cut by `limit` are not asked for.
+  const more = !!hasMore && matches.length === shown.length;
+  // The Add row stays highlighted when rows come in above it.
+  const [rowsBefore, setRowsBefore] = useState(shown.length);
+  if (rowsBefore !== shown.length) {
+    setRowsBefore(shown.length);
+    if (create && active === rowsBefore) setActive(shown.length);
+  }
+
+  // One call for each new number of options. The first value tells a new first page of the same length apart.
+  const page = `${options.length} ${options[0]?.value}`;
+  const asked = useRef<string | null>(null);
+  if (loading || !open) asked.current = null;
+  const loadMore = () => {
+    if (loading || loadingMore || asked.current === page) return;
+    asked.current = page;
+    onLoadMore?.();
+  };
+  const latest = useRef(loadMore);
+  latest.current = loadMore;
+  // The list mounts in a portal after the first commit, so its end is state, not a ref.
+  const [end, setEnd] = useState<HTMLDivElement | null>(null);
+  // A new observer after each page: it reports at once when the end is still in view (rows that do not fill the list).
+  useEffect(() => {
+    if (!end || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && latest.current(), {
+      root: end.parentElement,
+      rootMargin: "0px 0px 48px 0px",
+    });
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, [end, page, loadingMore]);
 
   const close = () => {
     setOpen(false);
@@ -92,6 +133,8 @@ export function Combobox({
   };
   const move = (by: number) => {
     if (!open) return openList(by);
+    // On the last row with more to come: ask, and stay. No wrap to the first row.
+    if (by > 0 && more && active === shown.length - 1) return loadMore();
     // From no highlight, ArrowDown goes to the first item and ArrowUp to the last.
     setActive((i) => (count ? ((i < 0 && by < 0 ? 0 : i) + by + count) % count : 0));
   };
@@ -111,6 +154,7 @@ export function Combobox({
           value={open ? query : label}
           onChange={(e) => {
             setQuery(e.target.value);
+            asked.current = null;
             setActive(e.target.value ? 0 : -1);
             setOpen(true);
             onQueryChange?.(e.target.value);
@@ -172,6 +216,12 @@ export function Combobox({
             </div>
           ))}
           {matches.length > shown.length && <div className="px-3 py-2 text-sm text-fg-3">{t(s.typeToNarrow(matches.length - shown.length))}</div>}
+          {more && !loading && <div ref={setEnd} aria-hidden className="h-px" />}
+          {loadingMore && !loading && (
+            <div role="presentation" aria-hidden={false} className="px-3 py-2 text-sm text-fg-3">
+              {t(s.loadingMore)}
+            </div>
+          )}
           {create && (
             <div
               id={`${listId}-${shown.length}`}
