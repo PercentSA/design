@@ -36,7 +36,7 @@ registry.json  shadcn-style registry (copy-in components), built into apps/docs/
 ```
 
 - Bun workspaces; `bun test`; TypeScript strict. Packages compile with `tsc` to ESM + `.d.ts`.
-- Same versions as percent.sa: React 19, React Router 8.3.1, Tailwind CSS 4.3, Vite 8, Bun.
+- Same versions as percent.sa: React 19, React Router 8.5.4, Tailwind CSS 4.3, Vite 8, Bun.
 - Dependencies of `@percentsa/ui`: `radix-ui`, `lucide-react`, `clsx`, `tailwind-merge`. React is a peer dependency. No other UI library.
 - Optional peer `react-hook-form` (^7.55), used only by the entry `@percentsa/ui/react-hook-form`; the core entry never imports it.
 
