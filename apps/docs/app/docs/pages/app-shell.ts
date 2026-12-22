@@ -24,9 +24,9 @@ export const pages: DocPage[] = [
     "PrintArea",
     "app",
     "PrintArea, usePrint",
-    ["PrintAreaExample"],
-    "Prints one part of a page on A4, portrait or landscape, black on white in every theme. The header repeats at the top of every page, and the page numbers are at the bottom. Nothing else on the page prints, also not an open sheet. The area is hidden on screen. Render the rows before print() (with flushSync when they change in the same click). Over 500 rows, turn the print button off and show tooManyRowsToPrint: export the list, or filter it.",
-    "تطبع جزءًا واحدًا من الصفحة على ورق A4، طوليًا أو عرضيًا، بالأسود على الأبيض في كل مظهر. يتكرر الرأس أعلى كل صفحة، وأرقام الصفحات في أسفلها. لا يُطبع شيء آخر من الصفحة، ولا لوحة مفتوحة. المنطقة مخفية على الشاشة. اعرض الصفوف قبل print()‎ (مع flushSync إن تغيّرت في النقرة نفسها). فوق 500 صف، عطّل زر الطباعة واعرض tooManyRowsToPrint: صدّر القائمة أو ضيّق التصفية.",
+    ["PrintAreaExample", "PrintAreaReceiptExample"],
+    "Prints one part of a page on A4, portrait or landscape, black on white in every theme. The header repeats at the top of every page, and the page numbers are at the bottom. Nothing else on the page prints, also not an open sheet. The area is hidden on screen. Render the rows before print() (with flushSync when they change in the same click). Over 500 rows, turn the print button off and show tooManyRowsToPrint: export the list, or filter it. `paper=\"receipt-80\"` prints an 80 mm receipt: 72 mm of print in the middle, no page numbers, `orientation` is ignored and the header prints once. CSS cannot ask for a page of a fixed width and an open height (`size: 80mm auto` is invalid and Chrome then uses its default paper), so `usePrint` measures the area and sets the height, in mm rounded up.",
+    "تطبع جزءًا واحدًا من الصفحة على ورق A4، طوليًا أو عرضيًا، بالأسود على الأبيض في كل مظهر. يتكرر الرأس أعلى كل صفحة، وأرقام الصفحات في أسفلها. لا يُطبع شيء آخر من الصفحة، ولا لوحة مفتوحة. المنطقة مخفية على الشاشة. اعرض الصفوف قبل print()‎ (مع flushSync إن تغيّرت في النقرة نفسها). فوق 500 صف، عطّل زر الطباعة واعرض tooManyRowsToPrint: صدّر القائمة أو ضيّق التصفية. تطبع `paper=\"receipt-80\"` إيصالًا بعرض 80 مم: 72 مم مطبوعة في الوسط، بلا أرقام صفحات، وتُهمل `orientation`، ويُطبع الرأس مرة واحدة. لا تستطيع CSS طلب صفحة بعرض ثابت وارتفاع مفتوح (`size: 80mm auto` غير صالحة، ويستخدم Chrome عندها ورقه الافتراضي)، لذلك تقيس `usePrint` المنطقة وتضبط الارتفاع بالمليمتر مقرّبًا إلى الأعلى.",
   ),
   p(
     "sidebar",
