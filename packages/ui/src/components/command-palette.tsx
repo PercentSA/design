@@ -119,7 +119,7 @@ function Palette({
           <span className={cn("block truncate", c.disabled && "opacity-50")}>{c.label}</span>
           {(c.disabled || c.description) && <span className="block truncate text-xs text-fg-3 [[data-highlighted]_&]:text-fg-2">{c.disabled || c.description}</span>}
         </span>
-        {c.badge && <span className={cn("shrink-0 rounded-pill border border-line px-2 text-xs text-fg-2", c.disabled && "opacity-50")}>{c.badge}</span>}
+        {c.badge && <span className={cn("shrink-0 rounded-badge border border-line px-2 text-xs text-fg-2", c.disabled && "opacity-50")}>{c.badge}</span>}
         {c.shortcut && <Kbd>{c.shortcut}</Kbd>}
       </li>
     );
@@ -234,7 +234,7 @@ function PaletteDialog({ anchor, sheet, ...props }: PaletteProps & { anchor?: Re
           onOpenAutoFocus={() => (back.current = returnTarget(document.activeElement))}
           onCloseAutoFocus={(e) => returnFocus(e, anchor?.current ?? back.current)}
           className={cn(
-            "fixed z-(--p-z-overlay) overflow-hidden border-line bg-surface-2 text-fg shadow-overlay",
+            "fixed z-(--p-z-overlay) overflow-hidden border-line bg-raised text-fg shadow-overlay",
             sheet ? ["p-sheet overflow-y-auto", SIDE.bottom] : "p-pop start-1/2 top-[12dvh] w-[calc(100%-2rem)] max-w-xl rounded-panel border ltr:-translate-x-1/2 rtl:translate-x-1/2",
           )}
         >
@@ -267,7 +267,7 @@ function AnchoredPalette({ anchor, ...props }: PaletteProps & { anchor: RefObjec
           // The anchor is not a Radix trigger: without this, a press on it closes the popover and its click opens it again.
           onInteractOutside={(e) => anchor.current?.contains(e.target as Node) && e.preventDefault()}
           // The list scrolls inside the room that is left (a phone keyboard, a short window).
-          className="p-pop z-(--p-z-overlay) flex max-h-[min(30rem,var(--radix-popover-content-available-height))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-panel border border-line bg-surface-2 text-fg shadow-overlay"
+          className="p-pop z-(--p-z-overlay) flex max-h-[min(30rem,var(--radix-popover-content-available-height))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-panel border border-line bg-raised text-fg shadow-overlay"
         >
           {palette(props)}
         </Popover.Content>

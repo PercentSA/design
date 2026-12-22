@@ -1308,8 +1308,8 @@
     {
       "name": "input-classes",
       "type": "registry:lib",
-      "title": "FIELD_BOX, TEXT_BOX, MENU_ITEM, MONO_INPUT",
-      "description": "@percentsa/ui: FIELD_BOX, TEXT_BOX, MENU_ITEM, inView, MONO_INPUT",
+      "title": "FIELD_BOX, TEXT_BOX, MENU_CONTENT, DROPDOWN_CONTENT",
+      "description": "@percentsa/ui: FIELD_BOX, TEXT_BOX, MENU_CONTENT, DROPDOWN_CONTENT, MENU_ITEM, FADE_BUT_TEXT, inView, MONO_INPUT",
       "registryDependencies": [
         "@percentsa/cn"
       ],
@@ -1324,7 +1324,10 @@
         "exports": [
           "FIELD_BOX",
           "TEXT_BOX",
+          "MENU_CONTENT",
+          "DROPDOWN_CONTENT",
           "MENU_ITEM",
+          "FADE_BUT_TEXT",
           "inView",
           "MONO_INPUT"
         ]
@@ -1895,6 +1898,7 @@
       "registryDependencies": [
         "@percentsa/button-class",
         "@percentsa/cn",
+        "@percentsa/input-classes",
         "@percentsa/menus",
         "@percentsa/navigation",
         "@percentsa/provider"

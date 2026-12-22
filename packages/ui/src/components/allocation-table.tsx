@@ -98,6 +98,7 @@ export function AllocationTable<Row extends { id: string; open: string }>({
                       {amountWord}
                     </span>
                     <MoneyInput
+                      className="rtl:[&_input]:text-right"
                       value={text}
                       onValueChange={(next) => onValueChange({ ...value, [row.id]: next })}
                       aria-labelledby={`${uid}t${i} ${uid}c${i}`}
@@ -117,16 +118,16 @@ export function AllocationTable<Row extends { id: string; open: string }>({
             {fillLabel ?? t(s.allocation.fill)}
           </Button>
         )}
-        <dl className="ms-auto grid gap-1">
-          <div data-part="applied" className="flex items-baseline justify-between gap-6">
+        <dl className="ms-auto grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1">
+          <div data-part="applied" className="col-span-2 grid grid-cols-subgrid items-baseline">
             <dt className="text-fg-2">{appliedLabel ?? t(s.allocation.applied)}</dt>
-            <dd>
+            <dd className="text-end rtl:text-right">
               <Money amount={Number(applied)} decimals={2} />
             </dd>
           </div>
-          <div data-part="rest" data-state={over ? "over" : undefined} className={cn("flex items-baseline justify-between gap-6", over && "text-danger")}>
+          <div data-part="rest" data-state={over ? "over" : undefined} className={cn("col-span-2 grid grid-cols-subgrid items-baseline", over && "text-danger")}>
             <dt className={over ? undefined : "text-fg-2"}>{restLabel ?? t(s.allocation.rest)}</dt>
-            <dd>
+            <dd className="text-end rtl:text-right">
               <Money amount={Number(rest)} decimals={2} />
             </dd>
           </div>

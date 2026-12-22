@@ -16,8 +16,8 @@ export const pages: DocPage[] = [
     "data",
     "Table, TableHeader, TableBody, TableRow, TableHead, TableCell",
     ["TableExample", "TableRowHeadersExample"],
-    "A styled native table that scrolls sideways on small screens. Put numbers in cells with align=\"end\" so the digits line up. TableHead is a column header (scope=\"col\": text-xs, muted, one line, h-10). `scope=\"row\"` makes a row header (a form line label) and looks like a body cell: py-3, text-sm, text-fg, normal weight, and it wraps. `wrap` lets a column header wrap onto more lines, and its height follows the text.",
-    "جدول أصلي منسّق يمرَّر أفقيًا على الشاشات الصغيرة. ضع الأرقام في خلايا بـ align=\"end\" لتصطف خاناتها. TableHead رأس عمود (scope=\"col\": text-xs وخافت وسطر واحد وh-10). يجعله `scope=\"row\"` رأس صف (عنوان سطر في نموذج) فيظهر كخلية عادية: py-3 وtext-sm وtext-fg وخط عادي، ويلتف نصه. ويسمح `wrap` لرأس العمود بالالتفاف على أكثر من سطر، ويتبع ارتفاعه النص.",
+    "A styled native table that scrolls sideways on small screens. Numbers: align=\"end\"; in Arabic they also end on the right. Buttons, badges and icons at the end: align=\"edge\", the end edge in both languages (also a column of DataTable, TreeTable, AllocationTable and LineItemsEditor). TableHead is a column header (scope=\"col\": text-xs, muted, one line, h-10). `scope=\"row\"` makes a row header (a form line label) and looks like a body cell: py-3, text-sm, text-fg, normal weight, and it wraps. `wrap` lets a column header wrap onto more lines, and its height follows the text.",
+    "جدول أصلي منسّق يمرَّر أفقيًا على الشاشات الصغيرة. الأرقام: align=\"end\"؛ وفي العربية تنتهي أيضًا عند اليمين. الأزرار والشارات والأيقونات في النهاية: align=\"edge\"، وهي حافة النهاية في اللغتين (وكذلك في أعمدة DataTable وTreeTable وAllocationTable وLineItemsEditor). TableHead رأس عمود (scope=\"col\": text-xs وخافت وسطر واحد وh-10). يجعله `scope=\"row\"` رأس صف (عنوان سطر في نموذج) فيظهر كخلية عادية: py-3 وtext-sm وtext-fg وخط عادي، ويلتف نصه. ويسمح `wrap` لرأس العمود بالالتفاف على أكثر من سطر، ويتبع ارتفاعه النص.",
   ),
   p(
     "data-table",

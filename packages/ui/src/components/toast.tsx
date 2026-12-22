@@ -65,7 +65,7 @@ export function Toaster() {
           key={t.id}
           duration={t.duration ?? 5000}
           onOpenChange={(open) => !open && dismissToast(t.id)}
-          className="p-toast relative grid gap-1 rounded-card border border-line bg-surface-2 p-4 pe-12 text-fg shadow-overlay"
+          className="p-toast relative grid gap-1 rounded-card border border-line bg-raised p-4 pe-12 text-fg shadow-overlay"
         >
           <RadixToast.Title className="flex items-center gap-2 text-sm font-medium">
             {t.tone && t.tone !== "default" && <span aria-hidden="true" className={cn("size-2 rounded-pill", DOT[t.tone])} />}
@@ -77,7 +77,7 @@ export function Toaster() {
               {t.action.label}
             </RadixToast.Action>
           )}
-          <RadixToast.Close aria-label={s.close} className="absolute end-3 top-3 grid size-8 place-items-center rounded-pill text-fg-3 hover:bg-surface hover:text-fg">
+          <RadixToast.Close aria-label={s.close} className="absolute end-3 top-3 grid size-8 place-items-center rounded-control text-fg-3 hover:bg-(--p-raised-hover,var(--p-surface)) hover:text-fg">
             <X aria-hidden className="size-4" />
           </RadixToast.Close>
         </RadixToast.Root>

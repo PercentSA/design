@@ -169,7 +169,7 @@ describe('DataTable density="print"', () => {
 
   test("RTL: no physical direction classes, same cells", () => {
     const el = dom(table({ density: "print" }), "ar");
-    expect(el.innerHTML).not.toMatch(/\b(pl|pr|ml|mr)-\d|text-left|text-right/);
+    expect(el.innerHTML).not.toMatch(/\b(pl|pr|ml|mr)-\d|text-left|(?<!rtl:)text-right/);
     expect(hasClass(el.querySelector("tbody td")!, "px-1", "py-1", "text-xs")).toBe(true);
   });
 
@@ -207,7 +207,7 @@ describe("TableHead scope and wrap", () => {
   test("the default is unchanged: scope col, h-10, nowrap, text-xs, text-fg-3", () => {
     const th = head(<TableHead>Name</TableHead>);
     expect(th.getAttribute("scope")).toBe("col");
-    expect(hasClass(th, "h-10", "px-3", "text-xs", "font-medium", "whitespace-nowrap", "text-fg-3", "text-start")).toBe(true);
+    expect(hasClass(th, "h-10", "px-3", "text-xs", "font-label", "whitespace-nowrap", "text-fg-3", "text-start")).toBe(true);
   });
 
   test('scope="row" has the look of a body cell: py-3, text-sm, text-fg, normal weight, wraps', () => {

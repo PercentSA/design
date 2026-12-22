@@ -298,7 +298,7 @@ export function Sheet({
           {...focus}
           {...drag.content}
           {...(description ? {} : { "aria-describedby": undefined })}
-          className={cn("p-sheet fixed z-(--p-z-overlay) flex flex-col gap-6 overflow-auto border-line bg-surface-2 p-6 text-fg shadow-overlay", SIDE[side], size === "lg" && side !== "bottom" && "w-[min(100%,56rem)]", className)}
+          className={cn("p-sheet fixed z-(--p-z-overlay) flex flex-col gap-6 overflow-auto border-line bg-raised p-6 text-fg shadow-overlay", SIDE[side], size === "lg" && side !== "bottom" && "w-[min(100%,56rem)]", className)}
         >
           {side === "bottom" ? (
             // The browser never pans here, so a drag on the handle or header always reaches the sheet.

@@ -5,12 +5,13 @@ import { Check } from "lucide-react";
 import { Checkbox as RadixCheckbox, RadioGroup as RadixRadioGroup, Switch as RadixSwitch } from "radix-ui";
 import { cn } from "../lib/cn";
 
-const ROW = "inline-flex cursor-pointer items-start gap-3 text-sm text-fg-2 has-disabled:cursor-not-allowed has-disabled:opacity-50";
+// A disabled row fades its box and label only: the description often says why the choice is blocked.
+const ROW = "group/p-choice inline-flex cursor-pointer items-start gap-3 text-sm text-fg-2 has-disabled:cursor-not-allowed";
 
 function RowText({ id, label, description }: { id: string; label: ReactNode; description?: ReactNode }) {
   return (
     <span className="grid gap-0.5">
-      <span id={`${id}-label`} className="text-fg">{label}</span>
+      <span id={`${id}-label`} className="text-fg group-has-disabled/p-choice:opacity-50">{label}</span>
       {description && <span id={`${id}-desc`} className="text-fg-3">{description}</span>}
     </span>
   );
@@ -33,7 +34,7 @@ export function Checkbox({
   return (
     <label className={cn(ROW, className)}>
       <RadixCheckbox.Root
-        className="mt-px grid size-5 shrink-0 place-items-center rounded-md border border-line-strong bg-surface text-primary-fg transition-colors data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary"
+        className="mt-px grid size-5 shrink-0 place-items-center rounded-md border border-line-strong bg-field text-primary-fg transition-colors disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary"
         {...rowAria(id, description, describedBy, props["aria-label"])}
         {...props}
       >
@@ -57,7 +58,7 @@ export function Switch({
   return (
     <label className={cn(ROW, "items-center", className)}>
       <RadixSwitch.Root
-        className="inline-flex h-6 w-10 shrink-0 items-center rounded-pill bg-line-strong p-0.5 transition-colors data-[state=checked]:bg-primary"
+        className="inline-flex h-6 w-10 shrink-0 items-center rounded-pill bg-line-strong p-0.5 transition-colors disabled:opacity-50 data-[state=checked]:bg-primary"
         {...rowAria(id, description, describedBy, props["aria-label"])}
         {...props}
       >
@@ -79,7 +80,7 @@ export function RadioGroup({ options, className, ...props }: ComponentProps<type
           <RadixRadioGroup.Item
             value={o.value}
             disabled={o.disabled}
-            className="mt-px grid size-5 shrink-0 place-items-center rounded-pill border border-line-strong bg-surface data-[state=checked]:border-primary"
+            className="mt-px grid size-5 shrink-0 place-items-center rounded-pill border border-line-strong bg-field disabled:opacity-50 data-[state=checked]:border-primary"
             {...rowAria(`${id}-${i}`, o.description)}
           >
             <RadixRadioGroup.Indicator className="block size-2.5 rounded-pill bg-primary" />
@@ -131,7 +132,7 @@ export function ChipGroup(props: NativeChoiceProps) {
           <input type={props.type} name={props.name} value={o.value} disabled={o.disabled} className="peer sr-only" {...state(o)} />
           <span
             className={cn(
-              "inline-flex rounded-pill border border-line-strong px-4 py-2.5 text-sm text-fg-2 transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-fg [input:not(:checked)+&]:hover:border-fg-3 [input:not(:checked)+&]:hover:text-fg",
+              "inline-flex rounded-control border border-line-strong px-4 py-2.5 text-sm text-fg-2 transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-fg [input:not(:checked)+&]:hover:border-fg-3 [input:not(:checked)+&]:hover:text-fg",
               PEER_FOCUS,
             )}
           >
@@ -150,7 +151,7 @@ export function ChoiceCardGroup(props: NativeChoiceProps) {
   return (
     <div className={cn("grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(16rem,1fr))]", props.className)}>
       {props.options.map((o, i) => (
-        <label key={o.value} className="cursor-pointer has-disabled:cursor-not-allowed has-disabled:opacity-50">
+        <label key={o.value} className="cursor-pointer has-disabled:cursor-not-allowed">
           <input
             type={props.type}
             name={props.name}
@@ -164,13 +165,14 @@ export function ChoiceCardGroup(props: NativeChoiceProps) {
             className={cn(
               "relative flex h-full flex-col gap-1 rounded-card border border-line bg-surface p-5 pe-12 transition-colors peer-checked:border-primary [input:not(:checked)+&]:hover:border-line-strong",
               "[input:checked+&_.p-check]:border-primary [input:checked+&_.p-check]:bg-primary [input:checked+&_.p-check]:text-primary-fg",
+              "[input:disabled+&_.p-check]:opacity-50 [input:disabled+&_.p-label]:opacity-50",
               PEER_FOCUS,
             )}
           >
             <span className="p-check absolute end-5 top-5 grid size-5 place-items-center rounded-pill border border-line-strong text-transparent">
               <Check aria-hidden className="size-3" strokeWidth={3} />
             </span>
-            <span id={o.description ? `${id}-${i}-label` : undefined} className="text-base font-medium text-fg">
+            <span id={o.description ? `${id}-${i}-label` : undefined} className="p-label text-base font-medium text-fg">
               {o.label}
             </span>
             {o.description && (

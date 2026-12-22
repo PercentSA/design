@@ -36,6 +36,9 @@ type CardProps = {
   | { href?: undefined; title?: ReactNode; onSelect?: undefined }
 );
 
+// A disabled card with a description fades all but the description: it often says why the card is blocked.
+const FADE_BUT_HEAD = "[&>:not([data-head])]:opacity-50 [&>.contents>*]:opacity-50";
+
 /**
  * A block of content on a Surface. With `href` the whole card is one link (the title is its text); buttons and links inside still work.
  * With `onSelect` the whole card is one button instead (a pickable tile: product, template, choice); a long title shows 2 lines, the full text in `title`.
@@ -45,16 +48,17 @@ export function Card({ title, description, action, footer, href, onSelect, disab
   const H = `h${headingLevel}` as const;
   const compact = density === "compact";
   const id = useId();
+  const faded = disabled && !!description && "opacity-50";
   // The press button holds the title; a screen reader also hears the description and the body (price, state).
   const describedBy = onSelect ? [description && `${id}d`, children != null && children !== false && `${id}b`].filter(Boolean).join(" ") || undefined : undefined;
   return (
-    <Surface data-tone={tone === "marked" ? "marked" : undefined} className={cn(tone === "marked" && "p-marked", "relative flex flex-col gap-4 [--p-avatar-ring:var(--p-surface)] [--p-chart-surface:var(--p-surface)]", compact ? "p-4" : "p-6", (href || onSelect) && cn("transition-colors", !disabled && "hover:border-fg-3", ABOVE_STRETCHED_LINK), disabled && "opacity-50", className)}>
+    <Surface data-tone={tone === "marked" ? "marked" : undefined} className={cn(tone === "marked" && "p-marked", "relative flex flex-col gap-4 [--p-avatar-ring:var(--p-surface)] [--p-chart-surface:var(--p-surface)]", compact ? "p-4" : "p-6", (href || onSelect) && cn("transition-colors", !disabled && "hover:border-fg-3", ABOVE_STRETCHED_LINK), disabled && (description ? FADE_BUT_HEAD : "opacity-50"), className)}>
       {media}
       {(title || description || action) && (
-        <div className={cn("flex items-start", compact ? "gap-3" : "gap-4")}>
+        <div data-head="" className={cn("flex items-start", compact ? "gap-3" : "gap-4")}>
           <div className="grid flex-1 gap-1">
             {title && (
-              <H className={cn("heading text-fg", compact ? "text-base" : "text-lg")}>
+              <H className={cn("heading text-fg", compact ? "text-base" : "text-lg", faded)}>
                 {href ? (
                   <L href={href} data-stretched="" className={cn(STRETCHED_LINK, "after:rounded-card")}>
                     {title}
@@ -82,7 +86,7 @@ export function Card({ title, description, action, footer, href, onSelect, disab
               </div>
             )}
           </div>
-          {action && <div className="shrink-0">{action}</div>}
+          {action && <div className={cn("shrink-0", faded)}>{action}</div>}
         </div>
       )}
       {onSelect && children != null && children !== false ? (

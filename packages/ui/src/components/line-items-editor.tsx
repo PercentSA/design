@@ -31,7 +31,8 @@ export type LineEditorColumn<Line> = {
   cell: (line: Line, ctx: LineCellContext) => ReactNode;
   /** Minimum width on table rows: xs 6rem (quantity), sm 8rem (money), md 10rem (default), lg 14rem, fill (the rest, at least 14rem; the product). */
   width?: "xs" | "sm" | "md" | "lg" | "fill";
-  align?: "start" | "end";
+  /** `end` for numbers, `edge` for buttons, badges and icons (the end edge in both languages). */
+  align?: "start" | "end" | "edge";
   /** A total or a fact: not a stop for Enter, no label box. */
   readOnly?: boolean;
   /** On line cards: "title" (first row, full width), "field" (in the number grid), "end" (last in the grid, at the end side), "hide". Default "field". */
@@ -353,7 +354,7 @@ export function LineItemsEditor<Line>({
                   {columns.map((c, ci) =>
                     c.readOnly ? (
                       <TableCell key={c.key} align={c.align} className="py-2 align-top">
-                        <div className={cn("flex min-h-(--p-control-h) items-center", c.align === "end" && "justify-end")}>{c.cell(line, ctxOf(i, ci))}</div>
+                        <div className={cn("flex min-h-(--p-control-h) items-center", (c.align === "end" || c.align === "edge") && "justify-end", c.align === "end" && "rtl:justify-start")}>{c.cell(line, ctxOf(i, ci))}</div>
                       </TableCell>
                     ) : (
                       <TableCell key={c.key} align={c.align} data-lc="" data-line={i} data-col={ci} className="py-2 align-top">
@@ -385,7 +386,7 @@ export function LineItemsEditor<Line>({
     c.readOnly ? (
       <div key={c.key} className="grid gap-1">
         {c.card !== "title" && <span className="text-xs text-fg-3">{c.header}</span>}
-        <div className={cn("min-w-0", c.align === "end" && "text-end")}>{c.cell(line, ctxOf(i, ci))}</div>
+        <div className={cn("min-w-0", c.align === "edge" && "text-end", c.align === "end" && "text-end rtl:text-right")}>{c.cell(line, ctxOf(i, ci))}</div>
       </div>
     ) : (
       <div key={c.key} data-lc="" data-line={i} data-col={ci} className="min-w-0">

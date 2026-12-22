@@ -5,7 +5,7 @@ import { cn } from "../lib/cn";
  * The action bar at the end of a form page or a long sheet form: a short live summary at the start (a total, a count; read
  * politely by screen readers) and the buttons at the end, secondary first and the submit last. From 640 px one row; below it the
  * summary has its own line and the buttons share the row equally. `sticky` keeps it at the bottom of the scroll area. Put a
- * value in `<b>` to give it medium weight. In a Sheet give it `className="-mx-6 -mb-6 px-6"` to meet the sheet's edges.
+ * value in `<b>` to give it medium weight. In a Sheet give it `className="-mx-6 -bottom-6 -mb-6 mt-auto bg-raised px-6"` to meet the sheet's edges and take its colour.
  */
 export function FormBar({ summary, children, sticky = true, className }: { summary?: ReactNode; children: ReactNode; sticky?: boolean; className?: string }) {
   return (

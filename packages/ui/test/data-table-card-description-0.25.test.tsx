@@ -52,3 +52,21 @@ describe("DataTable column cardDescription", () => {
     expect(row.at(-1)).toBe(ROWS[0]!.note);
   });
 });
+
+test("on a card, an end column in a meta or block slot keeps the start of its line", async () => {
+  const el = await mount(
+    <DataTable
+      columns={[
+        { key: "name", header: "Name" },
+        { key: "plan", header: "Plan", align: "end", cardSlot: "block" },
+        { key: "id", header: "Id", align: "end", cardSlot: "meta" },
+        { key: "note", header: "Note", align: "end" },
+      ]}
+      rows={ROWS}
+      getRowId={(r) => r.id}
+      caption="Sites"
+      cards
+    />,
+  );
+  expect(cells(el).map((c) => c.className.split(" ").includes("p-cards:text-end"))).toEqual([false, false, false, true]);
+});

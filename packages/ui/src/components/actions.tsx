@@ -86,17 +86,22 @@ export const ButtonGroup = ({ className, ...rest }: HTMLAttributes<HTMLDivElemen
 
 const TOGGLE_ITEM =
   // A minimum height, not a fixed one: a label that wraps to two lines keeps space above and below it.
-  "inline-flex min-h-(--p-control-h-xs) min-w-(--p-control-h-xs) items-center justify-center gap-2 rounded-[calc(var(--p-control-h-xs)/2)] px-3 py-1 text-center text-[13px] leading-tight font-medium text-fg-2 transition-colors hover:text-fg data-[state=on]:bg-surface-2 data-[state=on]:text-fg disabled:opacity-50 [&_svg]:size-4";
+  "inline-flex min-h-(--p-control-h-xs) min-w-(--p-control-h-xs) items-center justify-center gap-2 px-3 py-1 text-center text-[13px] leading-tight font-medium text-fg-2 transition-colors hover:text-fg data-[state=on]:bg-surface-2 data-[state=on]:text-fg disabled:opacity-50 [&_svg]:size-4";
+
+// A brand's radius-control, never rounder than a pill of one row; unset (999px) keeps the pill of one row, also with a small radius-pill.
+const TOGGLE_RADIUS = "rounded-[min(var(--p-radius-control,999px),calc(var(--p-control-h-xs)/2))]";
+// In a group the inner corner fits the outer one: the group's radius minus its padding and border.
+const ITEM_RADIUS = "rounded-[clamp(0px,calc(var(--p-radius-control,999px)-0.25rem-1px),calc(var(--p-control-h-xs)/2))]";
 
 export const Toggle = ({ className, ...rest }: ComponentProps<typeof RadixToggle.Root>) => (
-  <RadixToggle.Root className={cn(TOGGLE_ITEM, className)} {...rest} />
+  <RadixToggle.Root className={cn(TOGGLE_ITEM, TOGGLE_RADIUS, className)} {...rest} />
 );
 
 type Option = { value: string; label: React.ReactNode; disabled?: boolean };
 type GroupBase = { options: Option[]; className?: string; "aria-label"?: string; disabled?: boolean };
 
 // The radius of a pill for one row (half the item height, the padding and the border), so a group that wraps stays a rounded box, not an ellipse.
-const GROUP = "inline-flex items-center gap-1 rounded-[calc(var(--p-control-h-xs)/2+0.25rem+1px)] border border-line bg-surface p-1";
+const GROUP = "inline-flex items-center gap-1 rounded-[min(var(--p-radius-control,999px),calc(var(--p-control-h-xs)/2+0.25rem+1px))] border border-line bg-surface p-1";
 
 /** One choice out of a few, always one chosen (billing period, view mode). */
 export function SegmentedControl({
@@ -147,7 +152,7 @@ export function SegmentedControl({
       className={cn(GROUP, "relative isolate", wrap && "flex-wrap", className)}
       {...rest}
     >
-      {pill && <span {...pill} className={cn(pill.className, "rounded-[calc(var(--p-control-h-xs)/2)] bg-primary")} />}
+      {pill && <span {...pill} className={cn(pill.className, ITEM_RADIUS, "bg-primary")} />}
       {options.map((o) => (
         <RadixToggleGroup.Item
           key={o.value}
@@ -157,6 +162,7 @@ export function SegmentedControl({
           // The label colour changes with the pill's time and easing: the chosen label does not turn primary-fg before the pill is under it.
           className={cn(
             TOGGLE_ITEM,
+            ITEM_RADIUS,
             "duration-(--p-duration-base) ease-(--p-ease-out) data-[state=on]:text-primary-fg",
             pill ? "data-[state=on]:bg-transparent" : "data-[state=on]:bg-primary",
           )}
@@ -177,7 +183,7 @@ export function ToggleGroup({
   return (
     <RadixToggleGroup.Root type="multiple" className={cn(GROUP, "flex-wrap", className)} {...rest}>
       {options.map((o) => (
-        <RadixToggleGroup.Item key={o.value} value={o.value} disabled={o.disabled} className={TOGGLE_ITEM}>
+        <RadixToggleGroup.Item key={o.value} value={o.value} disabled={o.disabled} className={cn(TOGGLE_ITEM, ITEM_RADIUS)}>
           {o.label}
         </RadixToggleGroup.Item>
       ))}

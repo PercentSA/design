@@ -5,7 +5,7 @@ import { ContextMenu as RadixContextMenu, DropdownMenu as RadixDropdown } from "
 import { cn } from "../lib/cn";
 import { useLinkComponent, useStrings } from "../provider";
 import { forgetContextFocus, rememberContextFocus } from "./dialog-parts";
-import { MENU_ITEM } from "./input-classes";
+import { DROPDOWN_CONTENT, FADE_BUT_TEXT, MENU_CONTENT, MENU_ITEM } from "./input-classes";
 
 export type MenuItem =
   | "separator"
@@ -24,8 +24,6 @@ export type MenuItem =
       disabled?: boolean;
     };
 
-const CONTENT = "p-float z-(--p-z-overlay) min-w-48 rounded-field border border-line bg-surface-2 p-1.5 text-fg shadow-overlay";
-
 // Dropdown and context menus share their part names, so one renderer serves both.
 type Parts = typeof RadixDropdown | typeof RadixContextMenu;
 
@@ -41,11 +39,12 @@ function Items({ parts: P, items }: { parts: Parts; items: MenuItem[] }) {
           {item.heading}
         </P.Label>
       );
+    const faded = !!item.disabled && !!item.description;
     const content = (
       <>
         {item.icon}
-        <span className="flex-1">
-          {item.label}
+        <span data-text="" className="flex-1">
+          {faded ? <span className="opacity-50">{item.label}</span> : item.label}
           {/* Kept out of the item's name; aria-describedby reads it as the description. */}
           {item.description && (
             <span id={`${id}${i}`} aria-hidden="true" className="block text-xs text-fg-3">
@@ -69,7 +68,7 @@ function Items({ parts: P, items }: { parts: Parts; items: MenuItem[] }) {
         onSelect={item.onSelect}
         disabled={item.disabled}
         aria-describedby={item.description ? `${id}${i}` : undefined}
-        className={cn(MENU_ITEM, "pe-3 [&_svg]:size-4", item.danger && "text-danger data-highlighted:text-danger")}
+        className={cn(MENU_ITEM, "pe-3 [&_svg]:size-4", item.danger && "text-danger data-highlighted:text-danger", faded && cn("data-disabled:opacity-100", FADE_BUT_TEXT))}
       >
         {link ? (
           <L href={item.href} target={item.target} rel={item.target === "_blank" ? "noopener noreferrer" : undefined}>
@@ -106,7 +105,7 @@ export function DropdownMenu({
         {trigger}
       </RadixDropdown.Trigger>
       <RadixDropdown.Portal>
-        <RadixDropdown.Content align={align} sideOffset={6} collisionPadding={16} className={CONTENT} data-p-menu={menuId}>
+        <RadixDropdown.Content align={align} sideOffset={6} collisionPadding={16} className={DROPDOWN_CONTENT} data-p-menu={menuId}>
           <Items parts={RadixDropdown} items={items} />
         </RadixDropdown.Content>
       </RadixDropdown.Portal>
@@ -124,7 +123,7 @@ export function ContextMenu({ children, items }: { children: ReactNode; items: M
         {children}
       </RadixContextMenu.Trigger>
       <RadixContextMenu.Portal>
-        <RadixContextMenu.Content collisionPadding={16} className={CONTENT} data-p-menu={menuId}>
+        <RadixContextMenu.Content collisionPadding={16} className={cn(MENU_CONTENT, "max-h-(--radix-context-menu-content-available-height)")} data-p-menu={menuId}>
           <Items parts={RadixContextMenu} items={items} />
         </RadixContextMenu.Content>
       </RadixContextMenu.Portal>

@@ -3,7 +3,8 @@
 import { useId, type HTMLAttributes, type ReactNode, type TableHTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes } from "react";
 import { cn } from "../lib/cn";
 
-const ALIGN = { start: "text-start", end: "text-end", center: "text-center" } as const;
+// `edge` is the end edge in both languages (buttons, badges, icons). `end` holds numbers. Digits run left to right in both languages, so in Arabic too they end on the right: the last digits stand under each other.
+const ALIGN = { start: "text-start", end: "text-end rtl:text-right", edge: "text-end", center: "text-center" } as const;
 export type TableAlign = keyof typeof ALIGN;
 
 /** A styled native table in a horizontal scroll container. `className` goes to the container. */
@@ -72,7 +73,7 @@ export const TableHead = ({
     className={cn(
       scope === "row"
         ? "px-3 py-3 text-sm font-normal text-fg"
-        : cn(wrap ? "py-2" : "h-10", "px-3 text-xs font-medium", !wrap && "whitespace-nowrap", "text-fg-3"),
+        : cn(wrap ? "py-2" : "h-10", "px-3 text-xs font-label", !wrap && "whitespace-nowrap", "text-fg-3"),
       ALIGN[align],
       className,
     )}
@@ -80,7 +81,7 @@ export const TableHead = ({
   />
 );
 
-/** Numbers: `align="end"` (adds tabular digits, so they line up). */
+/** Numbers: `align="end"` (adds tabular digits, so they line up; in Arabic they also end on the right). Buttons, badges and icons: `align="edge"`. */
 export const TableCell = ({ align = "start", className, ...rest }: Omit<TdHTMLAttributes<HTMLTableCellElement>, "align"> & Align) => (
   <td className={cn("px-3 py-3 align-middle text-fg", ALIGN[align], align === "end" && "tabular-nums", className)} {...rest} />
 );

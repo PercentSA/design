@@ -34,9 +34,12 @@ export function Combobox({
   valueLabel,
   limit,
   onCreate,
+  size = "md",
   className,
   ...props
-}: Omit<ComponentProps<"input">, "value" | "onChange" | "name"> & {
+}: Omit<ComponentProps<"input">, "value" | "onChange" | "name" | "size"> & {
+  /** "sm": the toolbar height (`--p-control-h-sm`, as Button size md and DatePicker size sm), for a filter row. Default "md": the field height. */
+  size?: "sm" | "md";
   options: ComboboxOption[];
   value: string | null;
   onValueChange: (value: string) => void;
@@ -98,6 +101,7 @@ export function Combobox({
       <div ref={anchor} className={cn("relative", className)}>
         <Input
           {...props}
+          className={size === "sm" ? "h-(--p-control-h-sm)" : undefined}
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}
@@ -152,13 +156,13 @@ export function Combobox({
               data-highlighted={i === active ? "" : undefined}
               data-disabled={o.disabled ? "" : undefined}
               ref={i === active ? inView : undefined}
-              className={MENU_ITEM}
+              className={cn(MENU_ITEM, o.disabled && o.description && "data-disabled:opacity-100")}
               onMouseMove={() => setActive(i)}
               onClick={() => choose(o)}
             >
               {o.description ? (
                 <span className="grid min-w-0">
-                  <span>{o.label}</span>
+                  <span className={o.disabled ? "opacity-50" : undefined}>{o.label}</span>
                   <span className="text-xs text-fg-3">{o.description}</span>
                 </span>
               ) : (

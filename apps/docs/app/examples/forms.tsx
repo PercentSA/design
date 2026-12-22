@@ -29,6 +29,9 @@ import {
   type AutocompleteSuggestion,
   type ComboboxOption,
   UnitInput,
+  DateRangePicker,
+  type DateRange,
+  Inline,
 } from "@percentsa/ui";
 import { FormField } from "@percentsa/ui/react-hook-form";
 import { useT } from "~/lib/t";
@@ -131,6 +134,19 @@ export function ComboboxExample() {
     <Field label={t("Bank", "البنك")} hint={t("Type to filter", "اكتب للتصفية")} className="w-full max-w-xs">
       <Combobox value={bank} onValueChange={setBank} name="bank" options={BANKS.map(([value, en, ar]) => ({ value, label: t(en, ar) }))} />
     </Field>
+  );
+}
+
+export function ComboboxSmallExample() {
+  const t = useT();
+  const [bank, setBank] = useState<string | null>(null);
+  const [period, setPeriod] = useState<DateRange>({ from: null, to: null });
+  return (
+    <Inline gap={2}>
+      <Combobox size="sm" className="w-56" aria-label={t("Bank", "البنك")} placeholder={t("All banks", "كل البنوك")} value={bank} onValueChange={setBank} options={BANKS.map(([value, en, ar]) => ({ value, label: t(en, ar) }))} />
+      <DateRangePicker size="sm" value={period} onValueChange={setPeriod} placeholder={t("Period", "الفترة")} />
+      <Button variant="secondary">{t("Export", "تصدير")}</Button>
+    </Inline>
   );
 }
 

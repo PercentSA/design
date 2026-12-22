@@ -526,7 +526,7 @@ export function FormBarTotalExample() {
   return (
     <FormBar
       sticky={false}
-      className="w-full max-w-3xl rounded-card border"
+      className="w-full max-w-3xl rounded-card border bg-raised"
       summary={
         <>
           {t("Total: ", "الإجمالي: ")}

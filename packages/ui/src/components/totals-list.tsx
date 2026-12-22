@@ -31,7 +31,7 @@ export function TotalsList({ items, className }: { items: TotalsItem[]; classNam
             {item.label}
             {item.hint != null && <span className="block text-xs font-normal text-fg-3">{item.hint}</span>}
           </dt>
-          <dd className="text-end text-fg tabular-nums">
+          <dd className="text-end text-fg tabular-nums rtl:text-right">
             <Money amount={item.amount} decimals={2} accounting={item.accounting} />
           </dd>
         </div>

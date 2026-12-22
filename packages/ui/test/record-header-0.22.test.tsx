@@ -87,6 +87,6 @@ describe("overlay classes", () => {
     await mount(wrap(<Dialog open title="T">x</Dialog>));
     const c = document.querySelector('[role="dialog"]')!;
     expect(c.className).toContain("shadow-overlay");
-    expect(c.className).toContain("bg-surface-2");
+    expect(c.className).toContain("bg-raised");
   });
 });

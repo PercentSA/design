@@ -1,6 +1,16 @@
 /* @percentsa/ui styles. Import after tailwindcss and @percentsa/tokens/theme.css. */
 @source "./src";
 
+/* The brand utilities, also in theme.css of @percentsa/tokens: here too, so that a project with an older tokens package
+   does not get bare menus and square buttons. A test keeps the two the same. */
+@theme inline {
+  --radius-control: var(--p-radius-control, var(--p-radius-pill));
+  --radius-badge: var(--p-radius-badge, var(--p-radius-pill));
+  --font-weight-label: var(--p-weight-label, var(--font-weight-medium));
+  --color-field: var(--p-field, var(--p-surface));
+  --color-raised: var(--p-raised, var(--p-surface-2));
+}
+
 /* DataTable cards: below 768 px, and in the cards view (DataTable viewKey) at every width. */
 @custom-variant p-cards {
   @media (width < 48rem) {

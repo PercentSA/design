@@ -176,7 +176,7 @@ export function Invoice({
             <thead>
               <tr className="border-b border-line-strong text-xs">
                 {COLUMNS.map(([k, end]) => (
-                  <th key={k} scope="col" className={cn("px-2 pb-2 align-bottom font-medium first:ps-0 last:pe-0", end ? "text-end" : "text-start")}>
+                  <th key={k} scope="col" className={cn("px-2 pb-2 align-bottom font-medium first:ps-0 last:pe-0", end ? "text-end rtl:text-right" : "text-start")}>
                     <Bi k={k} stacked />
                   </th>
                 ))}
@@ -188,17 +188,17 @@ export function Invoice({
                 return (
                   <tr key={i} className="border-b border-line align-top">
                     <td className="py-3 pe-2">{line.description}</td>
-                    <td className="px-2 py-3 text-end tabular-nums">{formatNumber(line.quantity, lang)}</td>
-                    <td className="px-2 py-3 text-end">
+                    <td className="px-2 py-3 text-end rtl:text-right tabular-nums">{formatNumber(line.quantity, lang)}</td>
+                    <td className="px-2 py-3 text-end rtl:text-right">
                       <Money amount={line.unitPrice} decimals={2} />
                     </td>
-                    <td className="px-2 py-3 text-end tabular-nums">
+                    <td className="px-2 py-3 text-end rtl:text-right tabular-nums">
                       <span dir="ltr">{rate(line.vatRate)}</span>
                     </td>
-                    <td className="px-2 py-3 text-end">
+                    <td className="px-2 py-3 text-end rtl:text-right">
                       <Money amount={t.vat} decimals={2} />
                     </td>
-                    <td className="py-3 ps-2 text-end">
+                    <td className="py-3 ps-2 text-end rtl:text-right">
                       <Money amount={t.total} decimals={2} />
                     </td>
                   </tr>
@@ -208,7 +208,7 @@ export function Invoice({
           </table>
         </div>
 
-        <dl className="ms-auto grid max-w-sm gap-3 text-sm">
+        <dl className="ms-auto grid max-w-sm grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-3 text-sm">
           {(
             [
               ["subtotal", totals.subtotal],
@@ -216,11 +216,11 @@ export function Invoice({
               ["total", totals.total],
             ] as const
           ).map(([k, amount]) => (
-            <div key={k} className={cn("flex items-end justify-between gap-6", k === "total" ? "border-t border-line-strong pt-3 text-base font-semibold" : "text-fg-2")}>
+            <div key={k} className={cn("col-span-2 grid grid-cols-subgrid items-end", k === "total" ? "border-t border-line-strong pt-3 text-base font-semibold" : "text-fg-2")}>
               <dt className="text-xs font-normal text-fg-3">
                 <Bi k={k} stacked />
               </dt>
-              <dd className={k === "total" ? "text-fg" : undefined}>
+              <dd className={cn("text-end rtl:text-right", k === "total" && "text-fg")}>
                 <Money amount={amount} decimals={2} />
               </dd>
             </div>
