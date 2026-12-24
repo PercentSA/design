@@ -18,7 +18,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.36.0",
-    date: null,
+    date: "2026-12-24",
     summary: "Time can be typed for each row and day of a week, or into one field; board columns can show a summary line, and a timeline can have headings.",
     changes: [
       c("new", "[WeekGrid](week-grid): a week of time per row and day, with totals."),
