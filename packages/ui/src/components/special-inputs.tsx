@@ -7,7 +7,7 @@ import { cn } from "../lib/cn";
 import { useLang, useStrings } from "../provider";
 import { toWesternDigits } from "../saudi/digits";
 import { RiyalSign } from "../saudi/money";
-import { compareDecimal, normalizeAmount, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, plainNumber, stepNumber, ungroup } from "../saudi/normalize";
+import { compareDecimal, normalizeAmount, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, plainNumber, stepNumber, ungroup, westernMarks } from "../saudi/normalize";
 import { formatIban } from "../saudi/validators";
 import { GCC_PHONE_COUNTRIES, getPhoneCountry, getPhoneIssue, type PhoneCountryCode } from "../saudi/phone";
 import { phoneIssueMessage } from "../saudi/errors";
@@ -86,7 +86,7 @@ function useNumberChange(prev: string, terms: Parameters<typeof plainNumber>[1],
     const { inputType, data } = e.nativeEvent as InputEvent;
     const pasted = inputType === "insertFromPaste" || inputType === "insertFromDrop";
     const before = !pasted && memory.current?.value === prev ? memory.current : null;
-    const raw = toWesternDigits(input.value).replace(/٫/g, ".");
+    const raw = westernMarks(input.value);
     // The "." is the old comma, unless the only "." now is one that was just typed.
     const comma = !!before?.comma && !((data === "." || data === "٫") && raw.indexOf(".") === raw.lastIndexOf("."));
     const text = comma ? raw.replace(".", ",") : raw;
