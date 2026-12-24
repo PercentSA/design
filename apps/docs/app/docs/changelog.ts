@@ -24,6 +24,7 @@ export const RELEASES: Release[] = [
       c("new", "[WeekGrid](week-grid): a week of time per row and day, with totals."),
       c("new", "[DurationInput](duration-input): type `7:30`, `7.5` or `730` for seven and a half hours."),
       c("new", "Kanban columns can show a `summary` line under the title."),
+      c("new", "Kanban with `reorder={false}` moves cards between columns only, for a board whose order comes from the data."),
       c("new", "Timeline items with a `group` stand under a heading for each group."),
       c("fixed", "A long option in a Select no longer makes the control or its list wider than the screen."),
       c("fixed", "The popup of a date picker stays inside a small screen and scrolls; before, a preset could stand outside it."),

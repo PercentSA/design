@@ -8,7 +8,7 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 
 - [WeekGrid](https://design.percent.sa/en/components/week-grid): time per row and day of a week, typed into the cells, with a total for each row, day and the week. Tab goes from field to field, Alt+Enter opens the details, arrows, Enter and Escape move and restore; below 640 px it shows one day. New strings `weekDays`, `week`, `dayOff`, `cellDetails`, `cellNote` and `invalidValue`.
 - [DurationInput](https://design.percent.sa/en/components/duration-input): a time spent, as minutes. It reads `7:30`, `7.5`, `7,5`, `730`, `7` and Arabic digits, `parseDuration` reads the same outside the field, and `formatDuration` writes minutes as `7:30`. New string `durationError`.
-- [Kanban](https://design.percent.sa/en/components/kanban): a column can have a `summary` line under its title.
+- [Kanban](https://design.percent.sa/en/components/kanban): a column can have a `summary` line under its title. With `reorder={false}` cards move between the columns only, for a board whose order comes from the data.
 - [Timeline](https://design.percent.sa/en/components/timeline): items with a `group` stand under a heading for each group.
 
 ### Fixed

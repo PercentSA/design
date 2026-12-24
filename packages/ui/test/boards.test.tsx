@@ -162,6 +162,69 @@ const EVENTS: CalendarEvent[] = [
 
 const titles = (el: Element, day: string) => [...el.querySelectorAll(`table [data-day="${day}"] [data-event]`)].map((e) => e.textContent);
 
+describe("Kanban without an order of its own", () => {
+  /** The data sets the order: a moved card comes first in its new column. */
+  function Sorted({ moves }: { moves: Move[] }) {
+    const [columns, setColumns] = useState(COLUMNS);
+    return (
+      <Kanban
+        reorder={false}
+        columns={columns}
+        getCardId={(t) => t.id}
+        getCardLabel={(t) => t.name}
+        renderCard={(t) => <p>{t.name}</p>}
+        onMove={(id, to, index) => {
+          moves.push([id, to, index]);
+          setColumns((cols) => {
+            const card = cols.flatMap((c) => c.cards).find((t) => t.id === id)!;
+            return cols.map((c) => ({ ...c, cards: [...(c.id === to ? [card] : []), ...c.cards.filter((t) => t.id !== id)] }));
+          });
+        }}
+      />
+    );
+  }
+
+  test("the menu lists only the other columns; the move is announced and focused wherever the card lands", async () => {
+    const moves: Move[] = [];
+    const el = await mount(<Sorted moves={moves} />);
+    await act(async () => {
+      el.querySelector('[aria-label="Move Book venue"]')!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" } as PointerEventInit));
+    });
+    const items = [...document.querySelectorAll('[role="menuitem"]')];
+    expect(items.map((i) => i.textContent)).toEqual(["Move to Doing", "Move to Done"]);
+    expect(document.querySelector('[role="separator"]')).toBeNull();
+    await click(items[0]!);
+    expect(moves).toEqual([["b", "doing", 1]]);
+    expect(el.querySelector('[data-column="doing"] [data-card-id]')!.getAttribute("data-card-id")).toBe("b");
+    expect(status()).toBe("Book venue moved to Doing");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Move Book venue");
+  });
+
+  test("a drop in the own column does nothing; over another column the column is marked, with no line between the cards", async () => {
+    const moves: Move[] = [];
+    const el = await mount(<Sorted moves={moves} />);
+    const fire = (target: Element, type: string, clientY = 0) =>
+      act(async () => {
+        const e = new Event(type, { bubbles: true, cancelable: true });
+        Object.assign(e, { clientY, dataTransfer: { setData() {}, effectAllowed: "", dropEffect: "" } });
+        target.dispatchEvent(e);
+      });
+    const card = el.querySelector('[data-card-id="a"]')!;
+    const [todo, doing] = ["todo", "doing"].map((id) => el.querySelector(`[data-column="${id}"]`)!);
+    await fire(card, "dragstart");
+    await fire(todo!, "dragover", 100);
+    expect(todo!.classList.contains("border-fg")).toBe(false);
+    await fire(doing!, "dragover", 100);
+    expect(doing!.classList.contains("border-fg")).toBe(true);
+    expect(el.querySelector("li [aria-hidden].bg-fg, li.bg-fg")).toBeNull();
+    await fire(todo!, "drop", 100);
+    expect(moves).toEqual([]);
+    await fire(card, "dragstart");
+    await fire(doing!, "drop", 100);
+    expect(moves).toEqual([["a", "doing", 1]]);
+  });
+});
+
 describe("CalendarView", () => {
   test("places events on their days, multi-day events on every day", async () => {
     const el = await mount(<CalendarView events={EVENTS} defaultMonth={{ calendar: "gregorian", year: 2026, month: 2 }} />);
