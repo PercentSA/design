@@ -11,6 +11,10 @@ All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) s
 - [Kanban](https://design.percent.sa/en/components/kanban): a column can have a `summary` line under its title.
 - [Timeline](https://design.percent.sa/en/components/timeline): items with a `group` stand under a heading for each group.
 
+### Fixed
+
+- [Select](https://design.percent.sa/en/components/select): a long option no longer makes the control or its list wider than the screen. The chosen text is cut with an ellipsis; the list shows it in full, on more lines.
+
 ## 0.35.1
 
 ### Fixed

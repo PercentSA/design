@@ -20,7 +20,7 @@ for (const [name, props, shown] of [
       </PercentProvider>,
     );
     const trigger = el.querySelector('[role="combobox"]')!;
-    const box = trigger.querySelector(".truncate")!;
+    const box = trigger.querySelector(":scope > span")!;
     expect(box.className).toContain("min-w-0");
     expect(box.textContent).toBe(shown);
     // The name still comes from the field label only.

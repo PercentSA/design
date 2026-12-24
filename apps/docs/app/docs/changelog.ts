@@ -25,6 +25,7 @@ export const RELEASES: Release[] = [
       c("new", "[DurationInput](duration-input): type `7:30`, `7.5` or `730` for seven and a half hours."),
       c("new", "Kanban columns can show a `summary` line under the title."),
       c("new", "Timeline items with a `group` stand under a heading for each group."),
+      c("fixed", "A long option in a Select no longer makes the control or its list wider than the screen."),
     ],
   },
   {
