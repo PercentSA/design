@@ -119,6 +119,40 @@ describe("Kanban", () => {
   });
 });
 
+describe("Kanban summary", () => {
+  const board = (columns: Parameters<typeof Kanban<Task>>[0]["columns"]) => (
+    <Kanban columns={columns} getCardId={(t) => t.id} getCardLabel={(t) => t.name} renderCard={(t) => <p>{t.name}</p>} fill />
+  );
+
+  test("a column with a summary and no cards shows both", async () => {
+    const el = await mount(board([{ id: "done", title: "Done", cards: [], summary: "12:00 in total" }]));
+    const column = el.querySelector('[data-column="done"]')!;
+    expect(column.querySelector("[data-summary]")!.textContent).toBe("12:00 in total");
+    expect(column.textContent).toContain("No items");
+    // Under the title, over the cards, and outside the part that scrolls; the column keeps its name.
+    expect([...column.children].map((c) => (c.hasAttribute("data-summary") ? "summary" : c.tagName))).toEqual(["H3", "summary", "UL"]);
+    expect(column.querySelector("h3")!.textContent).toBe("Done0");
+  });
+
+  test("without a summary the title has the classes of 0.35.1", () => {
+    const out = renderToStaticMarkup(board([{ id: "a", title: "A", cards: [] }]));
+    expect(out).toContain('class="flex items-center justify-between gap-2 px-1 pb-3 text-sm font-medium"');
+  });
+
+  test("loading: a skeleton line only when summary is given", async () => {
+    const el = await mount(
+      board([
+        { id: "a", title: "A", cards: [], state: "loading", summary: "12:00" },
+        { id: "b", title: "B", cards: [], state: "loading" },
+      ]),
+    );
+    const line = el.querySelector('[data-column="a"] [data-summary]')!;
+    expect(line.textContent).toBe("");
+    expect(line.querySelector(".animate-pulse")).not.toBeNull();
+    expect(el.querySelector('[data-column="b"] [data-summary]')).toBeNull();
+  });
+});
+
 const EVENTS: CalendarEvent[] = [
   { id: "1", title: "Kickoff", start: "2026-02-10" },
   { id: "2", title: "Workshop", start: "2026-02-10", end: "2026-02-12" },
@@ -127,6 +161,69 @@ const EVENTS: CalendarEvent[] = [
 ];
 
 const titles = (el: Element, day: string) => [...el.querySelectorAll(`table [data-day="${day}"] [data-event]`)].map((e) => e.textContent);
+
+describe("Kanban without an order of its own", () => {
+  /** The data sets the order: a moved card comes first in its new column. */
+  function Sorted({ moves }: { moves: Move[] }) {
+    const [columns, setColumns] = useState(COLUMNS);
+    return (
+      <Kanban
+        reorder={false}
+        columns={columns}
+        getCardId={(t) => t.id}
+        getCardLabel={(t) => t.name}
+        renderCard={(t) => <p>{t.name}</p>}
+        onMove={(id, to, index) => {
+          moves.push([id, to, index]);
+          setColumns((cols) => {
+            const card = cols.flatMap((c) => c.cards).find((t) => t.id === id)!;
+            return cols.map((c) => ({ ...c, cards: [...(c.id === to ? [card] : []), ...c.cards.filter((t) => t.id !== id)] }));
+          });
+        }}
+      />
+    );
+  }
+
+  test("the menu lists only the other columns; the move is announced and focused wherever the card lands", async () => {
+    const moves: Move[] = [];
+    const el = await mount(<Sorted moves={moves} />);
+    await act(async () => {
+      el.querySelector('[aria-label="Move Book venue"]')!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" } as PointerEventInit));
+    });
+    const items = [...document.querySelectorAll('[role="menuitem"]')];
+    expect(items.map((i) => i.textContent)).toEqual(["Move to Doing", "Move to Done"]);
+    expect(document.querySelector('[role="separator"]')).toBeNull();
+    await click(items[0]!);
+    expect(moves).toEqual([["b", "doing", 1]]);
+    expect(el.querySelector('[data-column="doing"] [data-card-id]')!.getAttribute("data-card-id")).toBe("b");
+    expect(status()).toBe("Book venue moved to Doing");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Move Book venue");
+  });
+
+  test("a drop in the own column does nothing; over another column the column is marked, with no line between the cards", async () => {
+    const moves: Move[] = [];
+    const el = await mount(<Sorted moves={moves} />);
+    const fire = (target: Element, type: string, clientY = 0) =>
+      act(async () => {
+        const e = new Event(type, { bubbles: true, cancelable: true });
+        Object.assign(e, { clientY, dataTransfer: { setData() {}, effectAllowed: "", dropEffect: "" } });
+        target.dispatchEvent(e);
+      });
+    const card = el.querySelector('[data-card-id="a"]')!;
+    const [todo, doing] = ["todo", "doing"].map((id) => el.querySelector(`[data-column="${id}"]`)!);
+    await fire(card, "dragstart");
+    await fire(todo!, "dragover", 100);
+    expect(todo!.classList.contains("border-fg")).toBe(false);
+    await fire(doing!, "dragover", 100);
+    expect(doing!.classList.contains("border-fg")).toBe(true);
+    expect(el.querySelector("li [aria-hidden].bg-fg, li.bg-fg")).toBeNull();
+    await fire(todo!, "drop", 100);
+    expect(moves).toEqual([]);
+    await fire(card, "dragstart");
+    await fire(doing!, "drop", 100);
+    expect(moves).toEqual([["a", "doing", 1]]);
+  });
+});
 
 describe("CalendarView", () => {
   test("places events on their days, multi-day events on every day", async () => {

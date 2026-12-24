@@ -2,6 +2,22 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.36.0
+
+### New
+
+- [WeekGrid](https://design.percent.sa/en/components/week-grid): time per row and day of a week, typed into the cells, with a total for each row, day and the week. Tab goes from field to field, Alt+Enter opens the details, arrows, Enter and Escape move and restore; below 640 px it shows one day. New strings `weekDays`, `week`, `dayOff`, `cellDetails`, `cellNote` and `invalidValue`.
+- [DurationInput](https://design.percent.sa/en/components/duration-input): a time spent, as minutes. It reads `7:30`, `7.5`, `7,5`, `730`, `7` and Arabic digits, `parseDuration` reads the same outside the field, and `formatDuration` writes minutes as `7:30`. New string `durationError`.
+- [Kanban](https://design.percent.sa/en/components/kanban): a column can have a `summary` line under its title. With `reorder={false}` cards move between the columns only, for a board whose order comes from the data.
+- [Timeline](https://design.percent.sa/en/components/timeline): items with a `group` stand under a heading for each group.
+
+### Fixed
+
+- [Select](https://design.percent.sa/en/components/select): a long option no longer makes the control or its list wider than the screen. The chosen text is cut with an ellipsis; the list shows it in full, on more lines.
+- [DatePicker](https://design.percent.sa/en/components/date-picker) and [DateRangePicker](https://design.percent.sa/en/components/date-range-picker): on a low screen the popup is not higher than the free space and scrolls. Before, its top, with the presets, could stand above the edge of the screen. The presets of a range use more lines on a narrow screen: the last one no longer stands outside it.
+- [FileDrop](https://design.percent.sa/en/components/file-drop): a long file name no longer makes the field wider than its box, so the remove button stays in view.
+- [MoneyInput](https://design.percent.sa/en/components/money-input), [NumberInput](https://design.percent.sa/en/components/number-input) and [DecimalInput](https://design.percent.sa/en/components/decimal-input): a typed "10,000.00" is ten thousand. Before, the comma became the decimal mark at once and the field kept 10.00, without a word. A comma with exactly three digits after it now groups thousands, also in `normalizeAmount`, `normalizeSignedAmount` and `parseAmount`; «10,5» and «10,50» stay 10.5 and 10.50, and "0,500" is 0.50. The Arabic comma «،» reads as the comma: «10،5» is 10.5 and no longer 105. With 3 or 4 decimals "1,250" stays 1.250, and a "." or a second comma after it makes the comma grouping. A paste with an ordinary space inside a number is refused ("100 200" is two cells of a sheet, not 100200); a no-break space still groups.
+
 ## 0.35.1
 
 ### Fixed

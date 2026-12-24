@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { Timeline } from "../src/components/timeline";
 import { useState } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { click, mount, useDom } from "./dom";
 
 useDom();
@@ -173,5 +174,64 @@ describe("Timeline steps", () => {
     expect(t("next")).toContain("text-fg-3");
     expect(t("done")).toContain("text-fg");
     expect(t("done")).not.toContain("text-fg-3");
+  });
+});
+
+// The markup of 0.35.1 for these items, recorded before groups existed.
+const BEFORE =
+  '<ol class="grid max-w-sm"><li data-status="done" class="grid grid-cols-[0.75rem_1fr] gap-x-4"><span aria-hidden="true" class="flex flex-col items-center"><span class="mt-1.5 size-3 shrink-0 rounded-dot bg-primary"></span><span class="my-1.5 w-px flex-1 bg-primary"></span></span><div class="grid gap-0.5 pb-8"><span class="text-xs text-fg-3 tabular-nums">09:00</span><div class="flex items-baseline justify-between gap-4"><span class="text-sm font-medium text-fg">Task</span></div><span class="sr-only">Done</span></div></li><li data-status="current" aria-current="step" class="grid grid-cols-[0.75rem_1fr] gap-x-4"><span aria-hidden="true" class="flex flex-col items-center"><span class="mt-1.5 size-3 shrink-0 rounded-dot bg-primary ring-4 ring-line-strong"></span><span class="my-1.5 w-px flex-1 bg-line-strong"></span></span><div class="grid gap-0.5 pb-8"><div class="flex items-baseline justify-between gap-4"><span class="text-sm font-medium text-fg">Design</span></div><span class="text-sm text-fg-2">First draft</span></div></li><li class="grid grid-cols-[0.75rem_1fr] gap-x-4"><span aria-hidden="true" class="flex flex-col items-center"><span class="mt-1.5 size-3 shrink-0 rounded-dot bg-fg-3"></span></span><div class="grid gap-0.5"><div class="flex items-baseline justify-between gap-4"><span class="text-sm font-medium text-fg">Review</span></div></div></li></ol>';
+
+describe("Timeline groups", () => {
+  test("a timeline without groups renders as before", () => {
+    const out = renderToStaticMarkup(
+      <Timeline
+        className="max-w-sm"
+        items={[
+          { id: "a", time: "09:00", title: "Task", status: "done" },
+          { id: "b", title: "Design", description: "First draft", status: "current" },
+          { id: "c", title: "Review" },
+        ]}
+      />,
+    );
+    expect(out).toBe(BEFORE);
+  });
+
+  const monday = { id: "mon", label: "Monday" };
+  const tuesday = { id: "tue", label: "Tuesday" };
+
+  test("items with the same group stand under one heading, and the line stops before the next", async () => {
+    const el = await mount(
+      <Timeline
+        items={[
+          { id: "a", title: "A", group: monday },
+          { id: "b", title: "B", group: monday },
+          { id: "c", title: "C", group: tuesday },
+          { id: "d", title: "D" },
+        ]}
+      />,
+    );
+    expect([...el.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Monday", "Tuesday"]);
+    const lists = [...el.querySelectorAll("ol")];
+    expect(lists.map((l) => l.querySelectorAll("li").length)).toEqual([2, 1, 1]);
+    expect(lists.map((l) => l.getAttribute("aria-labelledby") && document.getElementById(l.getAttribute("aria-labelledby")!)!.textContent)).toEqual(["Monday", "Tuesday", null]);
+    // More space between two groups than between two items (32 px).
+    expect(el.querySelector("h3")!.closest("div")!.parentElement!.className).toContain("gap-10");
+    // One line only: between A and B.
+    expect(el.querySelectorAll(".w-px")).toHaveLength(1);
+    expect(lists[0]!.querySelectorAll(".w-px")).toHaveLength(1);
+  });
+
+  test("two groups with the same day apart stay apart", async () => {
+    const el = await mount(
+      <Timeline
+        items={[
+          { id: "a", title: "A", group: monday },
+          { id: "b", title: "B", group: tuesday },
+          { id: "c", title: "C", group: monday },
+        ]}
+      />,
+    );
+    expect([...el.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Monday", "Tuesday", "Monday"]);
+    expect(el.querySelectorAll("ol")).toHaveLength(3);
   });
 });

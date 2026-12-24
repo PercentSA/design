@@ -9,7 +9,7 @@ const box = async (lang: "en" | "ar", props: Partial<Parameters<typeof Select>[0
       <Select aria-label="x" options={[{ value: "a", label: "A long Latin name" }, { value: "b", label: <b>Badge</b> }]} {...props} />
     </PercentProvider>,
   );
-  return el.querySelector(".truncate")!;
+  return el.querySelector('[role="combobox"] > span')!;
 };
 
 for (const [lang, side] of [

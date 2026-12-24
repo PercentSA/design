@@ -9,6 +9,7 @@ import {
   ChoiceCardGroup,
   Combobox,
   DecimalInput,
+  DurationInput,
   Field,
   searchKey,
   Fieldset,
@@ -446,6 +447,16 @@ export function NumberInputExample() {
   return (
     <Field label={t("Seats", "المقاعد")} className="w-40">
       <NumberInput value={seats} onValueChange={setSeats} min={1} max={50} />
+    </Field>
+  );
+}
+
+export function DurationInputExample() {
+  const t = useT();
+  const [minutes, setMinutes] = useState<number | null>(450);
+  return (
+    <Field label={t("Time spent", "الوقت المستغرق")} hint={t("7:30, 7.5, 730 or 7", "7:30 أو 7.5 أو 730 أو 7")} className="w-full max-w-xs">
+      <DurationInput value={minutes} onValueChange={setMinutes} />
     </Field>
   );
 }

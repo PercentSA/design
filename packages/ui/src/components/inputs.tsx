@@ -125,9 +125,11 @@ export function Select({
       <RadixSelect.Trigger
         {...trigger}
         aria-label={label}
-        className={cn(TEXT_BOX, "group flex items-center justify-between gap-2 text-start data-placeholder:text-fg-3", className)}
+        className={cn(TEXT_BOX, "group flex max-w-full items-center justify-between gap-2 text-start data-placeholder:text-fg-3", className)}
       >
-        <span dir={text ? "auto" : undefined} className={cn("min-w-0 flex-1 truncate", text ? (rtl ? "text-right" : "text-left") : "text-start")}>
+        {/* A text clamps to one line and may break anywhere: it keeps its full width where there is room, and it does not
+            push a box that takes the size of its content (a table cell, w-fit) past the screen. `truncate` cannot. */}
+        <span dir={text ? "auto" : undefined} className={cn("min-w-0 flex-1", text ? cn("line-clamp-1 wrap-anywhere", rtl ? "text-right" : "text-left") : "truncate text-start")}>
           <RadixSelect.Value placeholder={placeholder}>{emptyLabel && current === "" ? undefined : valueText}</RadixSelect.Value>
         </span>
         <RadixSelect.Icon>
@@ -135,10 +137,10 @@ export function Select({
         </RadixSelect.Icon>
       </RadixSelect.Trigger>
       <RadixSelect.Portal container={container}>
-        <RadixSelect.Content position="popper" sideOffset={6} className={cn(MENU, "max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width)")}>
+        <RadixSelect.Content position="popper" sideOffset={6} className={cn(MENU, "max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) min-w-(--radix-select-trigger-width)")}>
           <RadixSelect.Viewport className="p-1.5">
             {emptyLabel && (
-              <RadixSelect.Item value={EMPTY} className={MENU_ITEM}>
+              <RadixSelect.Item value={EMPTY} className={cn(MENU_ITEM, "wrap-anywhere")}>
                 <RadixSelect.ItemText>{emptyLabel}</RadixSelect.ItemText>
                 <RadixSelect.ItemIndicator className="absolute end-3">
                   <Check aria-hidden className="size-4" />
@@ -146,7 +148,7 @@ export function Select({
               </RadixSelect.Item>
             )}
             {options.map((o) => (
-              <RadixSelect.Item key={o.value} value={o.value} disabled={o.disabled} className={MENU_ITEM}>
+              <RadixSelect.Item key={o.value} value={o.value} disabled={o.disabled} className={cn(MENU_ITEM, "wrap-anywhere")}>
                 <RadixSelect.ItemText>{o.label}</RadixSelect.ItemText>
                 <RadixSelect.ItemIndicator className="absolute end-3">
                   <Check aria-hidden className="size-4" />

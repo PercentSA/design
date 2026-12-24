@@ -17,6 +17,22 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.36.0",
+    date: "2026-12-24",
+    summary: "Time can be typed for each row and day of a week, or into one field; board columns can show a summary line, and a timeline can have headings.",
+    changes: [
+      c("new", "[WeekGrid](week-grid): a week of time per row and day, with totals."),
+      c("new", "[DurationInput](duration-input): type `7:30`, `7.5` or `730` for seven and a half hours."),
+      c("new", "Kanban columns can show a `summary` line under the title."),
+      c("new", "Kanban with `reorder={false}` moves cards between columns only, for a board whose order comes from the data."),
+      c("new", "Timeline items with a `group` stand under a heading for each group."),
+      c("fixed", "A long option in a Select no longer makes the control or its list wider than the screen."),
+      c("fixed", "The popup of a date picker stays inside a small screen and scrolls; before, a preset could stand outside it."),
+      c("fixed", "A long file name no longer pushes the remove button out of FileDrop."),
+      c("fixed", "A typed `10,000.00` in MoneyInput, NumberInput and DecimalInput is ten thousand; before, the field kept `10.00`."),
+    ],
+  },
+  {
     version: "0.35.1",
     date: "2026-12-23",
     summary: "Three faults are fixed: lost focus on a blocked button, an empty “More actions” on a phone, and a pasted text that became another number.",

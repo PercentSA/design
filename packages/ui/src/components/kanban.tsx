@@ -13,6 +13,8 @@ import { LiveRegion } from "./utility";
 export type KanbanColumn<Card> = {
   id: string;
   title: string;
+  /** A line under the title, over the cards (a total, a short note); it stays when the column scrolls. The caller formats it. In "loading" a skeleton line takes its place. */
+  summary?: ReactNode;
   cards: Card[];
   /** Count in the header. Default `cards.length`; `null` shows "…" (not known yet). A server total, not the loaded cards. */
   count?: number | null;
@@ -72,6 +74,7 @@ const LINE = "pointer-events-none absolute inset-x-0 h-0.5 rounded-pill bg-fg";
 /**
  * Columns of cards. Controlled: `onMove` reports the move, the parent updates `columns`.
  * Mouse: drag and drop. Keyboard, touch and screen readers: the "Move" menu on each card. Moves are announced.
+ * `reorder={false}`: cards move between the columns only, for a board whose order comes from the data.
  * Without `onMove` the board is a work board: no drag and no Move menu; the actions are content of `renderCard`.
  * Each column can carry a server `count`, a `state` (loading, error), an `empty` text and pages (`hasMore`, `onLoadMore`).
  * `fill`: the board takes the height of its parent and each column scrolls by itself. `columnWidth="fill"`: the columns share the width
@@ -83,6 +86,7 @@ export function Kanban<Card>({
   getCardLabel,
   renderCard,
   onMove,
+  reorder = true,
   headingLevel = 3,
   fill = false,
   columnWidth = "fixed",
@@ -99,6 +103,8 @@ export function Kanban<Card>({
   renderCard: (card: Card) => ReactNode;
   /** Absent: no drag and no Move menu. */
   onMove?: (cardId: string, toColumnId: string, toIndex: number) => void;
+  /** false: the data sets the order in a column. No "Move up" or "Move down", the whole column is the drop target, and `toIndex` is the end of the column. */
+  reorder?: boolean;
   /** Level of the column titles. Default 3. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   /** The board takes the height of its parent (give the parent a height); each column scrolls by itself. */
@@ -139,8 +145,8 @@ export function Kanban<Card>({
     const p = pending.current;
     pending.current = null;
     if (!p) return;
-    const card = columns.find((c) => c.id === p.column)?.cards[p.index];
-    if (card === undefined || getCardId(card) !== p.card) return;
+    const at = columns.find((c) => c.id === p.column)?.cards.findIndex((c) => getCardId(c) === p.card) ?? -1;
+    if (at < 0 || (reorder && at !== p.index)) return;
     setMessage(p.message);
     // A card moved to another column is a new element: give it the focus back.
     if (p.focus) board.current?.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(p.card)}"] [data-move]`)?.focus();
@@ -154,6 +160,10 @@ export function Kanban<Card>({
   };
 
   const target = (e: DragEvent<HTMLElement>, column: string) => {
+    if (!reorder) {
+      const slot = columns.find((c) => c.id === column)!.cards.length;
+      return { slot, index: drag?.column === column ? drag.index : slot };
+    }
     const mids = [...e.currentTarget.querySelectorAll<HTMLElement>("[data-card-id]")].map((el) => {
       const r = el.getBoundingClientRect();
       return r.top + r.height / 2;
@@ -195,8 +205,16 @@ export function Kanban<Card>({
       <div ref={board} className={cn("flex gap-3 overflow-x-auto pb-2", switchMode ? "md:snap-none" : "snap-x snap-mandatory md:snap-none", wrap ? "min-h-0 flex-1" : className)}>
         {columns.map((column, n) => {
           const slot = over?.column === column.id ? over.slot : -1;
+          const line = reorder ? slot : -1;
           const state = column.state ?? "ready";
           const first = state === "loading" && column.cards.length === 0;
+          const summary = column.summary != null && column.summary !== false;
+          const title = (gap: "pb-1" | "pb-3") => (
+            <H id={`${id}-${n}`} className={`flex items-center justify-between gap-2 px-1 ${gap} text-sm font-medium`}>
+              {column.title}
+              <span className="text-xs text-fg-3 tabular-nums">{countText(column)}</span>
+            </H>
+          );
           return (
             <section
               key={column.id}
@@ -204,7 +222,8 @@ export function Kanban<Card>({
               aria-labelledby={`${id}-${n}`}
               aria-busy={state === "loading" || undefined}
               className={cn(
-                "flex shrink-0 flex-col rounded-card border border-line bg-surface p-3",
+                "flex shrink-0 flex-col rounded-card border bg-surface p-3",
+                !reorder && slot >= 0 ? "border-fg" : "border-line",
                 switchMode ? (column.id === active ? "w-full" : "max-md:hidden") : "w-[85%] snap-start sm:w-72",
                 columnWidth === "fill" ? "md:min-w-56 md:flex-1 md:basis-0" : switchMode && "md:w-72",
                 fill && "min-h-0",
@@ -230,13 +249,20 @@ export function Kanban<Card>({
                 end();
               }}
             >
-              <H id={`${id}-${n}`} className="flex items-center justify-between gap-2 px-1 pb-3 text-sm font-medium">
-                {column.title}
-                <span className="text-xs text-fg-3 tabular-nums">{countText(column)}</span>
-              </H>
+              {/* Without a summary: the markup of 0.35.1. */}
+              {summary ? (
+                <>
+                  {title("pb-1")}
+                  <div data-summary className="px-1 pb-3 text-xs text-fg-2 tabular-nums">
+                    {state === "loading" ? <Skeleton className="h-4 w-24" /> : column.summary}
+                  </div>
+                </>
+              ) : (
+                title("pb-3")
+              )}
               <ul className={cn("relative flex min-h-24 flex-1 flex-col", "gap-2", fill && "min-h-0 overflow-y-auto")}>
                 {/* An <li>: a <ul> may hold only list items. Hidden, so the list still reads as empty. */}
-                {column.cards.length === 0 && slot === 0 && <li aria-hidden className={cn(LINE, "top-0")} />}
+                {column.cards.length === 0 && line === 0 && <li aria-hidden className={cn(LINE, "top-0")} />}
                 {first && (
                   <>
                     <li className="sr-only">{s.loading}</li>
@@ -274,8 +300,8 @@ export function Kanban<Card>({
                         drag?.card === cardId && "opacity-50",
                       )}
                     >
-                      {slot === i && <span aria-hidden className={cn(LINE, "-top-[5px]")} />}
-                      {slot === column.cards.length && i === column.cards.length - 1 && <span aria-hidden className={cn(LINE, "-bottom-[5px]")} />}
+                      {line === i && <span aria-hidden className={cn(LINE, "-top-[5px]")} />}
+                      {line === column.cards.length && i === column.cards.length - 1 && <span aria-hidden className={cn(LINE, "-bottom-[5px]")} />}
                       <div className="min-w-0 flex-1">{renderCard(card)}</div>
                       {onMove && (
                         <DropdownMenu
@@ -292,19 +318,19 @@ export function Kanban<Card>({
                           }
                           items={[
                             // Reorder without a mouse too (WCAG 2.5.7); `index` is the place after the move.
-                            ...(i > 0
+                            ...(reorder && i > 0
                               ? [
                                   { label: s.moveUp, onSelect: () => move(card, column, column, i - 1, true) },
                                   { label: s.moveToTop, onSelect: () => move(card, column, column, 0, true) },
                                 ]
                               : []),
-                            ...(i < column.cards.length - 1
+                            ...(reorder && i < column.cards.length - 1
                               ? [
                                   { label: s.moveDown, onSelect: () => move(card, column, column, i + 1, true) },
                                   { label: s.moveToBottom, onSelect: () => move(card, column, column, column.cards.length - 1, true) },
                                 ]
                               : []),
-                            ...(column.cards.length > 1 && columns.length > 1 ? ["separator" as const] : []),
+                            ...(reorder && column.cards.length > 1 && columns.length > 1 ? ["separator" as const] : []),
                             ...columns
                               .filter((c) => c.id !== column.id)
                               .map((c) => ({ label: s.moveTo(c.title), onSelect: () => move(card, column, c, c.cards.length, true) })),
@@ -314,7 +340,7 @@ export function Kanban<Card>({
                     </li>
                   );
                 })}
-                {state === "ready" && column.cards.length === 0 && slot !== 0 && (
+                {state === "ready" && column.cards.length === 0 && line !== 0 && (
                   <li className="grid flex-1 place-items-center px-2 py-6 text-center text-sm text-fg-3">{column.empty ?? s.noItems}</li>
                 )}
                 {state === "error" && column.cards.length === 0 && (

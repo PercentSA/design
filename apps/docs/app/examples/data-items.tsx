@@ -43,6 +43,23 @@ export function TimelineExample() {
   );
 }
 
+export function TimelineGroupsExample() {
+  const t = useT();
+  const monday = { id: "2026-03-02", label: t("Monday, 2 March", "الإثنين 2 مارس") };
+  const tuesday = { id: "2026-03-03", label: t("Tuesday, 3 March", "الثلاثاء 3 مارس") };
+  return (
+    <Timeline
+      className="w-full max-w-sm"
+      items={[
+        { id: "task", group: monday, time: "09:00", title: t("Task created", "أُنشئت المهمة"), status: "done" },
+        { id: "design", group: monday, time: "14:30", title: t("Design shared", "شورك التصميم"), status: "done" },
+        { id: "review", group: tuesday, time: "10:15", title: t("Review", "المراجعة"), description: t("Two notes to answer", "ملاحظتان تنتظران الرد"), status: "current" },
+        { id: "publish", group: tuesday, time: "16:00", title: t("Publish", "النشر"), status: "next" },
+      ]}
+    />
+  );
+}
+
 export function TimelineStepsExample() {
   const t = useT();
   const [selected, setSelected] = useState("build");
