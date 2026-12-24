@@ -327,7 +327,7 @@ export function DatePicker({
         <Popover.Content
           align="start"
           sideOffset={6}
-          className="z-(--p-z-overlay) rounded-card shadow-overlay"
+          className="z-(--p-z-overlay) max-h-(--radix-popover-content-available-height) overflow-y-auto rounded-card shadow-overlay"
           onOpenAutoFocus={focusDay}
         >
           <Calendar
@@ -438,7 +438,7 @@ export function DateRangePicker({
           <Popover.Content
             align="start"
             sideOffset={6}
-            className="z-(--p-z-overlay) flex rounded-card border border-line bg-surface text-fg shadow-overlay max-sm:flex-col"
+            className="z-(--p-z-overlay) flex max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) overflow-y-auto rounded-card border border-line bg-surface text-fg shadow-overlay max-sm:flex-col"
             onOpenAutoFocus={focusDay}
           >
             <div className="flex flex-wrap gap-1 border-line p-2 max-sm:border-b sm:grid sm:min-w-36 sm:content-start sm:border-e">
