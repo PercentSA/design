@@ -75,7 +75,7 @@ export function parseAmount(draft: string) {
 
 /**
  * A pasted or dropped number for a field with `scale` decimals: the number as the field writes it (Western digits, ".",
- * no grouping), or null when the text is not one plain number. Spaces and direction marks may be around it, and the
+ * no grouping), or null when the text is not one plain number ("100 200" is two cells of a sheet; only a no-break space groups). Spaces and direction marks may be around it, and the
  * Riyal sign with `currency`.
  */
 export function plainNumber(text: string, { scale, negative = false, currency = false }: { scale: number; negative?: boolean; currency?: boolean }) {
@@ -85,7 +85,7 @@ export function plainNumber(text: string, { scale, negative = false, currency = 
   if (sign) t = t.slice(1).trimStart();
   // One comma and no "." is a decimal mark when the digits after it fit the scale («10,5»); else commas group thousands.
   if (scale > 0 && /^[^.,]*,[^.,]*$/.test(t) && t.split(",")[1]!.length <= scale) t = t.replace(",", ".");
-  const m = /^([1-9]\d{0,2}(?:[,٬\s]\d{3})+|\d*)(?:\.(\d*))?$/.exec(t);
+  const m = /^([1-9]\d{0,2}(?:[,٬\u00a0\u202f]\d{3})+|\d*)(?:\.(\d*))?$/.exec(t);
   if (!m || !(m[1] || m[2])) return null;
   const fraction = m[2] ?? "";
   // Decimals that the field would cut off change the number; trailing zeros do not.
