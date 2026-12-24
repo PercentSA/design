@@ -3392,8 +3392,8 @@
     {
       "name": "saudi-normalize",
       "type": "registry:lib",
-      "title": "normalizeDigits, normalizeAmount, normalizeDecimal, compareDecimal",
-      "description": "@percentsa/ui: normalizeDigits, normalizeAmount, normalizeDecimal, compareDecimal, normalizeSignedAmount, stepNumber, parseAmount, plainNumber, normalizeIban, searchKey",
+      "title": "normalizeDigits, ungroup, normalizeAmount, normalizeDecimal",
+      "description": "@percentsa/ui: normalizeDigits, ungroup, normalizeAmount, normalizeDecimal, compareDecimal, normalizeSignedAmount, stepNumber, parseAmount, plainNumber, normalizeIban, searchKey",
       "registryDependencies": [
         "@percentsa/saudi-digits"
       ],
@@ -3407,6 +3407,7 @@
       "meta": {
         "exports": [
           "normalizeDigits",
+          "ungroup",
           "normalizeAmount",
           "normalizeDecimal",
           "compareDecimal",

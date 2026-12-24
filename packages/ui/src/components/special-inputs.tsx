@@ -7,7 +7,7 @@ import { cn } from "../lib/cn";
 import { useLang, useStrings } from "../provider";
 import { toWesternDigits } from "../saudi/digits";
 import { RiyalSign } from "../saudi/money";
-import { compareDecimal, normalizeAmount, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, plainNumber, stepNumber } from "../saudi/normalize";
+import { compareDecimal, normalizeAmount, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, plainNumber, stepNumber, ungroup } from "../saudi/normalize";
 import { formatIban } from "../saudi/validators";
 import { GCC_PHONE_COUNTRIES, getPhoneCountry, getPhoneIssue, type PhoneCountryCode } from "../saudi/phone";
 import { phoneIssueMessage } from "../saudi/errors";
@@ -68,6 +68,49 @@ function pasteNumber(e: ChangeEvent<HTMLInputElement>, prev: string, terms: Para
   return true;
 }
 
+/**
+ * The change of a number field: the paste check, then `reformat`. A typed comma shows as "." at once, so the field remembers
+ * that its "." was a comma: when the third digit follows, "10,000" is ten thousand and not 10.00.
+ */
+function useNumberChange(prev: string, terms: Parameters<typeof plainNumber>[1], clean: (raw: string) => string) {
+  // `comma`: the "." of `value` was typed as a comma. `grouped`: a comma already proved to group thousands.
+  const memory = useRef<{ value: string; comma: boolean; grouped: boolean } | null>(null);
+  // A value from outside has no memory.
+  useEffect(() => {
+    if (memory.current?.value !== prev) memory.current = null;
+  }, [prev]);
+  /** The new text, or null when a paste was refused. */
+  return (e: ChangeEvent<HTMLInputElement>) => {
+    if (!pasteNumber(e, prev, terms)) return null;
+    const input = e.target;
+    const { inputType, data } = e.nativeEvent as InputEvent;
+    const pasted = inputType === "insertFromPaste" || inputType === "insertFromDrop";
+    const before = !pasted && memory.current?.value === prev ? memory.current : null;
+    const raw = toWesternDigits(input.value).replace(/٫/g, ".");
+    // The "." is the old comma, unless the only "." now is one that was just typed.
+    const comma = !!before?.comma && !((data === "." || data === "٫") && raw.indexOf(".") === raw.lastIndexOf("."));
+    const text = comma ? raw.replace(".", ",") : raw;
+    const joined = ungroup(text, terms.scale <= 2 || !!before?.grouped);
+    const join = joined !== text;
+    if (join) {
+      const caret = input.selectionStart;
+      input.value = joined;
+      if (caret != null) {
+        const at = caret - Math.min(text.length - joined.length, text.slice(0, caret).split(",").length - 1);
+        input.setSelectionRange(at, at);
+      }
+    }
+    const shown = join ? joined : raw;
+    const value = reformat(input, prev, clean);
+    memory.current = {
+      value,
+      comma: value.includes(".") && ((comma && !join) || (shown.includes(",") && !shown.includes("."))),
+      grouped: (!!before?.grouped || join) && /^-?\d{4}/.test(value),
+    };
+    return value;
+  };
+}
+
 export function PasswordInput(props: Omit<ComponentProps<"input">, "type" | "size">) {
   const s = useStrings();
   const [shown, setShown] = useState(false);
@@ -121,6 +164,7 @@ export function NumberInput({
   useEffect(() => {
     if (parseAmount(draft) !== value) setDraft(value == null ? "" : format(value));
   }, [value]);
+  const change = useNumberChange(draft, { scale: 2, negative: min < 0 }, (raw) => normalizeSignedAmount(raw, min < 0));
   const stepButton = cn(ADORN_BTN, props.size === "lg" && "size-12 [&_:where(svg:not([data-riyal]))]:size-6");
   // At a limit the step button stays focusable (aria-disabled): a disabled button would drop focus.
   const atMin = (value ?? 0) <= min;
@@ -139,8 +183,8 @@ export function NumberInput({
       disabled={disabled}
       className={cn("ps-1.5 pe-1.5 [&_input]:text-center", props.className)}
       onChange={(e) => {
-        if (!pasteNumber(e, draft, { scale: 2, negative: min < 0 })) return;
-        const d = reformat(e.target, draft, (raw) => normalizeSignedAmount(raw, min < 0));
+        const d = change(e);
+        if (d === null) return;
         setDraft(d);
         onValueChange(parseAmount(d));
       }}
@@ -278,6 +322,7 @@ export function DecimalInput({
   ...props
 }: Omit<InputProps, "min" | "max" | "inputMode"> & { value: string; onValueChange: (text: string) => void; scale: 0 | 1 | 2 | 3 | 4; min?: string; max?: string }) {
   const outside = value !== "" && value !== "." && ((min !== undefined && compareDecimal(value, min) < 0) || (max !== undefined && compareDecimal(value, max) > 0));
+  const change = useNumberChange(value, { scale }, (raw) => normalizeDecimal(raw, scale));
   return (
     <Input
       {...props}
@@ -286,7 +331,10 @@ export function DecimalInput({
       autoComplete={props.autoComplete ?? "off"}
       aria-invalid={outside ? true : props["aria-invalid"]}
       value={value}
-      onChange={(e) => pasteNumber(e, value, { scale }) && onValueChange(reformat(e.target, value, (raw) => normalizeDecimal(raw, scale)))}
+      onChange={(e) => {
+        const text = change(e);
+        if (text !== null) onValueChange(text);
+      }}
       onBlur={(e) => {
         // A lone "." is no number; a leading "." gets its 0, a trailing "." goes.
         const done = value === "." ? "" : value.replace(/^\./, "0.").replace(/\.$/, "");
@@ -351,19 +399,25 @@ export function ScanInput({ onScan, ...props }: Omit<InputProps, "defaultValue">
 }
 
 /** Amount in riyals. `value` is the draft text (Western digits, "."); read the number with parseAmount(). */
-export const MoneyInput = ({ value, onValueChange, ...props }: InputProps & { value: string; onValueChange: (draft: string) => void }) => (
-  <Input
-    {...props}
-    dir="ltr"
-    inputMode="decimal"
-    autoComplete={props.autoComplete ?? "off"}
-    value={value}
-    onChange={(e) => pasteNumber(e, value, { scale: 2, currency: true }) && onValueChange(reformat(e.target, value, normalizeAmount))}
-    start={<RiyalSign label={useStrings().riyal} className="text-fg" />}
-    // The whole box is left to right, so the Riyal sign stays left of the number in Arabic too.
-    className={cn("[direction:ltr]", props.className)}
-  />
-);
+export const MoneyInput = ({ value, onValueChange, ...props }: InputProps & { value: string; onValueChange: (draft: string) => void }) => {
+  const change = useNumberChange(value, { scale: 2, currency: true }, normalizeAmount);
+  return (
+    <Input
+      {...props}
+      dir="ltr"
+      inputMode="decimal"
+      autoComplete={props.autoComplete ?? "off"}
+      value={value}
+      onChange={(e) => {
+        const draft = change(e);
+        if (draft !== null) onValueChange(draft);
+      }}
+      start={<RiyalSign label={useStrings().riyal} className="text-fg" />}
+      // The whole box is left to right, so the Riyal sign stays left of the number in Arabic too.
+      className={cn("[direction:ltr]", props.className)}
+    />
+  );
+};
 
 /** Saudi IBAN, shown in groups of 4. `onValueChange` gets the compact value ("SA03…"). */
 export const IbanInput = ({ value, onValueChange, ...props }: InputProps & { value: string; onValueChange: (iban: string) => void }) => (

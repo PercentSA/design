@@ -3,11 +3,20 @@ import { toWesternDigits } from "./digits";
 /** Digits only (Arabic digits converted), cut to `length`. For ID, CR, VAT, postal code fields. */
 export const normalizeDigits = (raw: string, length?: number) => toWesternDigits(raw).replace(/\D/g, "").slice(0, length);
 
+/**
+ * Removes the commas that group thousands: each has exactly three digits after it. One is enough when `single`; without it
+ * (3 or 4 decimals, where "1,250" is 1.250) a "." or a second comma after it has to prove the grouping.
+ */
+export const ungroup = (text: string, single: boolean) =>
+  text.replace(/^([^\d.,]*\d+)((?:,\d{3}(?!\d))+)(?=([.,]?))/, (whole, head: string, groups: string, next: string) =>
+    single || groups.length > 4 || next ? head + groups.replace(/,/g, "") : whole,
+  );
+
 /** An amount as typed: Western digits, "." decimal point, no grouping, 2 decimals at most. */
 export function normalizeAmount(raw: string) {
-  // «٫» is a decimal mark. A comma is one too when the text has no "." («10,5» is 10.5, never 105); next to a "." it groups
-  // thousands and is dropped («1,250.50» is 1250.50).
-  const w = toWesternDigits(raw).replace(/٫/g, ".");
+  // «٫» is a decimal mark. A comma is one too when the text has no "." («10,5» is 10.5, never 105), unless three digits follow
+  // it («10,000» is 10000); next to a "." it groups thousands and is dropped («1,250.50» is 1250.50).
+  const w = ungroup(toWesternDigits(raw).replace(/٫/g, ".").replace(/[^\d.,]/g, ""), true);
   const s = (w.includes(".") ? w : w.replace(/,/g, ".")).replace(/[^\d.]/g, "");
   const dot = s.indexOf(".");
   return dot < 0 ? s : s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, "").slice(0, 2);
@@ -18,7 +27,7 @@ export function normalizeAmount(raw: string) {
  * A leading "." stays while typing (the caret logic needs the same text on both sides of the caret); `DecimalInput` adds the 0 on blur.
  */
 export function normalizeDecimal(raw: string, scale: 0 | 1 | 2 | 3 | 4) {
-  const w = toWesternDigits(raw).replace(/٫/g, ".");
+  const w = ungroup(toWesternDigits(raw).replace(/٫/g, ".").replace(/[^\d.,]/g, ""), scale <= 2);
   const s = (scale > 0 && !w.includes(".") ? w.replace(/,/g, ".") : w).replace(/[^\d.]/g, "");
   const dot = s.indexOf(".");
   if (dot < 0) return s;
