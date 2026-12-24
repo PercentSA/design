@@ -214,6 +214,8 @@ describe("Timeline groups", () => {
     const lists = [...el.querySelectorAll("ol")];
     expect(lists.map((l) => l.querySelectorAll("li").length)).toEqual([2, 1, 1]);
     expect(lists.map((l) => l.getAttribute("aria-labelledby") && document.getElementById(l.getAttribute("aria-labelledby")!)!.textContent)).toEqual(["Monday", "Tuesday", null]);
+    // More space between two groups than between two items (32 px).
+    expect(el.querySelector("h3")!.closest("div")!.parentElement!.className).toContain("gap-10");
     // One line only: between A and B.
     expect(el.querySelectorAll(".w-px")).toHaveLength(1);
     expect(lists[0]!.querySelectorAll(".w-px")).toHaveLength(1);

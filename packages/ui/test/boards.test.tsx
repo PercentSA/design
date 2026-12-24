@@ -134,6 +134,11 @@ describe("Kanban summary", () => {
     expect(column.querySelector("h3")!.textContent).toBe("Done0");
   });
 
+  test("without a summary the title has the classes of 0.35.1", () => {
+    const out = renderToStaticMarkup(board([{ id: "a", title: "A", cards: [] }]));
+    expect(out).toContain('class="flex items-center justify-between gap-2 px-1 pb-3 text-sm font-medium"');
+  });
+
   test("loading: a skeleton line only when summary is given", async () => {
     const el = await mount(
       board([

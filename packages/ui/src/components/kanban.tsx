@@ -200,6 +200,12 @@ export function Kanban<Card>({
           const state = column.state ?? "ready";
           const first = state === "loading" && column.cards.length === 0;
           const summary = column.summary != null && column.summary !== false;
+          const title = (gap: "pb-1" | "pb-3") => (
+            <H id={`${id}-${n}`} className={`flex items-center justify-between gap-2 px-1 ${gap} text-sm font-medium`}>
+              {column.title}
+              <span className="text-xs text-fg-3 tabular-nums">{countText(column)}</span>
+            </H>
+          );
           return (
             <section
               key={column.id}
@@ -233,14 +239,16 @@ export function Kanban<Card>({
                 end();
               }}
             >
-              <H id={`${id}-${n}`} className={cn("flex items-center justify-between gap-2 px-1 text-sm font-medium", summary ? "pb-1" : "pb-3")}>
-                {column.title}
-                <span className="text-xs text-fg-3 tabular-nums">{countText(column)}</span>
-              </H>
-              {summary && (
-                <div data-summary className="px-1 pb-3 text-xs text-fg-2 tabular-nums">
-                  {state === "loading" ? <Skeleton className="h-4 w-24" /> : column.summary}
-                </div>
+              {/* Without a summary: the markup of 0.35.1. */}
+              {summary ? (
+                <>
+                  {title("pb-1")}
+                  <div data-summary className="px-1 pb-3 text-xs text-fg-2 tabular-nums">
+                    {state === "loading" ? <Skeleton className="h-4 w-24" /> : column.summary}
+                  </div>
+                </>
+              ) : (
+                title("pb-3")
               )}
               <ul className={cn("relative flex min-h-24 flex-1 flex-col", "gap-2", fill && "min-h-0 overflow-y-auto")}>
                 {/* An <li>: a <ul> may hold only list items. Hidden, so the list still reads as empty. */}

@@ -103,7 +103,7 @@ export { FieldsSheet, type SheetField } from "./components/fields-sheet";
 export { ActionDialog, type ActionDialogProps } from "./components/action-dialog";
 export { FormBar } from "./components/form-bar";
 export { DurationInput } from "./components/duration-input";
-export { parseDuration } from "./lib/duration";
+export { formatDuration, parseDuration } from "./lib/duration";
 export { PinPad } from "./components/pin-pad";
 export { Keypad } from "./components/keypad";
 export { ActionBar, type ActionBarItem } from "./components/action-bar";

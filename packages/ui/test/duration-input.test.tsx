@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { act, useState } from "react";
-import { Field, PercentProvider } from "../src";
+import { Field, formatDuration, PercentProvider } from "../src";
 import { DurationInput } from "../src/components/duration-input";
 import { parseDuration } from "../src/lib/duration";
 import { mount, press, useDom } from "./dom";
@@ -41,9 +41,16 @@ describe("parseDuration", () => {
       ["۷:۳۰", 450],
       ["٧٫٥", 450],
       ["٧٣٠", 450],
+      // Spaces around the colon, and the Arabic comma as the decimal sign.
+      ["7 : 30", 450],
+      ["٧،٥", 450],
     ];
     for (const [text, minutes] of read) expect([text, parseDuration(text)]).toEqual([text, minutes]);
-    for (const text of ["760", "7:60", "24:01", "25", "-1", "abc", "", "7:5", "7:", ":30", "7h", "7 30", "12345", "1.2.3", "1,000.5"]) expect([text, parseDuration(text)]).toEqual([text, null]);
+    for (const text of ["760", "7:60", "24:01", "25", "-1", "abc", "", "7:5", "7:", ":30", "7h", "7 30", "7：30", "12345", "1.2.3", "1,000.5"]) expect([text, parseDuration(text)]).toEqual([text, null]);
+  });
+
+  test("formatDuration rounds, and writes one sign in front", () => {
+    expect([450, 0, 90.4, -30, -90, -0.2].map(formatDuration)).toEqual(["7:30", "0:00", "1:30", "-0:30", "-1:30", "0:00"]);
   });
 
   test("max sets the longest duration", () => {
@@ -115,7 +122,7 @@ describe("DurationInput", () => {
     expect(field(el).value).toBe("7:60");
     expect(field(el).getAttribute("aria-invalid")).toBe("true");
     const described = field(el).getAttribute("aria-describedby")!.split(" ");
-    expect(described.map((id) => document.getElementById(id)!.textContent)).toEqual(["Hours and minutes", "Enter hours and minutes up to 24:00, like 7:30."]);
+    expect(described.map((id) => document.getElementById(id)!.textContent)).toEqual(["Hours and minutes", "Enter hours and minutes up to 24:00, like 7:30 or 730."]);
     // A form cannot send the old value in its place.
     expect(el.querySelector("form")!.checkValidity()).toBe(false);
     // Typing again takes the error away.
@@ -124,6 +131,34 @@ describe("DurationInput", () => {
     expect(el.querySelector("form")!.checkValidity()).toBe(true);
     await leave(field(el));
     expect(calls).toEqual([465]);
+  });
+
+  test("a value from outside does not replace the text that a person is typing", async () => {
+    const calls: (number | null)[] = [];
+    const el = await mount(<Host calls={calls} />);
+    await act(async () => field(el).focus());
+    await type(field(el), "7");
+    await act(async () => el.querySelector<HTMLButtonElement>("[data-reset]")!.click());
+    expect(field(el).value).toBe("7");
+    await type(field(el), "7:15");
+    await act(async () => field(el).blur());
+    expect(calls).toEqual([435]);
+  });
+
+  test("Enter with a text that cannot be read does not submit the form", async () => {
+    const el = await mount(<Host calls={[]} />);
+    await type(field(el), "abc");
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    await act(async () => void field(el).dispatchEvent(enter));
+    expect(enter.defaultPrevented).toBe(true);
+  });
+
+  test("Enter selects the saved value again", async () => {
+    const el = await mount(<Host calls={[]} />);
+    await type(field(el), "9");
+    await press(field(el), { key: "Enter" });
+    expect(field(el).value).toBe("9:00");
+    expect([field(el).selectionStart, field(el).selectionEnd]).toEqual([0, 4]);
   });
 
   test("a value from outside replaces a text that cannot be read", async () => {
@@ -141,6 +176,6 @@ describe("DurationInput", () => {
     const el = await mount(<Host calls={[]} lang="ar" max={480} />);
     await type(field(el), "٩");
     await leave(field(el));
-    expect(el.textContent).toContain("أدخل الساعات والدقائق حتى 8:00، مثل 7:30.");
+    expect(el.textContent).toContain("أدخل الساعات والدقائق حتى 8:00، مثل 7:30 أو 730.");
   });
 });

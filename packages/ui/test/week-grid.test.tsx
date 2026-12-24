@@ -17,14 +17,21 @@ type Call = [string, string, number | null];
 
 const day = (n: number) => DAYS[n]!.date;
 
-function Host({ calls = [], initial = {}, rows = ROWS, lang = "en", disabled, onOpen }: { calls?: Call[]; initial?: Cells; rows?: WeekGridRow[]; lang?: "en" | "ar"; disabled?: boolean; onOpen?: (rowId: string, date: string) => void }) {
+const NEXT_WEEK: WeekGridDay[] = DAYS.map((d, i) => ({ ...d, date: `2026-03-${10 + i}`, today: false }));
+
+type Outside = { cells: (next: Cells) => void; days: (next: WeekGridDay[]) => void; disabled: (next: boolean) => void };
+
+function Host({ calls = [], initial = {}, rows = ROWS, lang = "en", disabled: locked = false, onOpen, outside }: { calls?: Call[]; initial?: Cells; rows?: WeekGridRow[]; lang?: "en" | "ar"; disabled?: boolean; onOpen?: (rowId: string, date: string) => void; outside?: Partial<Outside> }) {
   const [cells, setCells] = useState(initial);
+  const [days, setDays] = useState(DAYS);
+  const [disabled, setDisabled] = useState(locked);
+  if (outside) Object.assign(outside, { cells: setCells, days: setDays, disabled: setDisabled });
   return (
     <PercentProvider lang={lang}>
       <WeekGrid
         caption="Week of 1 March"
         rows={rows}
-        days={DAYS}
+        days={days}
         cells={cells}
         disabled={disabled}
         onOpen={onOpen}
@@ -57,6 +64,12 @@ const name = (field: Element) =>
     .split(" ")
     .map((id) => document.getElementById(id)!.textContent)
     .join(" ");
+const NONE = "–0:00";
+const described = (field: Element) =>
+  field
+    .getAttribute("aria-describedby")!
+    .split(" ")
+    .map((id) => document.getElementById(id)!.textContent);
 const totals = (el: Element, selector: string) => [...el.querySelectorAll(selector)].map((c) => c.textContent);
 
 describe("WeekGrid", () => {
@@ -67,7 +80,7 @@ describe("WeekGrid", () => {
     expect(el.querySelectorAll('tbody th[scope="row"]')).toHaveLength(2);
     expect(el.querySelector('thead th[aria-current="date"]')!.textContent).toBe("Mon, Today");
     expect(el.querySelector("thead")!.textContent).toContain("Fri, Day off");
-    expect(name(input(el, 0, 0))).toBe("Design Sun");
+    expect(name(input(el, 0, 0))).toBe("Design First draft Sun");
     expect(input(el, 0, 0).value).toBe("1:30");
     expect(input(el, 0, 1).value).toBe("");
     expect(el.textContent).toContain("Add a task");
@@ -78,7 +91,8 @@ describe("WeekGrid", () => {
     const third = { minutes: 20 };
     const el = await mount(<Host initial={{ a: { [day(0)]: third, [day(1)]: third, [day(2)]: third }, b: { [day(0)]: { minutes: 45 } } }} />);
     expect(totals(el, "[data-row-total]")).toEqual(["1:00", "0:45"]);
-    expect(totals(el, "[data-day-total]")).toEqual(["1:05", "0:20", "0:20", "0:00", "0:00", "0:00", "0:00"]);
+    // A day without time shows a dash; a screen reader hears 0:00.
+    expect(totals(el, "[data-day-total]")).toEqual(["1:05", "0:20", "0:20", NONE, NONE, NONE, NONE]);
     expect(totals(el, "[data-week-total]")).toEqual(["1:45"]);
   });
 
@@ -108,7 +122,7 @@ describe("WeekGrid", () => {
     expect(bad.value).toBe("760");
     expect(bad.getAttribute("aria-invalid")).toBe("true");
     const message = document.getElementById(bad.getAttribute("aria-describedby")!)!;
-    expect(message.textContent).toBe("Review, Tue: Enter hours and minutes up to 24:00, like 7:30.");
+    expect(message.textContent).toBe("Review, Tue: Enter hours and minutes up to 24:00, like 7:30 or 730.");
     expect(message.closest('[role="alert"]')).not.toBeNull();
   });
 
@@ -193,22 +207,27 @@ describe("WeekGrid", () => {
   });
 
   test("a cell that cannot change takes no key", async () => {
-    const calls: Call[] = [];
-    const el = await mount(<Host calls={calls} initial={{ a: { [day(0)]: { minutes: 60, readOnly: true } } }} />);
-    expect(input(el, 0, 0)).toBeNull();
-    expect(el.querySelector("tbody td")!.textContent).toBe("1:00");
-    expect(calls).toEqual([]);
+    const el = await mount(<Host initial={{ a: { [day(0)]: { minutes: 60, readOnly: true } } }} />);
+    const cell = el.querySelector("tbody td")!;
+    expect(cell.textContent).toBe("1:00");
+    // Nothing in it can take the focus, so no key reaches it.
+    expect(cell.querySelectorAll("input, textarea, select, button, [tabindex], [contenteditable]")).toHaveLength(0);
   });
 
   test("disabled: no field takes a key", async () => {
     const calls: Call[] = [];
-    const el = await mount(<Host calls={calls} disabled initial={{ a: { [day(0)]: { minutes: 60 } } }} onOpen={() => {}} />);
+    const opened: unknown[] = [];
+    const el = await mount(<Host calls={calls} disabled initial={{ a: { [day(0)]: { minutes: 60 } } }} onOpen={(...a) => opened.push(a)} />);
     const fields = [...el.querySelectorAll("input")];
     expect(fields).toHaveLength(14);
-    expect(fields.every((f) => f.disabled)).toBe(true);
+    expect(fields.every((f) => f.readOnly && f.getAttribute("aria-disabled") === "true")).toBe(true);
+    await focus(input(el, 0, 0));
     await press(input(el, 0, 0), { key: "ArrowRight" });
     await press(input(el, 0, 0), { key: "Enter" });
+    await press(input(el, 0, 0), { key: "Enter", altKey: true });
+    expect(active()).toBe("0-0");
     expect(calls).toEqual([]);
+    expect(opened).toEqual([]);
     expect([...el.querySelectorAll<HTMLButtonElement>("[data-open]")].every((b) => b.disabled)).toBe(true);
   });
 
@@ -222,11 +241,11 @@ describe("WeekGrid", () => {
     );
     const cell = input(el, 0, 0);
     expect(cell.getAttribute("aria-invalid")).toBe("true");
-    expect(document.getElementById(cell.getAttribute("aria-describedby")!)!.textContent).toBe("Waits for review");
+    expect(described(cell)).toEqual(["Waits for review", "Note: Second round"]);
     expect(el.querySelector('[aria-label="Note: Second round"]')).not.toBeNull();
     expect(el.textContent).toContain("Not valid");
     const open = el.querySelector<HTMLButtonElement>("[data-open]")!;
-    expect(name(open)).toBe("Details Design Sun");
+    expect(name(open)).toBe("Details Design First draft Sun");
     await click(open);
     expect(opened).toEqual([["a", day(0)]]);
   });
@@ -234,8 +253,9 @@ describe("WeekGrid", () => {
   test("0 rows: a line that says so, and totals of 0:00", async () => {
     const el = await mount(<Host rows={[]} />);
     expect(el.querySelector("tbody")!.textContent).toBe("No items");
-    expect(totals(el, "[data-week-total]")).toEqual(["0:00"]);
-    expect(totals(el, "[data-day-total]")).toEqual(Array(7).fill("0:00"));
+    expect(totals(el, "[data-week-total]")).toEqual([NONE]);
+    expect(totals(el, "[data-day-total]")).toEqual(Array(7).fill(NONE));
+    expect(el.querySelector('[data-week-total] [aria-hidden]')!.textContent).toBe("–");
   });
 
   test("on a phone one day shows, chosen with the day switch; it starts on today", async () => {
@@ -243,7 +263,7 @@ describe("WeekGrid", () => {
     const shown = () => [...el.querySelectorAll("thead th[data-day]")].filter((h) => !h.className.includes("max-sm:hidden")).map((h) => h.textContent);
     expect(shown()).toEqual(["Mon, Today"]);
     const radios = [...el.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
-    expect(radios.map((r) => r.textContent)).toEqual(DAYS.map((d) => d.label as string));
+    expect(radios.map((r) => r.textContent)).toEqual(["Sun", "Mon, Today", "Tue", "Wed", "Thu", "Fri", "Sat"]);
     await click(radios[3]!);
     expect(shown()).toEqual(["Wed"]);
   });
@@ -253,7 +273,201 @@ describe("WeekGrid", () => {
     await focus(input(el, 1, 2));
     await type(input(el, 1, 2), "760");
     await focus(input(el, 0, 0));
-    expect(el.querySelector('[role="alert"] p')!.textContent).toBe("Review، Tue: أدخل الساعات والدقائق حتى 24:00، مثل 7:30.");
+    expect(el.querySelector('[role="alert"] p')!.textContent).toBe("Review، Tue: أدخل الساعات والدقائق حتى 24:00، مثل 7:30 أو 730.");
+  });
+
+  test("nothing changed: onChange is not called", async () => {
+    const calls: Call[] = [];
+    const el = await mount(<Host calls={calls} initial={{ a: { [day(0)]: { minutes: 60 } } }} />);
+    await focus(input(el, 0, 0));
+    await type(input(el, 0, 0), "1");
+    await focus(input(el, 0, 1));
+    await type(input(el, 0, 1), " ");
+    await focus(input(el, 0, 0));
+    expect(calls).toEqual([]);
+  });
+
+  test("a value from outside replaces a text that cannot be read", async () => {
+    const outside: Partial<Outside> = {};
+    const el = await mount(<Host outside={outside} />);
+    await focus(input(el, 0, 0));
+    await type(input(el, 0, 0), "abc");
+    await focus(input(el, 0, 1));
+    await act(async () => outside.cells!({ a: { [day(0)]: { minutes: 60 } } }));
+    expect(input(el, 0, 0).value).toBe("1:00");
+    expect(input(el, 0, 0).getAttribute("aria-invalid")).toBeNull();
+    expect(el.querySelector('[role="alert"]')!.textContent).toBe("");
+  });
+
+  test("a value from outside does not replace the text that a person is typing", async () => {
+    const calls: Call[] = [];
+    const outside: Partial<Outside> = {};
+    const el = await mount(<Host calls={calls} outside={outside} />);
+    await focus(input(el, 0, 0));
+    await type(input(el, 0, 0), "7");
+    await act(async () => outside.cells!({ a: { [day(0)]: { minutes: 60 } } }));
+    expect(input(el, 0, 0).value).toBe("7");
+    await type(input(el, 0, 0), "7:15");
+    await focus(input(el, 0, 1));
+    expect(calls).toEqual([["a", day(0), 435]]);
+  });
+
+  test("disabled while a person types: the field keeps the focus, and the text is saved when the focus leaves", async () => {
+    const calls: Call[] = [];
+    const outside: Partial<Outside> = {};
+    const el = await mount(<Host calls={calls} outside={outside} />);
+    await focus(input(el, 0, 0));
+    await type(input(el, 0, 0), "5");
+    await act(async () => outside.disabled!(true));
+    expect(active()).toBe("0-0");
+    await focus(input(el, 0, 1));
+    expect(calls).toEqual([["a", day(0), 300]]);
+    await act(async () => outside.disabled!(false));
+    expect(input(el, 0, 0).value).toBe("5:00");
+  });
+
+  test("another week while a person types: the text is saved to the day it was typed in", async () => {
+    const calls: Call[] = [];
+    const outside: Partial<Outside> = {};
+    const el = await mount(<Host calls={calls} outside={outside} />);
+    await focus(input(el, 0, 0));
+    await type(input(el, 0, 0), "6");
+    await act(async () => outside.days!(NEXT_WEEK));
+    expect(calls).toEqual([["a", day(0), 360]]);
+    await act(async () => outside.days!(DAYS));
+    expect(input(el, 0, 0).value).toBe("6:00");
+    expect(calls).toHaveLength(1);
+  });
+
+  test("focus selects the text", async () => {
+    const el = await mount(<Host initial={{ a: { [day(0)]: { minutes: 450 } } }} />);
+    input(el, 0, 0).setSelectionRange(1, 1);
+    await focus(input(el, 0, 0));
+    expect([input(el, 0, 0).selectionStart, input(el, 0, 0).selectionEnd]).toEqual([0, 4]);
+  });
+
+  test("Enter in the last row selects the saved value again", async () => {
+    const el = await mount(<Host />);
+    await focus(input(el, 1, 0));
+    await type(input(el, 1, 0), "9");
+    await press(input(el, 1, 0), { key: "Enter" });
+    expect(input(el, 1, 0).value).toBe("9:00");
+    expect([input(el, 1, 0).selectionStart, input(el, 1, 0).selectionEnd]).toEqual([0, 4]);
+  });
+
+  test("a form does not send while a text cannot be read; a hidden day comes into view", async () => {
+    const el = await mount(
+      <form>
+        <Host />
+      </form>,
+    );
+    await focus(input(el, 0, 0));
+    await type(input(el, 0, 0), "abc");
+    await focus(input(el, 0, 1));
+    const radios = [...el.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+    await click(radios[3]!);
+    expect(el.querySelector("form")!.checkValidity()).toBe(false);
+    await act(async () => void input(el, 0, 0).dispatchEvent(new Event("invalid", { cancelable: true })));
+    expect(radios[0]!.getAttribute("aria-checked")).toBe("true");
+    expect(active()).toBe("0-0");
+  });
+
+  test("on a phone an arrow shows the day it goes to", async () => {
+    const el = await mount(<Host />);
+    const checked = () => el.querySelector('[role="radio"][aria-checked="true"]')!.textContent;
+    await focus(input(el, 0, 1));
+    await press(input(el, 0, 1), { key: "ArrowRight" });
+    expect(checked()).toBe("Tue");
+  });
+
+  test("on a phone the switch shows a dot on a day with a text that cannot be read", async () => {
+    const el = await mount(<Host />);
+    const radio = () => el.querySelector('[role="radio"]')!;
+    expect(radio().querySelector("[data-unread]")).toBeNull();
+    await focus(input(el, 0, 0));
+    await type(input(el, 0, 0), "abc");
+    await focus(input(el, 0, 1));
+    expect(radio().querySelector("[data-unread]")).not.toBeNull();
+    expect(radio().textContent).toBe("Sun, Not valid");
+  });
+
+  test("Tab goes from field to field: the signs and the details button of a field are not in the Tab order", async () => {
+    const note = { minutes: 60, note: "Second round", mark: { tone: "live" as const, label: "Approved" } };
+    const el = await mount(<Host onOpen={() => {}} initial={{ a: { [day(0)]: note, [day(1)]: { ...note, readOnly: true } } }} />);
+    const [first, locked] = [...el.querySelectorAll("tbody td")];
+    expect([...first!.querySelectorAll("button")].map((b) => b.tabIndex)).toEqual([-1, -1, -1]);
+    // A cell without a field keeps its buttons: there is no field to reach them from.
+    expect([...locked!.querySelectorAll("button")].map((b) => b.tabIndex)).toEqual([0, 0, 0]);
+  });
+
+  test("Alt+Enter opens the details from the field", async () => {
+    const calls: Call[] = [];
+    const opened: unknown[] = [];
+    const el = await mount(<Host calls={calls} onOpen={(row, date) => opened.push([row, date])} />);
+    expect(input(el, 0, 0).getAttribute("aria-keyshortcuts")).toBe("Alt+Enter");
+    await focus(input(el, 0, 0));
+    await type(input(el, 0, 0), "2");
+    await press(input(el, 0, 0), { key: "Enter", altKey: true });
+    expect(opened).toEqual([["a", day(0)]]);
+    // The typed text is saved before the details open.
+    expect(calls).toEqual([["a", day(0), 120]]);
+    expect(active()).toBe("0-0");
+    expect([input(el, 0, 0).selectionStart, input(el, 0, 0).selectionEnd]).toEqual([0, 4]);
+  });
+
+  test("without onOpen, Alt+Enter shows the mark and the note", async () => {
+    const el = await mount(<Host initial={{ a: { [day(0)]: { minutes: 60, note: "Second round", mark: { tone: "idle", label: "Draft" } } } }} />);
+    expect(input(el, 0, 0).getAttribute("aria-keyshortcuts")).toBe("Alt+Enter");
+    expect(input(el, 0, 1).getAttribute("aria-keyshortcuts")).toBeNull();
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+    await focus(input(el, 0, 0));
+    await press(input(el, 0, 0), { key: "Enter", altKey: true });
+    expect(document.querySelector('[role="tooltip"]')!.textContent).toContain("Draft");
+    expect(document.querySelector('[role="tooltip"]')!.textContent).toContain("Second round");
+  });
+
+  test("the tooltip of a sign stays open under the pointer and on focus", async () => {
+    const el = await mount(<Host initial={{ a: { [day(0)]: { minutes: 60, note: "Second round" } } }} />);
+    const sign = el.querySelector<HTMLButtonElement>('[aria-label="Note: Second round"]')!;
+    // In one step, as a browser sends them before the next render.
+    const pointer = (...types: string[]) => act(async () => types.forEach((type) => sign.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "mouse" } as PointerEventInit))));
+    // Longer than the delay of a tooltip.
+    const later = () => act(() => new Promise<void>((r) => setTimeout(r, 450)));
+    await pointer("pointerover", "pointermove");
+    await later();
+    expect(document.querySelector('[role="tooltip"]')!.textContent).toContain("Second round");
+    await act(async () => void sign.blur());
+    await act(async () => sign.focus());
+    await later();
+    expect(document.querySelector('[role="tooltip"]')!.textContent).toContain("Second round");
+  });
+
+  test("each mark has its own shape, and an invalid cell has a sign", async () => {
+    const tones = ["live", "idle", "warning", "danger"] as const;
+    const cells = Object.fromEntries(tones.map((tone, i) => [day(i), { minutes: 60, mark: { tone, label: tone } }]));
+    const el = await mount(<Host initial={{ a: cells, b: { [day(0)]: { minutes: 60, invalid: true }, [day(1)]: { minutes: 60, invalid: true, readOnly: true } } }} />);
+    const shapes = tones.map((tone) => el.querySelector(`button[aria-label="${tone}"] svg`)!.innerHTML);
+    expect(new Set(shapes).size).toBe(4);
+    expect(el.querySelectorAll("svg[data-invalid]")).toHaveLength(2);
+  });
+
+  test("two rows with the same label have different names, also in the error line", async () => {
+    const rows = [
+      { id: "a", label: "Design", description: "Home page" },
+      { id: "b", label: "Design", description: "Checkout" },
+    ];
+    const el = await mount(<Host rows={rows} />);
+    expect(name(input(el, 0, 0))).toBe("Design Home page Sun");
+    expect(name(input(el, 1, 0))).toBe("Design Checkout Sun");
+    await focus(input(el, 1, 0));
+    await type(input(el, 1, 0), "abc");
+    await focus(input(el, 0, 0));
+    expect(el.querySelector('[role="alert"] p')!.textContent).toStartWith("Design, Checkout, Sun: ");
+  });
+
+  test("the last column is the week", async () => {
+    const el = await mount(<Host />);
+    expect([...el.querySelectorAll("thead th")].at(-1)!.textContent).toBe("Week");
   });
 
   test("Arabic strings", () => {

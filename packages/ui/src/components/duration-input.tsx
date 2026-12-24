@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ComponentProps } from "react";
+import { flushSync } from "react-dom";
 import { cn } from "../lib/cn";
 import { formatDuration, parseDuration } from "../lib/duration";
 import { useStrings } from "../provider";
@@ -30,12 +31,16 @@ export function DurationInput({
   const show = (minutes: number | null) => (minutes === null ? "" : formatDuration(minutes));
   const [draft, setDraft] = useState(show(value));
   const [bad, setBad] = useState(false);
-  // A value from outside (a reset, another record) replaces the text.
+  // The person has typed and the field still has the focus.
+  const [typing, setTyping] = useState(false);
+  // A value from outside (a reset, another record) replaces the text, but not while a person types it.
   const [seen, setSeen] = useState(value);
   if (seen !== value) {
     setSeen(value);
-    setDraft(show(value));
-    setBad(false);
+    if (!typing) {
+      setDraft(show(value));
+      setBad(false);
+    }
   }
   const message = bad ? s.durationError(formatDuration(max)) : "";
   /** False: the text cannot be read. */
@@ -66,16 +71,26 @@ export function DurationInput({
         onChange={(e) => {
           e.target.setCustomValidity("");
           setBad(false);
+          setTyping(true);
           setDraft(e.target.value);
         }}
         onBlur={(e) => {
-          if (!props.readOnly) read();
+          // Only typed text is read: a value that the field only shows is not.
+          if (typing && !props.readOnly) read();
+          setTyping(false);
           props.onBlur?.(e);
         }}
         onKeyDown={(e) => {
           props.onKeyDown?.(e);
+          if (e.key !== "Enter" || props.readOnly) return;
           // Read before a form submits; a text that cannot be read holds the form.
-          if (e.key === "Enter" && !props.readOnly && !read()) e.preventDefault();
+          let ok = true;
+          flushSync(() => {
+            ok = typing ? read() : !bad;
+            if (ok) setTyping(false);
+          });
+          if (!ok) e.preventDefault();
+          else e.currentTarget.select();
         }}
       />
       {bad && (

@@ -68,7 +68,7 @@ export function Timeline({ items, onSelect, className }: ListProps & { className
   // A key that stays when items join a run: its group and which run of that group it is.
   const seen = new Map<string | undefined, number>();
   return (
-    <div className={cn("grid gap-6", className)}>
+    <div className={cn("grid gap-10", className)}>
       {runs.map((run) => {
         const group = run[0]!.group;
         const n = seen.get(group?.id) ?? 0;

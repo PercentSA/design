@@ -191,13 +191,13 @@ export function CalendarViewExample() {
 }
 
 const WEEK = [
-  { date: "2026-03-01", en: "Sun", ar: "الأحد" },
-  { date: "2026-03-02", en: "Mon", ar: "الإثنين" },
-  { date: "2026-03-03", en: "Tue", ar: "الثلاثاء" },
-  { date: "2026-03-04", en: "Wed", ar: "الأربعاء" },
-  { date: "2026-03-05", en: "Thu", ar: "الخميس" },
-  { date: "2026-03-06", en: "Fri", ar: "الجمعة" },
-  { date: "2026-03-07", en: "Sat", ar: "السبت" },
+  { date: "2026-03-01", en: "Sun", ar: "أحد" },
+  { date: "2026-03-02", en: "Mon", ar: "إثنين" },
+  { date: "2026-03-03", en: "Tue", ar: "ثلاثاء" },
+  { date: "2026-03-04", en: "Wed", ar: "أربعاء" },
+  { date: "2026-03-05", en: "Thu", ar: "خميس" },
+  { date: "2026-03-06", en: "Fri", ar: "جمعة" },
+  { date: "2026-03-07", en: "Sat", ar: "سبت" },
 ];
 const WEEK_TASKS: Record<string, { en: string; ar: string; note: [string, string] }> = {
   design: { en: "Design", ar: "التصميم", note: ["Home page", "الصفحة الرئيسية"] },
@@ -205,22 +205,26 @@ const WEEK_TASKS: Record<string, { en: string; ar: string; note: [string, string
   research: { en: "Research", ar: "البحث", note: ["Interviews", "المقابلات"] },
 };
 
-/** Time per task and day. Sunday is closed (read-only); the notes and marks are part of the data. */
+/** Time per task and day. Sunday is closed (read-only); the notes, marks and the invalid day are part of the data. */
 export function WeekGridExample() {
   const t = useT();
   const [tasks, setTasks] = useState(["design", "review"]);
   const [minutes, setMinutes] = useState<Record<string, Record<string, number>>>({
-    design: { "2026-03-01": 450, "2026-03-02": 390, "2026-03-03": 240 },
-    review: { "2026-03-01": 30, "2026-03-03": 200 },
+    design: { "2026-03-01": 450, "2026-03-02": 750, "2026-03-03": 240 },
+    review: { "2026-03-01": 30, "2026-03-02": 60, "2026-03-03": 200, "2026-03-04": 600 },
   });
   const [open, setOpen] = useState("");
   const extra: Record<string, Record<string, Partial<WeekGridCell>>> = {
     design: {
       "2026-03-01": { readOnly: true, mark: { tone: "live", label: t("Approved", "معتمد") } },
-      "2026-03-02": { note: t("Second round", "الجولة الثانية") },
+      "2026-03-02": { mark: { tone: "idle", label: t("Draft", "مسودة") }, note: t("Second round", "الجولة الثانية") },
       "2026-03-03": { mark: { tone: "warning", label: t("Waits for review", "بانتظار المراجعة") } },
     },
-    review: { "2026-03-01": { readOnly: true } },
+    review: {
+      "2026-03-01": { readOnly: true },
+      "2026-03-02": { mark: { tone: "danger", label: t("Refused", "مرفوض") } },
+      "2026-03-04": { invalid: true, note: t("Over the plan", "أكثر من المخطط") },
+    },
   };
   const cells = Object.fromEntries(
     tasks.map((id) => [id, Object.fromEntries(Object.entries(minutes[id] ?? {}).map(([date, m]) => [date, { ...extra[id]?.[date], minutes: m }]))]),
