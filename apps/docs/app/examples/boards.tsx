@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { addDays, Badge, Button, type CalendarEvent, CalendarView, Kanban, Link, SegmentedControl, Stack, StatusBadge, Text, todayPlain } from "@percentsa/ui";
+import { addDays, Badge, Button, type CalendarEvent, CalendarView, Kanban, Link, SegmentedControl, Stack, StatusBadge, Text, todayPlain, WeekGrid, type WeekGridCell } from "@percentsa/ui";
 import { useT } from "~/lib/t";
 
 const TASKS = {
-  brief: { en: "Write the brief", ar: "كتابة الموجز", tag: ["Content", "محتوى"] },
-  interviews: { en: "Book user interviews", ar: "حجز مقابلات المستخدمين", tag: ["Research", "بحث"] },
-  checkout: { en: "Design the checkout", ar: "تصميم صفحة الدفع", tag: ["Design", "تصميم"] },
-  payments: { en: "Set up payments", ar: "إعداد المدفوعات", tag: ["Build", "تطوير"] },
-  copy: { en: "Review the Arabic copy", ar: "مراجعة النص العربي", tag: ["Content", "محتوى"] },
-  colours: { en: "Brand colours", ar: "ألوان الهوية", tag: ["Design", "تصميم"] },
+  brief: { en: "Write the brief", ar: "كتابة الموجز", tag: ["Content", "محتوى"], hours: 3 },
+  interviews: { en: "Book user interviews", ar: "حجز مقابلات المستخدمين", tag: ["Research", "بحث"], hours: 2 },
+  checkout: { en: "Design the checkout", ar: "تصميم صفحة الدفع", tag: ["Design", "تصميم"], hours: 8 },
+  payments: { en: "Set up payments", ar: "إعداد المدفوعات", tag: ["Build", "تطوير"], hours: 6 },
+  copy: { en: "Review the Arabic copy", ar: "مراجعة النص العربي", tag: ["Content", "محتوى"], hours: 2 },
+  colours: { en: "Brand colours", ar: "ألوان الهوية", tag: ["Design", "تصميم"], hours: 4 },
 } as const;
 type TaskId = keyof typeof TASKS;
 
@@ -26,7 +26,11 @@ export function KanbanExample() {
   return (
     <Kanban
       className="w-full"
-      columns={COLUMNS.map((c) => ({ id: c.id, title: t(c.en, c.ar), cards: order[c.id]! }))}
+      columns={COLUMNS.map((c) => {
+        const cards = order[c.id]!;
+        const hours = cards.reduce((n, id) => n + TASKS[id].hours, 0);
+        return { id: c.id, title: t(c.en, c.ar), summary: t(`Estimated hours: ${hours}`, `الساعات المقدرة: ${hours}`), cards };
+      })}
       getCardId={(id) => id}
       getCardLabel={(id) => t(TASKS[id].en, TASKS[id].ar)}
       renderCard={(id) => (
@@ -182,6 +186,80 @@ export function CalendarViewExample() {
       <Text size="sm" tone="muted" aria-live="polite">
         {chosen ? t(`Chosen: ${chosen.title}`, `المختار: ${chosen.title}`) : t("Choose an event.", "اختر حدثًا.")}
       </Text>
+    </Stack>
+  );
+}
+
+const WEEK = [
+  { date: "2026-03-01", en: "Sun", ar: "الأحد" },
+  { date: "2026-03-02", en: "Mon", ar: "الإثنين" },
+  { date: "2026-03-03", en: "Tue", ar: "الثلاثاء" },
+  { date: "2026-03-04", en: "Wed", ar: "الأربعاء" },
+  { date: "2026-03-05", en: "Thu", ar: "الخميس" },
+  { date: "2026-03-06", en: "Fri", ar: "الجمعة" },
+  { date: "2026-03-07", en: "Sat", ar: "السبت" },
+];
+const WEEK_TASKS: Record<string, { en: string; ar: string; note: [string, string] }> = {
+  design: { en: "Design", ar: "التصميم", note: ["Home page", "الصفحة الرئيسية"] },
+  review: { en: "Review", ar: "المراجعة", note: ["Arabic copy", "النص العربي"] },
+  research: { en: "Research", ar: "البحث", note: ["Interviews", "المقابلات"] },
+};
+
+/** Time per task and day. Sunday is closed (read-only); the notes and marks are part of the data. */
+export function WeekGridExample() {
+  const t = useT();
+  const [tasks, setTasks] = useState(["design", "review"]);
+  const [minutes, setMinutes] = useState<Record<string, Record<string, number>>>({
+    design: { "2026-03-01": 450, "2026-03-02": 390, "2026-03-03": 240 },
+    review: { "2026-03-01": 30, "2026-03-03": 200 },
+  });
+  const [open, setOpen] = useState("");
+  const extra: Record<string, Record<string, Partial<WeekGridCell>>> = {
+    design: {
+      "2026-03-01": { readOnly: true, mark: { tone: "live", label: t("Approved", "معتمد") } },
+      "2026-03-02": { note: t("Second round", "الجولة الثانية") },
+      "2026-03-03": { mark: { tone: "warning", label: t("Waits for review", "بانتظار المراجعة") } },
+    },
+    review: { "2026-03-01": { readOnly: true } },
+  };
+  const cells = Object.fromEntries(
+    tasks.map((id) => [id, Object.fromEntries(Object.entries(minutes[id] ?? {}).map(([date, m]) => [date, { ...extra[id]?.[date], minutes: m }]))]),
+  );
+  return (
+    <Stack gap={3} className="w-full">
+      <WeekGrid
+        caption={t("Week of 1 March", "أسبوع 1 مارس")}
+        rows={tasks.map((id) => ({ id, label: t(WEEK_TASKS[id]!.en, WEEK_TASKS[id]!.ar), description: t(...WEEK_TASKS[id]!.note) }))}
+        days={WEEK.map((d, i) => ({
+          date: d.date,
+          label: (
+            <span className="grid">
+              <span>{t(d.en, d.ar)}</span>{" "}
+              <span className="tabular-nums">{i + 1}</span>
+            </span>
+          ),
+          today: i === 2,
+          off: i > 4,
+        }))}
+        cells={cells}
+        onChange={(row, date, value) =>
+          setMinutes((all) => {
+            const next = { ...all[row] };
+            if (value === null) delete next[date];
+            else next[date] = value;
+            return { ...all, [row]: next };
+          })
+        }
+        onOpen={(row, date) => setOpen(`${t(WEEK_TASKS[row]!.en, WEEK_TASKS[row]!.ar)}${t(", ", "، ")}${date.slice(-2)}`)}
+        addRow={
+          tasks.length < 3 && (
+            <Button variant="secondary" size="sm" onClick={() => setTasks([...tasks, "research"])}>
+              {t("Add a task", "إضافة مهمة")}
+            </Button>
+          )
+        }
+      />
+      {open && <Text tone="muted">{t(`Details of ${open}`, `تفاصيل ${open}`)}</Text>}
     </Stack>
   );
 }

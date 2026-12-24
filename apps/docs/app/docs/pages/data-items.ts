@@ -16,9 +16,9 @@ export const pages: DocPage[] = [
     "Timeline",
     "data",
     "Timeline",
-    ["TimelineExample", "TimelineStepsExample"],
-    "Events or steps in order, with the line on the start side. A step can show its state, its duration, a detail and a menu of actions (`actions`). A failed step opens to show its detail.",
-    "أحداث أو خطوات بالترتيب، والخط على جهة البداية. تعرض الخطوة حالتها ومدتها وتفاصيلها وقائمة إجراءات (`actions`). الخطوة الفاشلة تفتح لتعرض تفاصيلها.",
+    ["TimelineExample", "TimelineGroupsExample", "TimelineStepsExample"],
+    "Events or steps in order, with the line on the start side. A step can show its state, its duration, a detail and a menu of actions (`actions`). A failed step opens to show its detail. Items that follow each other with the same `group` (a day, a phase) stand under one heading, and the line does not cross a heading.",
+    "أحداث أو خطوات بالترتيب، والخط على جهة البداية. تعرض الخطوة حالتها ومدتها وتفاصيلها وقائمة إجراءات (`actions`). الخطوة الفاشلة تفتح لتعرض تفاصيلها. العناصر المتتالية التي لها `group` نفسها (يوم أو مرحلة) تقف تحت عنوان واحد، ولا يعبر الخط العنوان.",
   ),
   p(
     "usage-meter",

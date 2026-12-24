@@ -331,6 +331,13 @@ const en = {
   changeTo: "to",
   changeCount: (n: number) => (n === 1 ? "1 change" : `${n} changes`),
   noChanges: "No changes",
+  // DurationInput and WeekGrid (0.36.0).
+  durationError: (max: string) => `Enter hours and minutes up to ${max}, like 7:30.`,
+  weekDays: "Days",
+  dayOff: "Day off",
+  cellDetails: "Details",
+  cellNote: "Note",
+  invalidValue: "Not valid",
   listSeparator: ", ",
 };
 
@@ -666,6 +673,13 @@ const ar: Strings = {
     }
   },
   noChanges: "لا تغييرات",
+  // DurationInput and WeekGrid (0.36.0).
+  durationError: (max) => `أدخل الساعات والدقائق حتى ${max}، مثل 7:30.`,
+  weekDays: "الأيام",
+  dayOff: "يوم عطلة",
+  cellDetails: "التفاصيل",
+  cellNote: "ملاحظة",
+  invalidValue: "غير صالح",
   listSeparator: "، ",
 };
 

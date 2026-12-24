@@ -119,6 +119,35 @@ describe("Kanban", () => {
   });
 });
 
+describe("Kanban summary", () => {
+  const board = (columns: Parameters<typeof Kanban<Task>>[0]["columns"]) => (
+    <Kanban columns={columns} getCardId={(t) => t.id} getCardLabel={(t) => t.name} renderCard={(t) => <p>{t.name}</p>} fill />
+  );
+
+  test("a column with a summary and no cards shows both", async () => {
+    const el = await mount(board([{ id: "done", title: "Done", cards: [], summary: "12:00 in total" }]));
+    const column = el.querySelector('[data-column="done"]')!;
+    expect(column.querySelector("[data-summary]")!.textContent).toBe("12:00 in total");
+    expect(column.textContent).toContain("No items");
+    // Under the title, over the cards, and outside the part that scrolls; the column keeps its name.
+    expect([...column.children].map((c) => (c.hasAttribute("data-summary") ? "summary" : c.tagName))).toEqual(["H3", "summary", "UL"]);
+    expect(column.querySelector("h3")!.textContent).toBe("Done0");
+  });
+
+  test("loading: a skeleton line only when summary is given", async () => {
+    const el = await mount(
+      board([
+        { id: "a", title: "A", cards: [], state: "loading", summary: "12:00" },
+        { id: "b", title: "B", cards: [], state: "loading" },
+      ]),
+    );
+    const line = el.querySelector('[data-column="a"] [data-summary]')!;
+    expect(line.textContent).toBe("");
+    expect(line.querySelector(".animate-pulse")).not.toBeNull();
+    expect(el.querySelector('[data-column="b"] [data-summary]')).toBeNull();
+  });
+});
+
 const EVENTS: CalendarEvent[] = [
   { id: "1", title: "Kickoff", start: "2026-02-10" },
   { id: "2", title: "Workshop", start: "2026-02-10", end: "2026-02-12" },

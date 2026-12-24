@@ -1008,6 +1008,30 @@
       }
     },
     {
+      "name": "duration-input",
+      "type": "registry:ui",
+      "title": "DurationInput",
+      "description": "@percentsa/ui: DurationInput",
+      "registryDependencies": [
+        "@percentsa/cn",
+        "@percentsa/duration",
+        "@percentsa/inputs",
+        "@percentsa/provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/duration-input.tsx",
+          "type": "registry:ui",
+          "target": "components/percent/ui/components/duration-input.tsx"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "DurationInput"
+        ]
+      }
+    },
+    {
       "name": "expandable-text",
       "type": "registry:ui",
       "title": "ExpandableText",
@@ -2857,6 +2881,38 @@
       }
     },
     {
+      "name": "week-grid",
+      "type": "registry:ui",
+      "title": "WeekGrid",
+      "description": "@percentsa/ui: WeekGrid",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@percentsa/actions",
+        "@percentsa/cn",
+        "@percentsa/duration",
+        "@percentsa/feedback",
+        "@percentsa/inputs",
+        "@percentsa/overlays",
+        "@percentsa/provider",
+        "@percentsa/saudi-calendar",
+        "@percentsa/table"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/week-grid.tsx",
+          "type": "registry:ui",
+          "target": "components/percent/ui/components/week-grid.tsx"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "WeekGrid"
+        ]
+      }
+    },
+    {
       "name": "localized",
       "type": "registry:lib",
       "title": "LANGS",
@@ -2936,6 +2992,28 @@
         "exports": [
           "CONSENT_COOKIE",
           "readConsent"
+        ]
+      }
+    },
+    {
+      "name": "duration",
+      "type": "registry:lib",
+      "title": "formatDuration, parseDuration",
+      "description": "@percentsa/ui: formatDuration, parseDuration",
+      "registryDependencies": [
+        "@percentsa/saudi-digits"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/lib/duration.ts",
+          "type": "registry:lib",
+          "target": "components/percent/ui/lib/duration.ts"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "formatDuration",
+          "parseDuration"
         ]
       }
     },

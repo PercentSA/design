@@ -11,6 +11,8 @@ type Status = "done" | "current" | "next" | "running" | "failed" | "warning" | "
 
 export type TimelineItem = {
   id: string;
+  /** Items that follow each other with the same `group.id` stand under one heading with this label (a day, a phase). */
+  group?: { id: string; label: ReactNode };
   time?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
@@ -52,10 +54,50 @@ const SHOWN = { failed: "text-danger", warning: "text-warning", running: "text-f
 
 const reached = (item?: TimelineItem) => !!item?.status && ["done", "current", "running", "failed", "warning"].includes(item.status);
 
+type ListProps = { items: TimelineItem[]; onSelect?: (id: string) => void };
+
 /** Steps or events in order (an order's progress, a job's steps). Vertical, with the line on the start side. */
-export function Timeline({ items, onSelect, className }: { items: TimelineItem[]; onSelect?: (id: string) => void; className?: string }) {
+export function Timeline({ items, onSelect, className }: ListProps & { className?: string }) {
+  if (!items.some((item) => item.group)) return <Steps items={items} onSelect={onSelect} className={className} />;
+  const runs: TimelineItem[][] = [];
+  for (const item of items) {
+    const run = runs.at(-1);
+    if (run && run[0]!.group?.id === item.group?.id) run.push(item);
+    else runs.push([item]);
+  }
+  // A key that stays when items join a run: its group and which run of that group it is.
+  const seen = new Map<string | undefined, number>();
   return (
-    <ol className={cn("grid", className)}>
+    <div className={cn("grid gap-6", className)}>
+      {runs.map((run) => {
+        const group = run[0]!.group;
+        const n = seen.get(group?.id) ?? 0;
+        seen.set(group?.id, n + 1);
+        return <Run key={`${group?.id ?? ""}#${n}`} items={run} onSelect={onSelect} />;
+      })}
+    </div>
+  );
+}
+
+/** One group: its heading and its own list, so the line does not cross a heading. */
+function Run({ items, onSelect }: ListProps) {
+  const id = useId();
+  const group = items[0]!.group;
+  return (
+    <div className="grid gap-3">
+      {group && (
+        <h3 id={id} className="text-sm font-semibold text-fg">
+          {group.label}
+        </h3>
+      )}
+      <Steps items={items} onSelect={onSelect} labelledBy={group ? id : undefined} />
+    </div>
+  );
+}
+
+function Steps({ items, onSelect, labelledBy, className }: ListProps & { labelledBy?: string; className?: string }) {
+  return (
+    <ol aria-labelledby={labelledBy} className={cn("grid", className)}>
       {items.map((item, i) => (
         <Step key={item.id} item={item} last={i === items.length - 1} next={items[i + 1]} onSelect={onSelect} />
       ))}

@@ -17,6 +17,17 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.36.0",
+    date: null,
+    summary: "Time can be typed for each row and day of a week, or into one field; board columns can show a summary line, and a timeline can have headings.",
+    changes: [
+      c("new", "[WeekGrid](week-grid): a week of time per row and day, with totals."),
+      c("new", "[DurationInput](duration-input): type `7:30`, `7.5` or `730` for seven and a half hours."),
+      c("new", "Kanban columns can show a `summary` line under the title."),
+      c("new", "Timeline items with a `group` stand under a heading for each group."),
+    ],
+  },
+  {
     version: "0.35.1",
     date: "2026-12-23",
     summary: "Three faults are fixed: lost focus on a blocked button, an empty “More actions” on a phone, and a pasted text that became another number.",

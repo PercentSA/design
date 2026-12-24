@@ -13,6 +13,8 @@ import { LiveRegion } from "./utility";
 export type KanbanColumn<Card> = {
   id: string;
   title: string;
+  /** A line under the title, over the cards (a total, a short note); it stays when the column scrolls. The caller formats it. In "loading" a skeleton line takes its place. */
+  summary?: ReactNode;
   cards: Card[];
   /** Count in the header. Default `cards.length`; `null` shows "…" (not known yet). A server total, not the loaded cards. */
   count?: number | null;
@@ -197,6 +199,7 @@ export function Kanban<Card>({
           const slot = over?.column === column.id ? over.slot : -1;
           const state = column.state ?? "ready";
           const first = state === "loading" && column.cards.length === 0;
+          const summary = column.summary != null && column.summary !== false;
           return (
             <section
               key={column.id}
@@ -230,10 +233,15 @@ export function Kanban<Card>({
                 end();
               }}
             >
-              <H id={`${id}-${n}`} className="flex items-center justify-between gap-2 px-1 pb-3 text-sm font-medium">
+              <H id={`${id}-${n}`} className={cn("flex items-center justify-between gap-2 px-1 text-sm font-medium", summary ? "pb-1" : "pb-3")}>
                 {column.title}
                 <span className="text-xs text-fg-3 tabular-nums">{countText(column)}</span>
               </H>
+              {summary && (
+                <div data-summary className="px-1 pb-3 text-xs text-fg-2 tabular-nums">
+                  {state === "loading" ? <Skeleton className="h-4 w-24" /> : column.summary}
+                </div>
+              )}
               <ul className={cn("relative flex min-h-24 flex-1 flex-col", "gap-2", fill && "min-h-0 overflow-y-auto")}>
                 {/* An <li>: a <ul> may hold only list items. Hidden, so the list still reads as empty. */}
                 {column.cards.length === 0 && slot === 0 && <li aria-hidden className={cn(LINE, "top-0")} />}

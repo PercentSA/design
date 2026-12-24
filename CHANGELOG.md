@@ -2,6 +2,15 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.36.0
+
+### New
+
+- [WeekGrid](https://design.percent.sa/en/components/week-grid): time per row and day of a week, typed into the cells, with a total for each row, day and the week. Arrows, Enter and Escape move and restore; below 640 px it shows one day. New strings `weekDays`, `dayOff`, `cellDetails`, `cellNote` and `invalidValue`.
+- [DurationInput](https://design.percent.sa/en/components/duration-input): a time spent, as minutes. It reads `7:30`, `7.5`, `7,5`, `730`, `7` and Arabic digits, and `parseDuration` reads the same outside the field. New string `durationError`.
+- [Kanban](https://design.percent.sa/en/components/kanban): a column can have a `summary` line under its title.
+- [Timeline](https://design.percent.sa/en/components/timeline): items with a `group` stand under a heading for each group.
+
 ## 0.35.1
 
 ### Fixed
