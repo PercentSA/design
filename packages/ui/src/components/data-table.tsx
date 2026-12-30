@@ -124,7 +124,7 @@ const field = (row: unknown, key: string) => (row as Record<string, unknown>)[ke
 const CARD_ROW = "p-cards:flex p-cards:flex-wrap p-cards:items-start p-cards:gap-x-3 p-cards:gap-y-1.5 p-cards:rounded-card p-cards:border p-cards:border-line p-cards:p-4";
 // The cells after the title: one line each, the header at the start and the value at the end. order-1 puts them
 // under the first line, so the checkbox, the title and "⋯" share it.
-const CARD_FIELD = "p-cards:order-1 p-cards:flex p-cards:basis-full p-cards:items-center p-cards:justify-between p-cards:gap-3 p-cards:p-0";
+const CARD_FIELD = "p-cards:order-1 p-cards:flex p-cards:basis-full p-cards:flex-wrap p-cards:items-center p-cards:justify-between p-cards:gap-x-3 p-cards:p-0";
 // Card slots (a column's `cardSlot`). With a slot the cards use margins in place of the row gap, so the empty line that
 // breaks the title line (::before, only with "meta") adds no space. Order: title line 0, meta 1, block 2, fields 3.
 const SLOT_BREAK = "p-cards:before:order-1 p-cards:before:h-0 p-cards:before:basis-full p-cards:before:content-['']";
@@ -396,7 +396,7 @@ export function DataTable<Row>({
                 ) : cards && k !== titleAt ? (
                   <>
                     <span className="hidden text-xs text-fg-3 p-cards:inline">{c.header}</span>
-                    <span>
+                    <span className="p-cards:ms-auto p-cards:min-w-0 p-cards:wrap-anywhere">
                       {value}
                       {note}
                     </span>
