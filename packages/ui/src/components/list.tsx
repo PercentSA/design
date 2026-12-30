@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, createContext, isValidElement, useContext, useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { Children, createContext, isValidElement, useContext, useEffect, useId, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useFlip } from "../lib/flip";
@@ -38,7 +38,7 @@ export function List({ className, ...rest }: HTMLAttributes<HTMLUListElement>) {
   );
 }
 
-/** One row: `leading` (icon, avatar), title and description, `trailing` (meta, action). With `href` the row is one link, with `onSelect` one button; controls in `trailing` still work. */
+/** One row: `leading` (icon, avatar), title and description, `trailing` (meta, action). With `href` the row is one link, with `onSelect` one button; controls in `trailing` still work. Other props (`id`, `data-*`) go to the `li`. */
 export function ListItem({
   leading,
   title,
@@ -48,9 +48,11 @@ export function ListItem({
   onSelect,
   disabled,
   move,
+  size = "md",
   className,
   "data-flip": flip,
-}: {
+  ...rest
+}: Omit<ComponentProps<"li">, "title" | "onSelect" | "children"> & {
   leading?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
@@ -67,6 +69,8 @@ export function ListItem({
    * is announced. `label` names the row in the button names and the announcement (default: `title` when it is a string).
    */
   move?: { index: number; count: number; onMove: (from: number, to: number) => void; label?: string; disabled?: boolean };
+  /** `lg`: a larger title. */
+  size?: "md" | "lg";
   className?: string;
   /** Stable id for the reorder glide of List. */
   "data-flip"?: string;
@@ -101,10 +105,11 @@ export function ListItem({
     want.current = { to, key, at: Date.now() };
     move.onMove(move.index, to);
   };
-  // The press button holds the title; a screen reader also hears the description and the trailing part (phone, price).
-  const describedBy = pick ? [description && `${id}d`, trailing && `${id}t`].filter(Boolean).join(" ") || undefined : undefined;
+  // The link or press button holds the title; a screen reader also hears the description and the trailing part (phone, price).
+  const describedBy = href || pick ? [description && `${id}d`, trailing && `${id}t`].filter(Boolean).join(" ") || undefined : undefined;
   return (
     <li
+      {...rest}
       data-flip={flip}
       className={cn(
         "relative flex items-center gap-4 px-3 py-3",
@@ -114,9 +119,9 @@ export function ListItem({
     >
       {leading && <div className={cn("shrink-0 text-fg-3 [&_:where(svg:not([data-riyal]))]:size-5", faded)}>{leading}</div>}
       <div className="grid min-w-0 flex-1 gap-0.5">
-        <div className={cn("text-sm font-medium text-fg", faded)}>
+        <div className={cn(size === "lg" ? "text-base" : "text-sm", "font-medium text-fg", faded)}>
           {href ? (
-            <L href={href} data-stretched="" className={STRETCHED_LINK}>
+            <L href={href} data-stretched="" aria-describedby={describedBy} className={STRETCHED_LINK}>
               {title}
             </L>
           ) : pick ? (
