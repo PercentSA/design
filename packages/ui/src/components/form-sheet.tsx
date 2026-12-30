@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { useBottomBar } from "../lib/bottom-bar";
 import { cn } from "../lib/cn";
 import { useStrings } from "../provider";
 import { Button } from "./actions";
@@ -59,6 +60,7 @@ function FormSheetInner({
   const reasonId = useId();
   const refused = blocked != null && blocked !== false && blocked !== "";
   const bottom = side === "bottom";
+  const bar = useBottomBar();
   const shown = open ?? inner;
   const setOpen = (o: boolean) => {
     if (open === undefined) setInner(o);
@@ -89,7 +91,7 @@ function FormSheetInner({
         >
           {children}
           {/* -bottom-6, not bottom-0: a sticky footer stops at the scroller's padding (p-6), and the content would show under it. */}
-          <div className="sticky -bottom-6 -mx-6 -mb-6 mt-auto grid gap-3 border-t border-line bg-raised px-6 py-4">
+          <div ref={bar} className="sticky -bottom-6 -mx-6 -mb-6 mt-auto grid gap-3 border-t border-line bg-raised px-6 py-4">
             <BlockedStatus id={reasonId}>{refused && !pending ? blocked : undefined}</BlockedStatus>
             <div className={cn(bottom ? "flex flex-wrap gap-3 *:grow *:basis-[calc(50%-0.375rem)]" : "flex flex-wrap justify-end gap-2")}>
               <Button variant="secondary" size={bottom ? "lg" : undefined} disabled={pending} onClick={() => request(false)}>

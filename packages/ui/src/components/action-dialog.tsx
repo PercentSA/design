@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject
 import { flushSync } from "react-dom";
 import { X } from "lucide-react";
 import { Dialog as RadixDialog } from "radix-ui";
+import { useBottomBar } from "../lib/bottom-bar";
 import { cn } from "../lib/cn";
 import { useStrings } from "../provider";
 import { toWesternDigits } from "../saudi/digits";
@@ -107,6 +108,7 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
   const [why, setWhy] = useState("");
   const [tried, setTried] = useState(false);
   const reasonEl = useRef<HTMLTextAreaElement>(null);
+  const bar = useBottomBar();
   const text = why.trim();
   const refused = !!blocked || (confirmName != null && toWesternDigits(typed).trim() !== toWesternDigits(confirmName)) || (!!reason?.required && !text);
   const shown = effects && effects.length > 0 ? effects : null;
@@ -171,7 +173,7 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
           </Field>
         )}
       </div>
-      <div className="sticky bottom-0 grid gap-3 border-t border-line bg-raised px-6 py-4 md:px-8">
+      <div ref={bar} className="sticky bottom-0 grid gap-3 border-t border-line bg-raised px-6 py-4 md:px-8">
         <BlockedStatus id={reasonId}>{blocked && !pending ? blocked : undefined}</BlockedStatus>
         <div className="flex flex-wrap justify-end gap-2 max-md:flex-col-reverse *:max-md:w-full">
           <Button variant="secondary" data-dialog-cancel disabled={pending} onClick={() => onOpenChange(false)}>
