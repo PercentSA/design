@@ -24,7 +24,8 @@ export type RecordSummaryItem = {
 // Cells per row by the width of the cell area (the strip without its media) (container queries, not the screen), so a cell is never narrower than
 // 12rem when the cell area is 36rem or wider: 2 below 36rem (1 for a single cell), 3 from 36rem for 3, 5 and 6 items, and
 // one row from 36rem (3), 48rem (4), 60rem (5) and 72rem (6). Full class names, so Tailwind finds them.
-const BASE = ["grid-cols-1", "grid-cols-1", "grid-cols-2", "grid-cols-2", "grid-cols-2", "grid-cols-2", "grid-cols-2"] as const;
+const TWO = "grid-cols-1 @[18rem]:grid-cols-2";
+const BASE = ["grid-cols-1", "grid-cols-1", TWO, TWO, TWO, TWO, TWO] as const;
 const MID = ["", "", "", "@xl:grid-cols-3", "", "@xl:grid-cols-3", "@xl:grid-cols-3"] as const;
 const WIDE = ["", "", "", "", "@3xl:grid-cols-4", "@[60rem]:grid-cols-5", "@6xl:grid-cols-6"] as const;
 
@@ -78,7 +79,7 @@ export function RecordSummary({
           const shown = item.status ? item.status.label : item.value;
           const clamp = item.wrap ? "wrap-anywhere" : CLAMP;
           return (
-          <div key={item.id} className="@container grid min-w-0 content-start gap-1 border-b border-e border-line px-4 py-3">
+          <div key={item.id} className="@container grid min-w-0 content-start gap-1 border-b border-e border-line px-3 py-3 @[24rem]:px-4">
             <dt className="text-xs text-fg-3">{item.label}</dt>
             {loading ? (
               <dd>
@@ -87,9 +88,9 @@ export function RecordSummary({
               </dd>
             ) : (
               <>
-                <dd title={typeof shown === "string" && !item.wrap ? shown : undefined} className="min-w-0 text-base font-semibold text-fg tabular-nums wrap-anywhere @[175px]:text-lg">
+                <dd title={typeof shown === "string" && !item.wrap ? shown : undefined} className="min-w-0 text-sm font-semibold text-fg tabular-nums wrap-anywhere @[10rem]:text-base @[11rem]:text-lg">
                   {item.status ? (
-                    <StatusDot status={item.status.tone} className="text-base font-semibold text-fg @[175px]:text-lg">
+                    <StatusDot status={item.status.tone} className="text-sm font-semibold text-fg @[10rem]:text-base @[11rem]:text-lg">
                       {item.href ? (
                         <L href={item.href} className="rounded-field underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-fg">
                           {item.status.label}

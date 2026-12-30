@@ -16,7 +16,13 @@ type Multiple = { type: "multiple"; value?: string[]; defaultValue?: string[]; o
  * Closed panels stay in the HTML, hidden (search engines see them); in the browser they are
  * hidden="until-found", so find-in-page opens the item with the match (not a disabled one).
  */
-export function Accordion({ items, className, ...root }: { items: AccordionItem[]; className?: string } & (Single | Multiple)) {
+export function Accordion({
+  items,
+  className,
+  headingLevel = 3,
+  ...root
+}: { items: AccordionItem[]; className?: string; /** Level of each title heading. Default 3. */ headingLevel?: 2 | 3 | 4 | 5 | 6 } & (Single | Multiple)) {
+  const H = `h${headingLevel}` as const;
   // The panels stay mounted (Radix unmounts closed ones), so the open items are kept here.
   const [own, setOwn] = useState(root.defaultValue);
   const multiple = root.type === "multiple";
@@ -31,7 +37,8 @@ export function Accordion({ items, className, ...root }: { items: AccordionItem[
     <RadixAccordion.Root {...props} value={value as string & string[]} onValueChange={change} className={cn("border-t border-line", className)}>
       {items.map((item) => (
         <RadixAccordion.Item key={item.value} value={item.value} disabled={item.disabled} className="border-b border-line">
-          <RadixAccordion.Header>
+          <RadixAccordion.Header asChild>
+            <H>
             <RadixAccordion.Trigger className="group flex w-full items-center justify-between gap-4 py-4 text-start text-sm font-medium text-fg transition-colors hover:text-fg-2 disabled:pointer-events-none disabled:opacity-50">
               {item.title}
               <ChevronDown
@@ -39,6 +46,7 @@ export function Accordion({ items, className, ...root }: { items: AccordionItem[
                 className="size-4 shrink-0 text-fg-3 transition-transform duration-(--p-duration-fast) group-data-[state=open]:rotate-180 motion-reduce:transition-none"
               />
             </RadixAccordion.Trigger>
+            </H>
           </RadixAccordion.Header>
           <Panel
             open={open.includes(item.value)}

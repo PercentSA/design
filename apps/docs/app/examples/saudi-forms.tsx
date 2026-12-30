@@ -89,12 +89,17 @@ export function OtpInputExample() {
 export function MoneyInputExample() {
   const t = useT();
   const [amount, setAmount] = useState("");
+  const [adjustment, setAdjustment] = useState("-1250.50");
   return (
     <Stack gap={3} className="w-full max-w-xs">
       <Field label={t("Budget", "الميزانية")} hint={t("Arabic digits work too", "تعمل الأرقام العربية أيضًا")}>
         <MoneyInput value={amount} onValueChange={setAmount} />
       </Field>
       <Text size="sm" tone="subtle">parseAmount: {String(parseAmount(amount))}</Text>
+      {/* `signed`: an amount below zero. */}
+      <Field label={t("Adjustment", "التسوية")}>
+        <MoneyInput signed value={adjustment} onValueChange={setAdjustment} />
+      </Field>
     </Stack>
   );
 }
@@ -201,6 +206,16 @@ export function CalendarExample() {
   );
 }
 
+/** `capture` opens the camera of a phone in place of its file list: "environment" is the back camera. */
+export function FileDropCameraExample() {
+  const t = useT();
+  return (
+    <Field label={t("Photo of the bill", "صورة الفاتورة")} className="w-full max-w-md">
+      <FileDrop name="bill" accept="image/*" capture="environment" />
+    </Field>
+  );
+}
+
 export function DatePickerExample() {
   const t = useT();
   const [day, setDay] = useState<PlainDate | null>(null);
@@ -254,6 +269,24 @@ export function CalendarRangeExample() {
   );
 }
 
+/** Two date fields side by side while each has 9rem, else one below the other. `size="sm"` is the height of a toolbar button. */
+export function DatePickerPairExample() {
+  const t = useT();
+  const [from, setFrom] = useState<PlainDate | null>(null);
+  const [to, setTo] = useState<PlainDate | null>(null);
+  return (
+    <div className="grid w-full max-w-md grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
+      <Field label={t("From", "من")}>
+        <DatePicker value={from} onValueChange={setFrom} />
+      </Field>
+      <Field label={t("To", "إلى")}>
+        <DatePicker value={to} onValueChange={setTo} />
+      </Field>
+      <DatePicker size="sm" aria-label={t("Due date", "تاريخ الاستحقاق")} value={to} onValueChange={setTo} className="w-44" />
+    </div>
+  );
+}
+
 export function PeriodPickerExample() {
   const [period, setPeriod] = useState<Period>(() => periodOf("month", todayPlain()));
   return (
@@ -283,5 +316,16 @@ export function DateRangePickerExample() {
     <Field label={t("Order date", "تاريخ الطلب")} className="w-full max-w-xs">
       <DateRangePicker value={range} onValueChange={setRange} />
     </Field>
+  );
+}
+
+/** `kinds` can add a day and a week. A week is 7 days from `weekStart` (0 Sunday … 6 Saturday). */
+export function PeriodPickerDayExample() {
+  const [period, setPeriod] = useState<Period>(() => periodOf("week", todayPlain()));
+  return (
+    <Stack gap={3}>
+      <PeriodPicker value={period} onValueChange={setPeriod} kinds={["day", "week", "month"]} />
+      <Text size="sm" tone="muted" dir="ltr" className="font-mono">{`${period.from} – ${period.to}`}</Text>
+    </Stack>
   );
 }

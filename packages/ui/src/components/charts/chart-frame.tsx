@@ -59,17 +59,20 @@ const SSR_WIDTH = 640;
 /** Width of the element behind `ref`. The server and the first client render use 640 (the SVG scales), then ResizeObserver. */
 export function useChartWidth() {
   const [width, setWidth] = useState(SSR_WIDTH);
+  // The text size of the page: 2 when the root text is 200 %.
+  const [scale, setScale] = useState(1);
   // A callback ref: the measured element comes and goes with the data (none while loading).
   const ref = useCallback((el: HTMLDivElement | null) => {
     if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(([e]) => {
       const w = Math.round(e?.contentRect.width ?? 0);
       if (w > 0) setWidth(w);
+      setScale(parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1);
     });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return [ref, width] as const;
+  return [ref, width, scale] as const;
 }
 
 type Row = { label: ReactNode; values: string[] };

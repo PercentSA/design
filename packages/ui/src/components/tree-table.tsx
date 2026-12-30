@@ -2,6 +2,7 @@
 
 import { useId, useMemo, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, Ellipsis } from "lucide-react";
+import { cn } from "../lib/cn";
 import { useStrings, useText } from "../provider";
 import { buttonClass } from "./button-class";
 import type { DataTableColumn } from "./data-table";
@@ -25,6 +26,8 @@ export function TreeTable<Row extends { id: string; parentId: string | null }>({
   onExpandedChange,
   rowActions,
   empty,
+  density = "default",
+  hideCaption,
 }: {
   caption: ReactNode;
   rows: Row[];
@@ -33,6 +36,10 @@ export function TreeTable<Row extends { id: string; parentId: string | null }>({
   onExpandedChange: (ids: string[]) => void;
   rowActions?: (row: Row) => MenuItem[];
   empty?: ReactNode;
+  /** `compact` for dense lists, as in DataTable: cell py-2, header row h-9. Default `default`. */
+  density?: "default" | "compact";
+  /** Keeps the caption for screen readers only. */
+  hideCaption?: boolean;
 }) {
   const s = useStrings();
   const t = useText();
@@ -57,20 +64,22 @@ export function TreeTable<Row extends { id: string; parentId: string | null }>({
     walk(null, 1);
     return out;
   }, [rows, open]);
+  const compact = density === "compact";
+  const headH = compact ? "h-9" : undefined;
   const toggle = (id: string) => onExpandedChange(expanded.includes(id) ? expanded.filter((x) => x !== id) : [...expanded, id]);
   const cell = (c: TreeTableColumn<Row>, row: Row) => (c.cell ? c.cell(row) : ((row as Record<string, unknown>)[c.key] as ReactNode));
 
   return (
-    <Table caption={caption}>
+    <Table caption={caption} hideCaption={hideCaption}>
       <TableHeader>
         <TableRow>
           {columns.map((c) => (
-            <TableHead key={c.key} align={c.align} style={c.width ? { width: c.width } : undefined}>
+            <TableHead key={c.key} align={c.align} className={headH} style={c.width ? { width: c.width } : undefined}>
               {c.header}
             </TableHead>
           ))}
           {rowActions && (
-            <TableHead className="w-10">
+            <TableHead className={cn("w-10", headH)}>
               <span className="sr-only">{s.rowActions}</span>
             </TableHead>
           )}
@@ -88,7 +97,7 @@ export function TreeTable<Row extends { id: string; parentId: string | null }>({
             return (
               <TableRow key={row.id} data-level={level}>
                 {columns.map((c, k) => (
-                  <TableCell key={c.key} align={c.align} style={k === 0 ? { paddingInlineStart: `${(level - 1) * 1.25 + 0.5}rem` } : undefined}>
+                  <TableCell key={c.key} align={c.align} className={k === 0 ? "py-1.5" : compact ? "py-2" : undefined} style={k === 0 ? { paddingInlineStart: `${(level - 1) * 1.25 + 0.5}rem` } : undefined}>
                     {k === 0 ? (
                       <span className="flex items-center gap-1.5">
                         {parent ? (

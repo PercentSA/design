@@ -799,3 +799,115 @@ export function TreeTableExample() {
     />
   );
 }
+
+/** `size="lg"`: a larger title. `id` and `data-*` go to the `li`. */
+export function ListLargeExample() {
+  const t = useT();
+  return (
+    <List className="w-full max-w-md">
+      <ListItem
+        size="lg"
+        id="order-2041"
+        data-state="new"
+        href="#"
+        leading={<Receipt aria-hidden />}
+        title={t("Order 2041", "الطلب 2041")}
+        description={t("3 items · delivery today", "3 أصناف · التوصيل اليوم")}
+        trailing={<Money amount={420} />}
+      />
+      <ListItem
+        size="lg"
+        href="#"
+        leading={<Receipt aria-hidden />}
+        title={t("Order 2040", "الطلب 2040")}
+        description={t("1 item · picked up", "صنف واحد · استلمه العميل")}
+        trailing={<Money amount={85.5} />}
+      />
+    </List>
+  );
+}
+
+/** `density="compact"` for a dense list, `hideCaption` when a heading already names the table. */
+export function TreeTableCompactExample() {
+  const t = useT();
+  const [expanded, setExpanded] = useState<string[]>(["assets"]);
+  return (
+    <TreeTable
+      density="compact"
+      hideCaption
+      caption={t("Accounts", "الحسابات")}
+      rows={[
+        { id: "assets", parentId: null, name: t("Assets", "الأصول"), code: "1" },
+        { id: "cash", parentId: "assets", name: t("Cash", "النقدية"), code: "11" },
+        { id: "bank", parentId: "assets", name: t("Bank", "البنك"), code: "12" },
+        { id: "debts", parentId: null, name: t("Liabilities", "الخصوم"), code: "2" },
+      ]}
+      expanded={expanded}
+      onExpandedChange={setExpanded}
+      columns={[
+        { key: "name", header: t("Account", "الحساب") },
+        { key: "code", header: t("Code", "الرمز"), align: "end" },
+      ]}
+    />
+  );
+}
+
+/** `stickyFirstColumn`: the first column stays in view while the table scrolls sideways. */
+export function DataTableStickyExample() {
+  const t = useT();
+  const money = (key: "q1" | "q2" | "q3" | "q4", header: string) => ({ key, header, align: "end" as const, cell: (r: { q1: number; q2: number; q3: number; q4: number }) => <Money amount={r[key]} /> });
+  return (
+    <div className="w-full max-w-md">
+      <DataTable
+        stickyFirstColumn
+        caption={t("Sales by branch", "المبيعات حسب الفرع")}
+        getRowId={(r) => r.id}
+        rowHref={() => "#"}
+        rows={[
+          { id: "riyadh", branch: t("Riyadh", "الرياض"), q1: 184250, q2: 201400, q3: 176900, q4: 232100 },
+          { id: "jeddah", branch: t("Jeddah", "جدة"), q1: 142800, q2: 138650, q3: 161200, q4: 170450 },
+          { id: "dammam", branch: t("Dammam", "الدمام"), q1: 96400, q2: 104300, q3: 99750, q4: 118900 },
+        ]}
+        columns={[
+          { key: "branch", header: t("Branch", "الفرع"), cell: (r) => r.branch },
+          money("q1", t("First quarter", "الربع الأول")),
+          money("q2", t("Second quarter", "الربع الثاني")),
+          money("q3", t("Third quarter", "الربع الثالث")),
+          money("q4", t("Fourth quarter", "الربع الرابع")),
+        ]}
+      />
+    </div>
+  );
+}
+
+/** `selectBlocked` gives the reason that a row cannot be chosen; "Select all" leaves that row out. `selectAll={false}` takes the head box away. */
+export function DataTableBlockedExample() {
+  const t = useT();
+  const [selected, setSelected] = useState<string[]>([]);
+  const [all, setAll] = useState(true);
+  return (
+    <div className="grid w-full grid-cols-1 gap-3">
+      <DataTable
+        caption={t("Orders to send", "طلبات للإرسال")}
+        getRowId={(r) => r.id}
+        selectable
+        selected={selected}
+        onSelectedChange={setSelected}
+        selectAll={all}
+        selectBlocked={(r) => (r.paid ? undefined : t("Not paid yet", "لم يُدفع بعد"))}
+        rows={[
+          { id: "2041", customer: t("Nakhla Foods", "نخلة للأغذية"), paid: true },
+          { id: "2042", customer: t("Raha Clinics", "عيادات راحة"), paid: false },
+          { id: "2043", customer: t("Wadi Tech", "وادي التقنية"), paid: true },
+        ]}
+        columns={[
+          { key: "id", header: t("Order", "الطلب"), cell: (r) => r.id },
+          { key: "customer", header: t("Customer", "العميل"), cell: (r) => r.customer },
+        ]}
+      />
+      <Button size="sm" variant="secondary" className="justify-self-start" onClick={() => setAll(!all)}>
+        {all ? t("Hide Select all", "أخفِ تحديد الكل") : t("Show Select all", "أظهر تحديد الكل")}
+      </Button>
+    </div>
+  );
+}

@@ -19,7 +19,7 @@ export const COPY = {
   changelog: { en: "Changelog", ar: "سجل التغييرات" },
   changelogLead: {
     en: "What each version changes, in plain words. The technical list is in CHANGELOG.md in the repository.",
-    ar: "ما يغيّره كل إصدار بكلمات بسيطة، باللغة الإنجليزية. القائمة التقنية في ملف CHANGELOG.md في المستودع.",
+    ar: "ما يغيّره كل إصدار بكلمات بسيطة (حتى الإصدار 0.36.0 بالإنجليزية). القائمة التقنية في ملف CHANGELOG.md في المستودع.",
   },
   examples: { en: "Examples", ar: "أمثلة" },
   code: { en: "Code", ar: "الشيفرة" },

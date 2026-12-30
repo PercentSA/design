@@ -86,8 +86,19 @@ export function formatPhone(
   return n.length === 9 ? `0${grouped}` : grouped;
 }
 
-/** Call and WhatsApp links, or null when the value is not a valid GCC number. */
+/** Call and WhatsApp links, or null when the value is neither a valid GCC number nor a number of another country with its code ("+44 7700 900123"). */
 export function phoneLinks(raw: string | null | undefined, country: PhoneCountryCode = "SA") {
-  const digits = normalizePhone(raw ?? "", country);
+  const digits = normalizePhone(raw ?? "", country) ?? otherCountry(raw ?? "");
   return digits ? { tel: `tel:+${digits}`, whatsapp: `https://wa.me/${digits}` } : null;
+}
+
+// PhoneInput takes mobile numbers of these five countries only; their landlines have a call link too.
+const GCC_LANDLINE = /^(971[234679]|965[12]|973[17]|9682)\d{7}$/;
+
+/** The digits of an international number outside the GCC, or of a GCC landline: "+" or "00", then 8 to 15 digits (E.164). */
+function otherCountry(input: string) {
+  const raw = toWesternDigits(input.trim());
+  if (!PHONE_CHARACTERS.test(raw)) return null;
+  const digits = /^(?:\+|00)([1-9]\d{7,14})$/.exec(raw.replace(/[^\d+]/g, ""))?.[1];
+  return digits && (GCC_LANDLINE.test(digits) || !GCC_PHONE_COUNTRIES.some((c) => digits.startsWith(c.dialCode))) ? digits : null;
 }

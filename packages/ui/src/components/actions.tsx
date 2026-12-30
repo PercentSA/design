@@ -6,6 +6,7 @@ import { Slot, Tooltip as RadixTooltip, Toggle as RadixToggle, ToggleGroup as Ra
 import { cn } from "../lib/cn";
 import { useSlidingIndicator } from "../lib/sliding-indicator";
 import { useLang, useStrings, useText, usePortalContainer } from "../provider";
+import { Badge } from "./badge";
 import { Spinner } from "./spinner";
 import { blockedProps, buttonClass } from "./button-class";
 import { TOOLTIP } from "./overlay-classes";
@@ -20,16 +21,38 @@ type ButtonProps = Omit<ComponentProps<"button">, "aria-label"> & {
   asChild?: boolean;
   /** Why the button does nothing now. The button stays visible and focusable and refuses the press; the reason shows on hover, focus and tap. Ignored with `asChild`. */
   blocked?: ReactNode;
-} & ({ iconOnly?: false; "aria-label"?: string } | { iconOnly: true; "aria-label": string });
+  /** A long label goes to more lines and the button grows from the height of its size. Default: one line (buttons in tables). */
+  wrap?: boolean;
+} & (
+    | { iconOnly?: false; "aria-label"?: string; count?: never }
+    | {
+        iconOnly: true;
+        "aria-label": string;
+        /** A number on the icon, for example new notifications. The `aria-label` must say it: the badge is not read. */
+        count?: number | string;
+      }
+  );
 
-export function Button({ variant, size, loading, asChild, blocked, iconOnly, className, children, disabled, type = "button", ...rest }: ButtonProps) {
+export function Button({ variant, size, loading, asChild, blocked, wrap, iconOnly, count, className, children, disabled, type = "button", ...rest }: ButtonProps) {
   const container = usePortalContainer();
   const s = useStrings();
   const reasonId = useId();
   const [tip, setTip] = useState(false);
   // A freed button forgets the open reason, so that it does not open by itself at the next block.
   if (tip && !blocked) setTip(false);
-  if (asChild) return <Slot.Root className={cn(buttonClass(variant, size, iconOnly), className)} {...rest}>{children}</Slot.Root>;
+  // From the middle of the icon to the top end corner, so the icon stays readable with large text.
+  const badge = iconOnly && count !== undefined && (
+    <Badge variant="solid" aria-hidden="true" className="pointer-events-none absolute start-1/2 bottom-1/2 h-4 min-w-4 justify-center px-1 text-[0.625rem]">
+      {count}
+    </Badge>
+  );
+  if (asChild)
+    return (
+      <Slot.Root className={cn(buttonClass(variant, size, iconOnly, wrap), className)} {...rest}>
+        <Slot.Slottable>{children}</Slot.Slottable>
+        {badge}
+      </Slot.Root>
+    );
   const off = blocked ? blockedProps(reasonId, () => setTip(true)) : undefined;
   const busy = loading && !off;
   // One <button> in every state, so it keeps the focus when `blocked`, `loading` or `disabled` change.
@@ -40,7 +63,7 @@ export function Button({ variant, size, loading, asChild, blocked, iconOnly, cla
       // Loading: aria-disabled, not disabled, so the button keeps focus and its name; clicks do nothing.
       aria-disabled={busy || undefined}
       aria-busy={busy || undefined}
-      className={cn(buttonClass(variant, size, iconOnly), busy && "cursor-progress", off?.className, className)}
+      className={cn(buttonClass(variant, size, iconOnly, wrap), busy && "cursor-progress", off?.className, className)}
       {...rest}
       {...(off && {
         "aria-disabled": true,
@@ -67,6 +90,7 @@ export function Button({ variant, size, loading, asChild, blocked, iconOnly, cla
       ) : (
         children
       )}
+      {badge}
       {off && (
         <>
           {/* hidden, not sr-only: aria-describedby reads it, and it stays out of the button's name. */}
@@ -121,6 +145,7 @@ export function SegmentedControl({
   onValueChange,
   className,
   wrap,
+  activation = "automatic",
   ...rest
 }: GroupBase & {
   value?: string;
@@ -128,6 +153,8 @@ export function SegmentedControl({
   onValueChange?: (value: string) => void;
   /** The options go to more rows when the row is too narrow (a filter with many options on a phone). Default: one row. */
   wrap?: boolean;
+  /** `manual`: the arrow keys only move the focus; Space or Enter chooses. For a choice that saves at once. Default: the choice follows the focus. */
+  activation?: "automatic" | "manual";
 }) {
   // Radix clears the choice when the chosen item is clicked; a segmented control keeps one chosen,
   // so the component holds the value itself when the app does not.
@@ -141,7 +168,7 @@ export function SegmentedControl({
   };
   // A radio group selects with the arrow keys: Radix moves the focus; the choice follows it. Left and right mirror in RTL.
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (activation === "manual" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const step = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[e.key];
     const from = (e.target as HTMLElement).closest<HTMLElement>('[role="radio"]');
     if (!step || !from) return;

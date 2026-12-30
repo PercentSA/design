@@ -1,5 +1,6 @@
 export { cn } from "./lib/cn";
 export { useFlip } from "./lib/flip";
+export { useBottomBar } from "./lib/bottom-bar";
 export { LANGS, dirOf, isolate, localize, type Dir, type Lang, type Localized } from "./i18n/localized";
 export { STRINGS, type Strings } from "./i18n/strings";
 export { PercentProvider, useBrand, useDir, useLang, useLinkComponent, usePendingHref, useStrings, useText, type AgoForm, type BrandSlots, type HourCycle, type LinkComponent, type OtherYearForm, type TextRenderer } from "./provider";
@@ -111,7 +112,8 @@ export { ContextMenu, DropdownMenu, type MenuItem } from "./components/menus";
 export { dismissToast, toast, Toaster } from "./components/toast";
 export { ConsentBanner } from "./components/consent";
 export { readConsent, type Consent } from "./lib/consent-cookie";
-export { Alert, Badge, EmptyState, Forbidden, NotFound, Progress, ProgressRing, Skeleton, StatusBadge, StatusDot, Tag, type StatusDotStatus, type StatusTone } from "./components/feedback";
+export { Badge } from "./components/badge";
+export { Alert, EmptyState, Forbidden, NotFound, Progress, ProgressRing, Skeleton, StatusBadge, StatusDot, Tag, type StatusDotStatus, type StatusTone } from "./components/feedback";
 export { Breadcrumbs, Pagination, SkipLink, Steps, Tabs, type Crumb, type StepItem, type TabItem } from "./components/navigation";
 export { paginationRange } from "./lib/pagination";
 export { LangSwitch, MobileMenu, SiteFooter, SiteHeader, type FooterGroup, type NavItem, type SiteWidth, type SocialLink } from "./components/site";

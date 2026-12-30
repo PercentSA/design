@@ -55,8 +55,8 @@ export function Card({ title, description, action, footer, href, onSelect, disab
     <Surface data-tone={tone === "marked" ? "marked" : undefined} className={cn(tone === "marked" && "p-marked", "relative flex flex-col gap-4 [--p-avatar-ring:var(--p-surface)] [--p-chart-surface:var(--p-surface)]", compact ? "p-4" : "p-6", (href || onSelect) && cn("transition-colors", !disabled && "hover:border-fg-3", ABOVE_STRETCHED_LINK), disabled && (description ? FADE_BUT_HEAD : "opacity-50"), className)}>
       {media}
       {(title || description || action) && (
-        <div data-head="" className={cn("flex items-start", compact ? "gap-3" : "gap-4")}>
-          <div className="grid flex-1 gap-1">
+        <div data-head="" className={cn("flex flex-wrap items-start", compact ? "gap-3" : "gap-4")}>
+          <div className="grid min-w-[min(8rem,100%)] flex-1 gap-1">
             {title && (
               <H className={cn("heading text-fg", compact ? "text-base" : "text-lg", faded)}>
                 {href ? (
@@ -86,7 +86,7 @@ export function Card({ title, description, action, footer, href, onSelect, disab
               </div>
             )}
           </div>
-          {action && <div className={cn("shrink-0", faded)}>{action}</div>}
+          {action && <div className={cn("max-w-full shrink-0", faded)}>{action}</div>}
         </div>
       )}
       {onSelect && children != null && children !== false ? (

@@ -370,6 +370,7 @@ export function OnceValueDialogExample() {
         description={t("Copy the new token now.", "انسخ الرمز الجديد الآن.")}
         note={t("You cannot see this value again.", "لا يمكنك رؤية هذه القيمة مرة أخرى.")}
         value={value ?? ""}
+        actions={<Button variant="secondary" onClick={() => window.print()}>{t("Print", "طباعة")}</Button>}
         onDone={() => setValue(null)}
       />
     </>

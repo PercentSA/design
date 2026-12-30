@@ -60,10 +60,10 @@ describe("close button of a dialog and a sheet", () => {
   }
 });
 
-test("OtpInput: the boxes shrink to 36 px on a narrow screen and are 48 px when there is room", async () => {
+test("OtpInput: the boxes shrink on a narrow screen, also with large text, and are 48 px when there is room", async () => {
   const el = await mount(<OtpInput aria-label="Code" />);
   const box = el.querySelector('input:not([type="hidden"])')!;
-  for (const c of ["h-12", "w-12", "min-w-9"]) expect(box.classList.contains(c)).toBe(true);
+  for (const c of ["h-12", "w-12", "min-w-0"]) expect(box.classList.contains(c)).toBe(true);
   expect(box.closest('[role="group"]')!.classList.contains("min-w-0")).toBe(true);
 });
 

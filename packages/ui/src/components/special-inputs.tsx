@@ -7,12 +7,12 @@ import { cn } from "../lib/cn";
 import { useLang, useStrings } from "../provider";
 import { toWesternDigits } from "../saudi/digits";
 import { RiyalSign } from "../saudi/money";
-import { compareDecimal, normalizeAmount, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, plainNumber, stepNumber, ungroup, westernMarks } from "../saudi/normalize";
+import { compareDecimal, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, plainNumber, stepNumber, ungroup, westernMarks } from "../saudi/normalize";
 import { formatIban } from "../saudi/validators";
 import { GCC_PHONE_COUNTRIES, getPhoneCountry, getPhoneIssue, type PhoneCountryCode } from "../saudi/phone";
 import { phoneIssueMessage } from "../saudi/errors";
 import { lineCellScope, useFieldControl, useFieldLabelId } from "./field";
-import { Input, Select } from "./inputs";
+import { Input, InputBox, Select } from "./inputs";
 
 type InputProps = Omit<ComponentProps<typeof Input>, "value" | "onChange" | "type" | "start" | "end">;
 const ADORN_BTN =
@@ -312,6 +312,7 @@ export function QuantityInput({
  * A decimal number as text, for prices and quantities (a `numeric` column): the value is never a `number`, and the app sends it as text.
  * `scale` is the number of decimals (0 to 4); `min` and `max` are texts too and are compared without floats. No minus sign.
  * Arabic and Persian digits and the Arabic decimal mark are accepted; a leading "." gets its 0 and a trailing "." goes on blur.
+ * `start` is a sign or a unit before the number.
  */
 export function DecimalInput({
   value,
@@ -320,7 +321,7 @@ export function DecimalInput({
   min,
   max,
   ...props
-}: Omit<InputProps, "min" | "max" | "inputMode"> & { value: string; onValueChange: (text: string) => void; scale: 0 | 1 | 2 | 3 | 4; min?: string; max?: string }) {
+}: Omit<InputProps, "min" | "max" | "inputMode"> & { value: string; onValueChange: (text: string) => void; scale: 0 | 1 | 2 | 3 | 4; min?: string; max?: string; start?: ReactNode }) {
   const outside = value !== "" && value !== "." && ((min !== undefined && compareDecimal(value, min) < 0) || (max !== undefined && compareDecimal(value, max) > 0));
   const change = useNumberChange(value, { scale }, (raw) => normalizeDecimal(raw, scale));
   return (
@@ -329,6 +330,8 @@ export function DecimalInput({
       dir="ltr"
       inputMode={scale === 0 ? "numeric" : "decimal"}
       autoComplete={props.autoComplete ?? "off"}
+      // With a sign the whole box is left to right, as in MoneyInput: the sign stays before the number in Arabic too.
+      className={cn(props.start && "[direction:ltr]", props.className)}
       aria-invalid={outside ? true : props["aria-invalid"]}
       value={value}
       onChange={(e) => {
@@ -398,14 +401,20 @@ export function ScanInput({ onScan, ...props }: Omit<InputProps, "defaultValue">
   );
 }
 
-/** Amount in riyals. `value` is the draft text (Western digits, "."); read the number with parseAmount(). */
-export const MoneyInput = ({ value, onValueChange, ...props }: InputProps & { value: string; onValueChange: (draft: string) => void }) => {
-  const change = useNumberChange(value, { scale: 2, currency: true }, normalizeAmount);
+/**
+ * Amount in riyals. `value` is the draft text (Western digits, "."); read the number with parseAmount(). `signed` allows an amount below zero.
+ * While the field has no focus it shows "1,250,000.50"; the input's value, and what a form posts, stay "1250000.50".
+ */
+export const MoneyInput = ({ value, onValueChange, signed = false, ...props }: InputProps & { value: string; onValueChange: (draft: string) => void; signed?: boolean }) => {
+  const change = useNumberChange(value, { scale: 2, currency: true, negative: signed }, (raw) => normalizeSignedAmount(raw, signed));
+  const grouped = value.replace(/^(-?)(\d{4,})/, (_, sign: string, whole: string) => sign + whole.replace(/\B(?=(\d{3})+$)/g, ","));
   return (
-    <Input
+    <InputBox
       {...props}
+      shown={grouped === value ? null : grouped}
       dir="ltr"
-      inputMode="decimal"
+      // The number pad of a phone may have no minus key.
+      inputMode={signed ? "text" : "decimal"}
       autoComplete={props.autoComplete ?? "off"}
       value={value}
       onChange={(e) => {
@@ -498,7 +507,7 @@ export function OtpInput({
             const filled = t.value && !(t.selectionStart === 0 && (t.selectionEnd ?? 0) > 0);
             if (filled && e.key.length === 1 && !/[0-9]/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
           }}
-          className="h-12 w-12 min-w-9 rounded-field border border-line-strong bg-field text-center font-mono text-xl text-fg transition-colors hover:border-fg-3 focus-visible:border-fg aria-invalid:border-danger"
+          className="h-12 w-12 min-w-0 rounded-field border border-line-strong bg-field text-center font-mono text-xl text-fg transition-colors hover:border-fg-3 focus-visible:border-fg aria-invalid:border-danger"
         />
       ))}
       <Otp.HiddenInput />

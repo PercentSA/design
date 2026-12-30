@@ -22,14 +22,14 @@ export const AreaChart = (props: ChartProps & { curve?: Curve; stacked?: boolean
 
 function PointChart({ curve = "linear", markers, area, stacked, height = 240, limit, onSelectPoint, ...props }: ChartProps & PointProps & { curve?: Curve; markers?: boolean; area?: boolean; stacked?: boolean }) {
   const c = useChart(props);
-  const [ref, width] = useChartWidth();
+  const [ref, width, scale] = useChartWidth();
   const looks = props.series.map((s, i) => lookOf(i, s.color, props.patterns));
   // Not inside the render function below: a pointer move then renders only the hover line and markers.
   // `looks` needs no dependency: it comes from props.series, which `c` follows.
   const { L, tops, drawn } = useMemo(() => {
     const spans = stacked ? stack(c.values) : c.values.map((vs) => vs.map((v): Point | null => (v === null ? null : [0, v])));
     const [min, max] = extent([...spans.flat(2), ...(limit ? [limit.value] : [])]);
-    const L = cartesian({ width, height, labels: c.labels, min, max, format: c.fmt, mirror: c.mirror });
+    const L = cartesian({ width, height, labels: c.labels, min, max, format: c.fmt, mirror: c.mirror, scale });
     const at = (sp: (Point | null)[], end: 0 | 1) => sp.map((p, i): Point | null => p && [L.band.center(i), L.value(p[end])]);
     const tops = spans.map((sp) => at(sp, 1));
     const lines = tops.map(runs);
@@ -64,7 +64,7 @@ function PointChart({ curve = "linear", markers, area, stacked, height = 240, li
       </g>
     );
     return { L, tops, drawn };
-  }, [c, width, height, stacked, area, curve, markers, props.patterns, limit?.value]);
+  }, [c, width, height, scale, stacked, area, curve, markers, props.patterns, limit?.value]);
   const limitY = limit ? L.value(limit.value) : 0;
   return (
     <ChartFrame

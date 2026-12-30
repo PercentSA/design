@@ -6,7 +6,7 @@ import { cn } from "../lib/cn";
 import { useSlidingIndicator } from "../lib/sliding-indicator";
 import { useLinkComponent, useStrings, useText } from "../provider";
 import { TAB_BASE, TAB_ROW } from "./tab-classes";
-import { Badge } from "./feedback";
+import { Badge } from "./badge";
 import { DropdownMenu } from "./menus";
 
 export type RouteTab = { value: string; label: ReactNode; href: string; /** A number or a text (for example "1 due"). It shows as given, also in the More menu. */ count?: number | string };

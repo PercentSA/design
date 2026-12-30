@@ -151,14 +151,14 @@ describe("special inputs render", () => {
     expect(out).toContain('value="Riyadh"');
   });
   test("FileDrop is a real file input inside a label", () => {
-    const out = html(<FileDrop name="files" accept=".pdf" maxSizeMb={5} />);
+    const out = html(<FileDrop name="files" accept=".pdf" maxSizeMb={5} multiple />);
     expect(out).toContain('type="file"');
     expect(out).toContain('accept=".pdf"');
     expect(out).toContain("Up to 5 MB each");
   });
   test("FileDrop shows a limit under 1 MB in KB, in English and Arabic; 1 MB and more stay in MB", () => {
-    expect(html(<FileDrop maxSizeMb={0.5} />)).toContain("Up to 500 KB each");
-    expect(ar(<FileDrop maxSizeMb={0.5} />)).toContain("حتى 500 كيلوبايت لكل ملف");
+    expect(html(<FileDrop maxSizeMb={0.5} multiple />)).toContain("Up to 500 KB each");
+    expect(ar(<FileDrop maxSizeMb={0.5} multiple />)).toContain("حتى 500 كيلوبايت لكل ملف");
     expect(STRINGS.en.errors.fileTooLarge(0.524288)).toBe("This file is larger than 524 KB.");
     expect(STRINGS.ar.errors.fileTooLarge(0.5)).toBe("حجم هذا الملف أكبر من 500 كيلوبايت.");
     expect(STRINGS.en.fileLimit(2)).toBe("Up to 2 MB each");

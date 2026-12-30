@@ -18,11 +18,11 @@ const cols = (h: string) => dl(h).className.split(" ").filter((c) => c.includes(
 // items → [below 36rem, from 36rem, one row from]
 const TABLE: Record<number, string[]> = {
   1: ["grid-cols-1"],
-  2: ["grid-cols-2"],
-  3: ["grid-cols-2", "@xl:grid-cols-3"],
-  4: ["grid-cols-2", "@3xl:grid-cols-4"],
-  5: ["grid-cols-2", "@xl:grid-cols-3", "@[60rem]:grid-cols-5"],
-  6: ["grid-cols-2", "@xl:grid-cols-3", "@6xl:grid-cols-6"],
+  2: ["grid-cols-1", "@[18rem]:grid-cols-2"],
+  3: ["grid-cols-1", "@[18rem]:grid-cols-2", "@xl:grid-cols-3"],
+  4: ["grid-cols-1", "@[18rem]:grid-cols-2", "@3xl:grid-cols-4"],
+  5: ["grid-cols-1", "@[18rem]:grid-cols-2", "@xl:grid-cols-3", "@[60rem]:grid-cols-5"],
+  6: ["grid-cols-1", "@[18rem]:grid-cols-2", "@xl:grid-cols-3", "@6xl:grid-cols-6"],
 };
 
 describe("RecordSummary 0.31 columns", () => {
@@ -35,8 +35,8 @@ describe("RecordSummary 0.31 columns", () => {
     const d = new DOMParser().parseFromString(html(3), "text/html");
     for (const cell of d.querySelectorAll("dl > div")) expect(cell.classList.contains("@container")).toBe(true);
     const value = d.querySelector("dd")!;
-    expect(value.classList.contains("text-base")).toBe(true);
-    expect(value.classList.contains("@[175px]:text-lg")).toBe(true);
+    expect(value.classList.contains("text-sm")).toBe(true);
+    expect(value.classList.contains("@[11rem]:text-lg")).toBe(true);
   });
   test("value and hint wrap anywhere, never break-words", () => {
     const h = html(2);

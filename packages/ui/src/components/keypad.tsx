@@ -50,10 +50,15 @@ export function KeyGrid({
   const latest = useRef({ onKey, off, mode });
   latest.current = { onKey, off, mode };
 
-  // The pressed key was disabled for a while (a code being checked): give the focus back to it.
+  // The pressed key was disabled for a while (a code being checked). The pad of an amount gives the focus back to it. The pad
+  // of a code gives it to the grid: the keys of the keyboard still count, and Enter does not type the last digit again.
   useEffect(() => {
-    if (!off && lastKey.current?.isConnected && document.activeElement === document.body) lastKey.current.focus();
-  }, [off]);
+    const key = lastKey.current;
+    const at = document.activeElement;
+    // A browser can keep the focus on a disabled key.
+    if (off || !key?.isConnected || (at !== document.body && at !== key)) return;
+    (mode === "pin" ? root.current! : key).focus();
+  }, [off]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onDown = (e: KeyboardEvent) => {
@@ -89,7 +94,7 @@ export function KeyGrid({
     </Button>
   );
   return (
-    <div ref={root} dir="ltr" className={cn("grid w-full grid-cols-3 gap-3", className)}>
+    <div ref={root} dir="ltr" tabIndex={mode === "pin" ? -1 : undefined} className={cn("grid w-full grid-cols-3 gap-3", className)}>
       {DIGITS.map((d) => key(d))}
       {mode === "pin" ? (
         <>

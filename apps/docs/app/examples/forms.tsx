@@ -213,6 +213,25 @@ export function ComboboxPagesExample() {
   );
 }
 
+/** `keywords`: words that find the option and do not show. With a server search, give the words the server finds by. */
+export function ComboboxKeywordsExample() {
+  const t = useT();
+  const [item, setItem] = useState<string | null>(null);
+  return (
+    <Field label={t("Item", "الصنف")} hint={t("Type the code, for example CF-250", "اكتب الرمز، مثل CF-250")} className="w-full max-w-xs">
+      <Combobox
+        value={item}
+        onValueChange={setItem}
+        options={[
+          { value: "coffee", label: t("Arabic coffee 250 g", "قهوة عربية 250 جم"), keywords: ["CF-250", "Arabic coffee"] },
+          { value: "dates", label: t("Dates box 1 kg", "علبة تمر 1 كجم"), keywords: ["DT-1000", "Dates box"] },
+          { value: "cups", label: t("Paper cups, 50", "أكواب ورقية، 50"), keywords: ["CP-50", "Paper cups"] },
+        ]}
+      />
+    </Field>
+  );
+}
+
 export function ComboboxAsyncExample() {
   const t = useT();
   const [added, setAdded] = useState<string[]>([]);
@@ -518,6 +537,7 @@ export function DecimalInputExample() {
   const t = useT();
   const [price, setPrice] = useState("12.5000");
   const [qty, setQty] = useState("");
+  const [discount, setDiscount] = useState("7.5");
   return (
     <Stack className="w-full max-w-xs">
       <Field label={t("Price", "السعر")} hint={t("Up to 4 decimals", "حتى 4 خانات عشرية")}>
@@ -525,6 +545,10 @@ export function DecimalInputExample() {
       </Field>
       <Field label={t("Quantity", "الكمية")} hint={t("0 to 999.999", "من 0 إلى 999.999")}>
         <DecimalInput scale={3} min="0" max="999.999" value={qty} onValueChange={setQty} />
+      </Field>
+      {/* `start`: a sign or a unit before the number, on the left in both languages. */}
+      <Field label={t("Discount", "الخصم")}>
+        <DecimalInput scale={2} start="%" value={discount} onValueChange={setDiscount} />
       </Field>
     </Stack>
   );

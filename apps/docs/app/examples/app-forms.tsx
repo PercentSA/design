@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft, Download, Ellipsis, Printer, RefreshCw } from "lucide-react";
 import { AuthLayout, Blockquote, Button, Checkbox, ColumnsMenu, type DateRange, DateRangePicker, DropdownMenu, FieldsSheet, Field, FilterBar, type FilterValue, FormSheet, Input, Link, Mark, NumberInput, OtpInput, PasswordInput, PhoneText, RecordSection, Select, SecretRow, SettingsRow, SettingsSection, ValueRow, Stack, Switch, Textarea, toast } from "@percentsa/ui";
-import { Card, FormBar, Money, PinPad, Text } from "@percentsa/ui";
+import { Card, FormBar, Money, PinPad, Text, useBottomBar } from "@percentsa/ui";
 import { useForm } from "react-hook-form";
 import { FormSettingsRow } from "@percentsa/ui/react-hook-form";
 import { useT } from "~/lib/t";
@@ -191,7 +191,8 @@ export function FilterBarToolbarExample() {
   return (
     <FilterBar
       className="w-full"
-      search={{ value: query, onValueChange: setQuery, placeholder: t("Search orders", "ابحث في الطلبات") }}
+      // `width: "wide"`: a search field of 24rem, for a long example text.
+      search={{ value: query, onValueChange: setQuery, width: "wide", placeholder: t("Order number, customer or mobile number", "رقم الطلب أو العميل أو الجوال") }}
       value={value}
       onValueChange={setValue}
       filters={[
@@ -362,6 +363,8 @@ export function FormSheetExample() {
       }}
       dirty={draft.name !== saved.name || draft.note !== saved.note}
       pending={pending}
+      // More buttons, between Cancel and Save.
+      actions={<Button variant="secondary" onClick={() => setDraft({ name: "", note: "" })}>{t("Clear", "امسح")}</Button>}
       onSubmit={(e) => {
         e.preventDefault();
         setPending(true);
@@ -769,5 +772,27 @@ export function SecretRowExample() {
       />
       <SecretRow label={t("Signing key", "مفتاح التوقيع")} canEdit={false} owner={t("Only the owner can change it.", "المالك وحده يستطيع تغييره.")} secret={{ set: true }} onSave={save} />
     </SettingsSection>
+  );
+}
+
+/** A bar of your own at the bottom: give it `ref={useBottomBar()}`. Messages then stand above it, and a field that takes the focus scrolls clear of it. */
+export function OwnBottomBarExample() {
+  const t = useT();
+  const bar = useBottomBar();
+  return (
+    <div className="h-72 w-full max-w-md overflow-auto rounded-card border border-line bg-bg">
+      <Stack gap={4} className="p-4">
+        {[t("Name", "الاسم"), t("City", "المدينة"), t("Street", "الشارع"), t("Note", "ملاحظة")].map((label) => (
+          <Field key={label} label={label}>
+            <Input />
+          </Field>
+        ))}
+      </Stack>
+      <div ref={bar} className="sticky bottom-0 border-t border-line bg-surface p-3">
+        <Button className="w-full" onClick={() => toast({ title: t("Sale saved", "حُفظت العملية"), tone: "success" })}>
+          {t("Take payment", "استلم الدفعة")}
+        </Button>
+      </div>
+    </div>
   );
 }

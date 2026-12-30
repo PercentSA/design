@@ -5,7 +5,7 @@ import { cn } from "../lib/cn";
 import { useStrings } from "../provider";
 import { formatPhone, phoneLinks } from "../saudi/phone";
 
-/** A phone number as a call link, left to right in both languages; `whatsapp` adds a WhatsApp link. An invalid number is plain text. */
+/** A phone number as a call link, left to right in both languages; `whatsapp` adds a WhatsApp link. A number of another country needs its code ("+44 …"). An invalid number is plain text. */
 export function PhoneText({
   value,
   style = "international",

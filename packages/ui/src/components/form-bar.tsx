@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useBottomBar } from "../lib/bottom-bar";
 import { cn } from "../lib/cn";
 
 /**
@@ -8,8 +11,10 @@ import { cn } from "../lib/cn";
  * value in `<b>` to give it medium weight. In a Sheet give it `className="-mx-6 -bottom-6 -mb-6 mt-auto bg-raised px-6"` to meet the sheet's edges and take its colour.
  */
 export function FormBar({ summary, children, sticky = true, className }: { summary?: ReactNode; children: ReactNode; sticky?: boolean; className?: string }) {
+  const bar = useBottomBar();
   return (
     <div
+      ref={sticky ? bar : undefined}
       className={cn(
         "flex flex-col gap-2 border-t border-line bg-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-end",
         sticky && "sticky bottom-0 z-(--p-z-sticky)",

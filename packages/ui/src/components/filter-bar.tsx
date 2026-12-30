@@ -9,7 +9,8 @@ import { useStrings, useText, usePortalContainer } from "../provider";
 import { Button } from "./actions";
 import { Checkbox, RadioGroup } from "./choices";
 import { Fieldset } from "./field";
-import { Badge, Tag } from "./feedback";
+import { Badge } from "./badge";
+import { Tag } from "./feedback";
 import { DROPDOWN_CONTENT, MENU_ITEM } from "./input-classes";
 import { Sheet } from "./overlays";
 import { Autocomplete } from "./autocomplete";
@@ -31,6 +32,8 @@ export type FilterSearch = {
   /** Words to suggest while typing. The text stays free: a word that is not a suggestion can be submitted. Keep it defined for the life of the bar (pass `[]` for no words): a change between `undefined` and a list mounts a new field, and the focus goes away. */
   suggestions?: string[];
   maxLength?: number;
+  /** "wide": 24rem for a long example text. Default: 16rem. On a phone the field has the full row either way. */
+  width?: "wide";
 };
 
 /** The search field. One props object feeds both versions (plain input, or the suggestions list), so a change reaches both. */
@@ -41,7 +44,7 @@ function SearchField({ search }: { search: FilterSearch }) {
     onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
       if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) search.onSubmit?.(search.value);
     },
-    className: "h-(--p-control-h-sm) w-full sm:w-64",
+    className: cn("h-(--p-control-h-sm) w-full [&_input]:text-ellipsis", search.width === "wide" ? "sm:w-96 sm:max-w-full" : "sm:w-64"),
   });
   if (!search.suggestions) return <SearchInput {...common} onChange={(e) => search.onValueChange(e.target.value)} value={search.value} />;
   return <Autocomplete {...common} value={search.value} onValueChange={search.onValueChange} suggestions={search.suggestions.map((w) => ({ value: w }))} />;
@@ -208,7 +211,7 @@ export function FilterBar({
                 </Fieldset>
               );
             })}
-            <Button variant="ghost" aria-disabled={active.length === 0 || undefined} onClick={() => active.length > 0 && clear()}>
+            <Button variant="ghost" className="p-touch" aria-disabled={active.length === 0 || undefined} onClick={() => active.length > 0 && clear()}>
               {t(s.clearFilters)}
             </Button>
           </Sheet>
@@ -233,6 +236,7 @@ export function FilterBar({
             data-flip="clear"
             variant="ghost"
             size="sm"
+            className="p-touch"
             onClick={() => {
               focusFilter(menus[0]!.key);
               clear();

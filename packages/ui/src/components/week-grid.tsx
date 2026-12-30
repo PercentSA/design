@@ -293,7 +293,7 @@ export function WeekGrid({
                       cell.invalid ? "border-danger" : "border-transparent",
                     )}
                   >
-                    {text || <span aria-hidden>–</span>}
+                    {!draft && !cell.minutes ? <Sum of={[]} /> : text || <span aria-hidden>–</span>}
                     {cell.invalid && <span className="sr-only">, {s.invalidValue}</span>}
                   </span>
                 ) : (

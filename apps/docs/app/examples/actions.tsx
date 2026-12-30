@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Bold, Italic, Link2, Plus, ThumbsUp, Trash2 } from "lucide-react";
+import { ArrowRight, Bell, Bold, Italic, Link2, Plus, ThumbsUp, Trash2 } from "lucide-react";
 import { BackToTop, Button, ButtonGroup, CopyButton, Inline, Kbd, Money, SegmentedControl, Stack, Toggle, ToggleGroup } from "@percentsa/ui";
 import { useT } from "~/lib/t";
 
@@ -216,4 +216,37 @@ export function BackToTopExample() {
 export function ButtonBlockedExample() {
   const t = useT();
   return <Button blocked={t("A backup runs now.", "نسخة احتياطية قيد التشغيل الآن.")}>{t("Back up now", "انسخ احتياطيًا الآن")}</Button>;
+}
+
+/** `wrap`: a long label goes to more lines. `count`: a number on an icon button; it is not read, so `aria-label` says it. */
+export function ButtonWrapCountExample() {
+  const t = useT();
+  return (
+    <Stack gap={3} className="w-full max-w-60">
+      <Button wrap variant="secondary">{t("Send the statement to the customer by email", "أرسل كشف الحساب إلى العميل بالبريد الإلكتروني")}</Button>
+      <Button variant="secondary" iconOnly count={3} aria-label={t("Notifications, 3 new", "الإشعارات، 3 جديدة")}>
+        <Bell aria-hidden />
+      </Button>
+    </Stack>
+  );
+}
+
+/** `activation="manual"`: the arrows only move the focus; Space or Enter chooses. For a choice that saves at once. */
+export function SegmentedControlManualExample() {
+  const t = useT();
+  const [state, setState] = useState("open");
+  return (
+    <SegmentedControl
+      wrap
+      activation="manual"
+      aria-label={t("Task state", "حالة المهمة")}
+      value={state}
+      onValueChange={setState}
+      options={[
+        { value: "open", label: t("Open", "مفتوحة") },
+        { value: "doing", label: t("In progress", "قيد العمل") },
+        { value: "done", label: t("Done", "منجزة") },
+      ]}
+    />
+  );
 }

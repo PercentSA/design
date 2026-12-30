@@ -157,7 +157,7 @@ export function Pagination({
     ));
   return (
     <nav aria-label={s.pagination} className={className}>
-      <ul className="flex items-center gap-1">
+      <ul className="flex flex-wrap items-center justify-end gap-1">
         <li>{edge(page - 1, true)}</li>
         {same ? pages(wide) : [...pages(wide, "max-sm:hidden"), ...pages(narrow, "sm:hidden")]}
         <li>{edge(page + 1, false)}</li>
@@ -168,17 +168,22 @@ export function Pagination({
 
 export type StepItem = { label: ReactNode; description?: ReactNode };
 
-/** Progress through a flow (checkout, onboarding). `current` is the 0-based index. */
+/**
+ * Progress through a flow (checkout, onboarding). `current` is the 0-based index.
+ * In a container under 36rem: one row of numbers and lines, with the words of the present step under it.
+ */
 export function Steps({ items, current, className }: { items: StepItem[]; current: number; className?: string }) {
   const s = useStrings();
   return (
-    <ol className={cn("flex flex-wrap items-start gap-x-4 gap-y-3", className)}>
+    // w-full: a size container takes no width from its content, so in a flex row it would be 0 wide.
+    <div className={cn("@container w-full", className)}>
+    <ol className="flex flex-wrap items-start gap-x-1 gap-y-2 @xl:gap-x-4 @xl:gap-y-3">
       {items.map((step, i) => {
         const state = i < current ? "done" : i === current ? "current" : "next";
         return (
           <Fragment key={i}>
-            {i > 0 && <li aria-hidden="true" className={cn("mt-3.5 h-px min-w-6 flex-1", i <= current ? "bg-primary" : "bg-line-strong")} />}
-            <li aria-current={state === "current" ? "step" : undefined} className="flex items-start gap-3">
+            {i > 0 && <li aria-hidden="true" className={cn("mt-3.5 h-px min-w-0.5 flex-1 @xl:min-w-6", i <= current ? "bg-primary" : "bg-line-strong")} />}
+            <li aria-current={state === "current" ? "step" : undefined} className="contents @xl:flex @xl:items-start @xl:gap-3">
               <span
                 className={cn(
                   "grid size-7 shrink-0 place-items-center rounded-pill border text-xs font-medium tabular-nums",
@@ -189,7 +194,7 @@ export function Steps({ items, current, className }: { items: StepItem[]; curren
               >
                 {state === "done" ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : i + 1}
               </span>
-              <span className="grid gap-0.5 pt-0.5">
+              <span className={cn("gap-0.5 @xl:pt-0.5", state === "current" ? "order-last grid basis-full @xl:order-none @xl:basis-auto" : "sr-only @xl:not-sr-only @xl:grid")}>
                 <span className={cn("text-sm font-medium", state === "next" ? "text-fg-3" : "text-fg")}>{step.label}</span>
                 {step.description && <span className="text-xs text-fg-3">{step.description}</span>}
                 {state === "current" && <span className="sr-only">{s.step(i + 1, items.length)}</span>}
@@ -199,5 +204,6 @@ export function Steps({ items, current, className }: { items: StepItem[]; curren
         );
       })}
     </ol>
+    </div>
   );
 }

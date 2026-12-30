@@ -164,3 +164,23 @@ export function PageStatesExample() {
     </Stack>
   );
 }
+
+/** `wrap`: a long text goes to more lines and the badge grows. In tables leave it off. */
+export function BadgeWrapExample() {
+  const t = useT();
+  return (
+    <div className="max-w-44">
+      <Badge wrap variant="outline">{t("Waiting for the approval of the branch manager", "بانتظار اعتماد مدير الفرع قبل إرسال الطلب إلى المورد")}</Badge>
+    </div>
+  );
+}
+
+/** A long status in a narrow place. */
+export function StatusBadgeWrapExample() {
+  const t = useT();
+  return (
+    <div className="max-w-44">
+      <StatusBadge wrap tone="warning">{t("Delivered, waiting for the last payment", "سُلّم إلى العميل وبانتظار استلام الدفعة الأخيرة منه")}</StatusBadge>
+    </div>
+  );
+}

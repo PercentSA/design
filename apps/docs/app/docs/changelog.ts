@@ -1,21 +1,68 @@
+import type { Localized } from "@percentsa/ui";
+
 export type ChangeKind = "new" | "better" | "fixed" | "action";
 
-/** English only: the entries show in English on Arabic pages too. */
+/** A plain string is English and shows in English on Arabic pages too (the releases up to 0.36.0). */
+export type ReleaseText = string | Localized;
+
 export type Release = {
   version: string;
   /** Tag date (YYYY-MM-DD); null until the version is tagged. */
   date: string | null;
-  summary: string;
-  changes: { kind: ChangeKind; text: string }[];
+  summary: ReleaseText;
+  changes: { kind: ChangeKind; text: ReleaseText }[];
 };
 
-const c = (kind: ChangeKind, text: string) => ({ kind, text });
+const c = (kind: ChangeKind, en: string, ar?: string) => ({ kind, text: ar ? { en, ar } : en });
 
 /** The name of a new component links to its page: write `[Name](slug)` in the text. */
 export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
+  {
+    version: "0.37.0",
+    date: "2026-12-30",
+    summary: {
+      en: "Large text and narrow screens fit, tables, menus and fields have new options, and several things look or behave differently without a change in your code.",
+      ar: "تتسع الشاشات الضيقة والنص المكبّر، وللجداول والقوائم والحقول خيارات جديدة، وأشياء عدة يتغير شكلها أو سلوكها من دون تغيير في شيفرتك.",
+    },
+    changes: [
+      c("action", "A `Record<PeriodKind, …>` in an app needs the two new keys `day` and `week`.", "كل `Record<PeriodKind, …>` في التطبيق يحتاج المفتاحين الجديدين `day` و`week`."),
+      c("action", "A test that reads the exact text of a card label needs the colon (“State: Late”), and a test that finds the toast region by name needs “Notifications” without “(F8)”.", "الاختبار الذي يقرأ نص عنوان البطاقة حرفيًا يحتاج النقطتين («الحالة: متأخر»)، والاختبار الذي يجد منطقة الرسائل باسمها يحتاج «الإشعارات» من دون «(F8)»."),
+      c("new", "[Button](button): `wrap` for a long label and `count` for a number on an icon button.", "[Button](button): `wrap` لنص طويل، و`count` لرقم على زر الأيقونة."),
+      c("new", "[SegmentedControl](segmented-control) with `activation=\"manual\"` chooses only on Space or Enter.", "[SegmentedControl](segmented-control) مع `activation=\"manual\"` لا يختار إلا بزر المسافة أو الإدخال."),
+      c("new", "[Badge](badge) and [StatusBadge](status-badge) can wrap; [Stat](stat) has `size=\"lg\"`.", "تلتف [Badge](badge) و[StatusBadge](status-badge) عند الحاجة؛ ولـ [Stat](stat) حجم `size=\"lg\"`."),
+      c("new", "[OnceValueDialog](once-value-dialog) takes more buttons (`actions`), and so does [FormSheet](form-sheet).", "يقبل [OnceValueDialog](once-value-dialog) أزرارًا أخرى (`actions`)، وكذلك [FormSheet](form-sheet)."),
+      c("new", "[List](list) rows have `size=\"lg\"` and pass `id` and `data-*`; [Accordion](accordion) has `headingLevel`.", "لصفوف [List](list) حجم `size=\"lg\"` وتمرر `id` و`data-*`؛ وفي [Accordion](accordion) الخاصية `headingLevel`."),
+      c("new", "[DataTable](data-table): hold the first column (`stickyFirstColumn`), say why a row cannot be chosen (`selectBlocked`) and hide “Select all” (`selectAll`).", "[DataTable](data-table): تثبيت العمود الأول (`stickyFirstColumn`)، وذكر سبب تعذّر اختيار صف (`selectBlocked`)، وإخفاء «تحديد الكل» (`selectAll`)."),
+      c("new", "[TreeTable](tree-table) has `density=\"compact\"` and `hideCaption`; [Toaster](toast) has `hotkey`.", "في [TreeTable](tree-table) الخاصيتان `density=\"compact\"` و`hideCaption`؛ وفي [Toaster](toast) الخاصية `hotkey`."),
+      c("new", "`useBottomBar` for your own bar at the bottom: messages stand above it and a focused field scrolls clear of it.", "`useBottomBar` لشريطك الخاص في الأسفل: تقف الرسائل فوقه ولا يغطي الحقل الذي عليه التركيز."),
+      c("new", "[Combobox](combobox) options can have `keywords` that find them and do not show.", "يمكن أن تكون لخيارات [Combobox](combobox) كلمات `keywords` تجدها ولا تظهر."),
+      c("new", "[PeriodPicker](period-picker) can pick a day or a week; [DatePicker](date-picker) has `size=\"sm\"`; [FilterBar](filter-bar) can have a wide search field.", "يختار [PeriodPicker](period-picker) يومًا أو أسبوعًا؛ ولـ [DatePicker](date-picker) حجم `size=\"sm\"`؛ ويمكن أن يكون حقل البحث في [FilterBar](filter-bar) عريضًا."),
+      c("new", "[DecimalInput](decimal-input) takes a sign before the number (`start`), [MoneyInput](money-input) an amount below zero (`signed`), and [FileDrop](file-drop) can open the camera (`capture`).", "يضع [DecimalInput](decimal-input) رمزًا قبل الرقم (`start`)، ويقبل [MoneyInput](money-input) مبلغًا أقل من صفر (`signed`)، ويفتح [FileDrop](file-drop) الكاميرا (`capture`)."),
+      c("better", "[MoneyInput](money-input) shows 1,250,000.50 with commas while you are not typing in it. The value that is saved does not change.", "يعرض [MoneyInput](money-input) المبلغ 1,250,000.50 بفواصل ما دمت لا تكتب فيه. والقيمة المحفوظة لا تتغير."),
+      c("better", "[Combobox](combobox): after you type, Tab takes the marked row. Lists of narrow fields are at least 18rem wide, and a long value ends with “…”.", "[Combobox](combobox): بعد الكتابة يأخذ Tab الصف المحدَّد. وقوائم الحقول الضيقة لا يقل عرضها عن 18rem، والقيمة الطويلة تنتهي بـ «…»."),
+      c("better", "Menus: a long line wraps and the menu stays inside the screen.", "القوائم: السطر الطويل يلتف وتبقى القائمة داخل الشاشة."),
+      c("better", "A message stands above the Save bar, and a field you move to scrolls clear of the bar. [ActionDialog](action-dialog) shows no empty “What happens”.", "تقف الرسالة فوق شريط الحفظ، ولا يغطي الشريط الحقل الذي تنتقل إليه. ولا يعرض [ActionDialog](action-dialog) قسم «ما الذي سيحدث» فارغًا."),
+      c("better", "[Table](table) fades where more columns wait and draws a line between groups. [TreeTable](tree-table) rows are lower (45 px).", "يتلاشى [Table](table) حيث توجد أعمدة أخرى ويرسم خطًا بين المجموعات. وصفوف [TreeTable](tree-table) أقصر (45 بكسل)."),
+      c("better", "On a phone, [DataTable](data-table) totals and [AllocationTable](allocation-table) rows are cards with a name before each value.", "على الجوال تصبح إجماليات [DataTable](data-table) وصفوف [AllocationTable](allocation-table) بطاقات، وقبل كل قيمة اسمها."),
+      c("better", "When there is no room, the button of a [Card](card) or [Alert](alert) goes under the text, [RecordSummary](record-summary) uses one column, and tabs of choices and page links go to more rows.", "عندما يضيق المكان ينزل زر [Card](card) أو [Alert](alert) تحت النص، ويستخدم [RecordSummary](record-summary) عمودًا واحدًا، وتنزل الخيارات وروابط الصفحات إلى صفوف أخرى."),
+      c("better", "[Steps](steps) on a phone is one row of numbers with the present step named under it. In a flex row it takes the full width.", "تصبح [Steps](steps) على الجوال صفًا من الأرقام وتحته اسم الخطوة الحالية. وفي صف flex تأخذ العرض كله."),
+      c("better", "[Textarea](textarea) `rows` sets the height: two or three rows are lower than before.", "تحدد `rows` في [Textarea](textarea) الارتفاع: سطران أو ثلاثة أقصر من قبل."),
+      c("better", "[Tag](tag) wraps a long label, and “99+” reads in the right order in Arabic.", "تلتف عبارة [Tag](tag) الطويلة، ويظهر «99+» بترتيبه الصحيح في العربية."),
+      c("better", "[FileDrop](file-drop) for one file says “a file”, without “each”.", "يقول [FileDrop](file-drop) لملف واحد «ملفًا»، من دون «لكل ملف»."),
+      c("better", "Date fields: a narrow one shows 28/09/2026, and a long range goes to a second line. The clear button stays at 32 px with large text.", "حقول التاريخ: الضيق منها يعرض 28/09/2026، والفترة الطويلة تنزل إلى سطر ثانٍ. ويبقى زر المسح 32 بكسل مع تكبير النص."),
+      c("better", "[Sidebar](sidebar) fades where more items wait and scrolls to the present page.", "يتلاشى [Sidebar](sidebar) حيث توجد عناصر أخرى وينتقل إلى الصفحة الحالية."),
+      c("better", "[Switch](switch) with a description stands beside the name; after a wrong code [PinPad](pin-pad) puts the focus on the pad.", "يقف [Switch](switch) الذي له وصف بجانب الاسم؛ وبعد رمز خاطئ يضع [PinPad](pin-pad) التركيز على لوحة الأرقام."),
+      c("better", "[LineItemsEditor](line-items-editor) no longer flashes rows on a narrow screen, a read-only zero in [WeekGrid](week-grid) is a dash, and charts choose their bottom labels by their real width.", "لم يعد [LineItemsEditor](line-items-editor) يومض بالصفوف على الشاشة الضيقة، والصفر للقراءة فقط في [WeekGrid](week-grid) يظهر شرطة، وتختار الرسوم تسمياتها السفلية حسب عرضها الفعلي."),
+      c("better", "[PhoneText](phone-text) gives call and WhatsApp links to numbers of other countries that have their code, and to landlines of the Gulf.", "يعطي [PhoneText](phone-text) روابط الاتصال وواتساب لأرقام الدول الأخرى المكتوبة مع رمزها، ولأرقام الهاتف الثابت في الخليج."),
+      c("better", "A [List](list) link is read with its description, and small controls (back link, remove tag, switch, “Clear filters”) are easier to press on a touch screen.", "يُقرأ رابط [List](list) مع وصفه، وأصبح ضغط العناصر الصغيرة (رابط الرجوع، إزالة الوسم، المفتاح، «مسح عوامل التصفية») أسهل على شاشة اللمس."),
+      c("fixed", "With large text or on a narrow screen, cards, notices, amounts, code boxes, date fields, tables and chart labels no longer run off the screen or get cut.", "مع تكبير النص أو على الشاشة الضيقة، لم تعد البطاقات والتنبيهات والمبالغ ومربعات الرمز وحقول التاريخ والجداول وتسميات الرسوم تخرج من الشاشة أو تُقطع."),
+      c("fixed", "[Sidebar](sidebar) headings show the whole of Arabic letters and stay in the list.", "تظهر عناوين [Sidebar](sidebar) بحروفها العربية كاملة وتبقى داخل القائمة."),
+      c("fixed", "[TimeInput](time-input) stays readable with finger sizes, and [LineItemsEditor](line-items-editor) keeps the focus when rows turn into cards.", "يبقى [TimeInput](time-input) مقروءًا بأحجام اللمس، ويحتفظ [LineItemsEditor](line-items-editor) بالتركيز عندما تتحول الصفوف إلى بطاقات."),
+    ],
+  },
   {
     version: "0.36.0",
     date: "2026-12-24",
