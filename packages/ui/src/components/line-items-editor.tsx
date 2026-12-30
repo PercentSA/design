@@ -2,6 +2,7 @@
 
 import { FOCUSABLE } from "./focusable";
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { ChevronDown, Ellipsis, Plus, Trash2 } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useStrings } from "../provider";
@@ -144,24 +145,40 @@ export function LineItemsEditor<Line>({
 
   const buttons = (detail ? 1 : 0) + (onRemove && !disabled ? 1 : 0) + (lineActions && !disabled ? 1 : 0);
   const need = columns.reduce((sum, c) => sum + WIDTH[c.width ?? "md"].rem, 0) + (numbered ? NUMBER_REM : 0) + buttons * BUTTON_REM;
-  // Rows until the width is known (the server, the first paint); then cards when the columns do not fit.
+  // Rows until the width is known (the server); then cards when the columns do not fit.
   useLayoutEffect(() => {
     const el = root.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const ro = new ResizeObserver(([e]) => {
-      const w = e?.contentRect.width ?? 0;
-      if (w <= 0) return;
-      const next = w < need * rem;
+    const measure = (width: number, apply: (cards: boolean) => void) => {
+      if (width <= 0) return;
+      const next = width < need * rem;
       if (next === cardsRef.current) return;
       cardsRef.current = next;
       const at = document.activeElement as HTMLInputElement | null;
       const cell = at && el.contains(at) ? at.closest<HTMLElement>("[data-lc]") : null;
       held.current = cell ? { line: cell.dataset.line!, col: cell.dataset.col!, start: at!.selectionStart ?? null, end: at!.selectionEnd ?? null } : null;
-      setCards(next);
-    });
+      apply(next);
+    };
+    // One time before the first paint. Later changes render at once (flushSync): after a later render the focus
+    // could have moved on, and it would go back to an older cell.
+    const style = getComputedStyle(el);
+    measure(el.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0), setCards);
+    let frame = 0;
+    const ro = new ResizeObserver(([e]) =>
+      measure(e?.contentRect.width ?? 0, (next) => {
+        // The render changes the height of the editor. Inside the observer's own turn that is a "ResizeObserver loop"
+        // error on the window, so the editor is not observed until the next frame.
+        ro.unobserve(el);
+        flushSync(() => setCards(next));
+        frame = requestAnimationFrame(() => ro.observe(el));
+      }),
+    );
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+    };
   }, [need]);
 
   useLayoutEffect(() => {
