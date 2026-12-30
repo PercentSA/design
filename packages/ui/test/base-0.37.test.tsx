@@ -1,5 +1,7 @@
 // The shared strings and classes of 0.37.0.
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { STRINGS } from "../src";
 import { DROPDOWN_CONTENT, MENU_CONTENT } from "../src/components/input-classes";
 
@@ -20,5 +22,14 @@ describe("strings", () => {
 describe("menus", () => {
   test("a long line wraps inside the screen", () => {
     for (const panel of [MENU_CONTENT, DROPDOWN_CONTENT]) expect(panel).toContain("max-w-[min(20rem,calc(100vw-2rem))]");
+  });
+});
+
+describe("p-touch", () => {
+  const css = readFileSync(resolve(import.meta.dir, "../styles.css"), "utf8");
+  test("a press area of 44 px on a touch screen only, that does not make a scroll box longer", () => {
+    // layout containment: what goes over the edge of the element is paint and press area, not length to scroll.
+    expect(css).toMatch(/@media \(pointer: coarse\) \{\n    \.p-touch \{\n      contain: layout;\n    \}\n    \.p-touch::after \{[^}]*min-width: 44px;\n      min-height: 44px;/);
+    expect(css).toContain(".p-touch {\n    position: relative;\n  }");
   });
 });

@@ -113,6 +113,29 @@
     }
   }
 
+  /* p-touch: on a touch screen a small control has a press area of 44 px around its middle; the layout does not change.
+     Layout containment keeps the area out of the length of a scroll box. It also takes the baseline away: use it on a flex
+     or grid item that is not aligned on the baseline, never on an inline box. */
+  .p-touch {
+    position: relative;
+  }
+  @media (pointer: coarse) {
+    .p-touch {
+      contain: layout;
+    }
+    .p-touch::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+      width: 100%;
+      height: 100%;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
   /* Large headings. Arabic needs no negative tracking and a taller line. Do not add
      Tailwind leading-* or tracking-* to .display: utilities win over these rules. */
   .display {
