@@ -30,5 +30,6 @@ describe("Tag", () => {
     const [text, remove] = [...el.children];
     expect([text!.className, text!.textContent]).toEqual(["min-w-0 wrap-anywhere", "Customer: United Gulf General Contracting"]);
     expect(remove!.classList.contains("shrink-0")).toBe(true);
+    expect(remove!.classList.contains("p-touch")).toBe(true);
   });
 });
