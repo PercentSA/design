@@ -92,10 +92,10 @@ export const Badge = ({ variant = "subtle", className, ...rest }: HTMLAttributes
 export function Tag({ children, onRemove, className }: { children: string; onRemove?: () => void; className?: string }) {
   const s = useStrings();
   return (
-    <span className={cn("inline-flex h-8 items-center gap-1 rounded-badge border border-line-strong ps-3 text-sm text-fg-2", onRemove ? "pe-1" : "pe-3", className)}>
-      {children}
+    <span className={cn("inline-flex min-h-8 max-w-full items-center gap-1 rounded-badge border border-line-strong py-0.5 ps-3 text-sm text-fg-2", onRemove ? "pe-1" : "pe-3", className)}>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label={s.remove(children)} className="ms-1 grid size-6 place-items-center rounded-badge text-fg-3 hover:bg-surface-2 hover:text-fg focus-visible:outline-offset-0">
+        <button type="button" onClick={onRemove} aria-label={s.remove(children)} className="ms-1 grid size-6 shrink-0 place-items-center rounded-badge text-fg-3 hover:bg-surface-2 hover:text-fg focus-visible:outline-offset-0">
           <X aria-hidden className="size-3.5" />
         </button>
       )}

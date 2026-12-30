@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Alert, PercentProvider } from "../src";
+import { Alert, PercentProvider, Tag } from "../src";
 
 const doc = (node: React.ReactNode, lang: "en" | "ar" = "en") =>
   new DOMParser().parseFromString(renderToStaticMarkup(<PercentProvider lang={lang}>{node}</PercentProvider>), "text/html").body.firstElementChild!;
@@ -19,5 +19,16 @@ describe("Alert", () => {
     expect(el.classList.contains("md:flex-wrap")).toBe(true);
     expect(el.classList.contains("flex-wrap")).toBe(false);
     expect(el.lastElementChild!.classList.contains("max-w-full")).toBe(true);
+  });
+});
+
+describe("Tag", () => {
+  test("a long label wraps in a box that grows; the remove button keeps its size", () => {
+    const el = doc(<Tag onRemove={() => {}}>Customer: United Gulf General Contracting</Tag>);
+    for (const c of ["min-h-8", "max-w-full", "py-0.5"]) expect(el.classList.contains(c)).toBe(true);
+    expect(el.classList.contains("h-8")).toBe(false);
+    const [text, remove] = [...el.children];
+    expect([text!.className, text!.textContent]).toEqual(["min-w-0 wrap-anywhere", "Customer: United Gulf General Contracting"]);
+    expect(remove!.classList.contains("shrink-0")).toBe(true);
   });
 });
