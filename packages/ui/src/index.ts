@@ -1,5 +1,6 @@
 export { cn } from "./lib/cn";
 export { useFlip } from "./lib/flip";
+export { useBottomBar } from "./lib/bottom-bar";
 export { LANGS, dirOf, isolate, localize, type Dir, type Lang, type Localized } from "./i18n/localized";
 export { STRINGS, type Strings } from "./i18n/strings";
 export { PercentProvider, useBrand, useDir, useLang, useLinkComponent, usePendingHref, useStrings, useText, type AgoForm, type BrandSlots, type HourCycle, type LinkComponent, type OtherYearForm, type TextRenderer } from "./provider";

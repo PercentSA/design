@@ -76,6 +76,16 @@
     background-image: linear-gradient(to left, var(--p-fg) 2px, transparent 2px);
   }
 
+  /* A scroll box with a bar at its bottom (useBottomBar): a field that takes the focus scrolls clear of the bar.
+     Not while a list or a menu is open: the page would scroll to show an option, and the list would leave the screen. */
+  [data-bottom-bar] {
+    scroll-padding-bottom: var(--p-bottom-bar);
+  }
+  html:has([role="listbox"]:not([aria-readonly]), [role="menu"]) [data-bottom-bar],
+  html[data-bottom-bar]:has([role="listbox"]:not([aria-readonly]), [role="menu"]) {
+    scroll-padding-bottom: 0;
+  }
+
   /* Large headings. Arabic needs no negative tracking and a taller line. Do not add
      Tailwind leading-* or tracking-* to .display: utilities win over these rules. */
   .display {
