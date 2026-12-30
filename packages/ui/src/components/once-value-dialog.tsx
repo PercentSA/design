@@ -18,6 +18,7 @@ export function OnceValueDialog({
   value,
   description,
   note,
+  actions,
   onDone,
   returnFocusTo,
 }: {
@@ -27,6 +28,8 @@ export function OnceValueDialog({
   description?: ReactNode;
   /** A line under the value, for example "You cannot see this value again." */
   note?: ReactNode;
+  /** Buttons before Done, for example Print. */
+  actions?: ReactNode;
   onDone: () => void;
   /** Where the focus goes on close. Default: the element that had the focus at open. Use it when the dialog opens after another dialog closed. The element must take the focus (a heading needs `tabIndex={-1}`). */
   returnFocusTo?: RefObject<HTMLElement | null>;
@@ -55,8 +58,8 @@ export function OnceValueDialog({
             {description && <RadixAlert.Description id={`${id}-description`} className="text-sm text-fg-2">{description}</RadixAlert.Description>}
           </div>
           <div className="grid gap-2">
-            <div className="flex items-center gap-2 rounded-field border border-line bg-surface p-3">
-              <code dir="ltr" className="min-w-0 flex-1 break-all font-mono text-sm">
+            <div className="flex flex-wrap items-center gap-2 rounded-field border border-line bg-surface p-3">
+              <code dir="ltr" className="min-w-[min(9rem,100%)] flex-1 break-all font-mono text-sm">
                 {value}
               </code>
               <div ref={copy} className="shrink-0">
@@ -65,7 +68,8 @@ export function OnceValueDialog({
             </div>
             {note && <p id={`${id}-note`} className="text-sm text-fg-2">{note}</p>}
           </div>
-          <div className="flex justify-end">
+          <div className="flex flex-wrap justify-end gap-2">
+            {actions}
             <Button onClick={onDone}>{s.done}</Button>
           </div>
         </RadixAlert.Content>
