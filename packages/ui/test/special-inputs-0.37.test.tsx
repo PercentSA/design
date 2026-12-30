@@ -109,6 +109,11 @@ describe("MoneyInput without the focus", () => {
     expect([textAlign, paddingLeft, paddingRight]).toEqual(["right", "8px", "4px"]);
   });
 
+  test("an autofilled number does not show under the grouped one: the browser sets its colour, not its fill", async () => {
+    const el = await mount(<Amount first="5000" />);
+    expect(input(el).className).toContain("not-forced-colors:not-focus:[-webkit-text-fill-color:transparent]");
+  });
+
   test("disabled: one fade, on the box", async () => {
     const el = await mount(<Amount first="5000" disabled />);
     let fades = 0;

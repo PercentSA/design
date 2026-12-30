@@ -34,13 +34,22 @@ export function InputBox({ start, end, size = "md", className, shown, ...props }
   if (!start && !end) return <input className={cn(box, className)} {...p} />;
   // w-full: without a width, the input's intrinsic width (large with Arabic fonts) sets the width of every parent.
   const field = (
-    <input className={cn("h-full w-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-3", shown && "peer not-forced-colors:not-focus:text-transparent")} {...p} />
+    <input
+      className={cn(
+        "h-full w-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-3",
+        // The fill colour too: the browser gives an autofilled text its own colour, and both texts would show.
+        shown && "peer not-forced-colors:not-focus:text-transparent not-forced-colors:not-focus:[-webkit-text-fill-color:transparent]",
+      )}
+      {...p}
+    />
   );
-  // The second text starts where the input's own text starts: a page may pad or align the input. It runs after each render.
+  // The second text starts where the input's own text starts: a page may pad or align the input. It runs after each render,
+  // and writes only what differs: a write makes the browser lay out again at the next field, and a table can have hundreds.
   const follow = (over: HTMLSpanElement | null) => {
     if (!over) return;
     const from = getComputedStyle(over.previousElementSibling!);
-    Object.assign(over.style, { font: from.font, textAlign: from.textAlign, paddingLeft: from.paddingLeft, paddingRight: from.paddingRight });
+    const own = getComputedStyle(over);
+    for (const key of ["font", "textAlign", "paddingLeft", "paddingRight"] as const) if (own[key] !== from[key]) over.style[key] = from[key];
   };
   return (
     <div
@@ -62,7 +71,7 @@ export function InputBox({ start, end, size = "md", className, shown, ...props }
           ref={follow}
           aria-hidden
           data-shown={shown}
-          className="pointer-events-none absolute inset-0 col-start-2 col-end-3 row-start-1 row-end-2 flex items-center before:min-w-0 before:flex-1 before:truncate before:content-[attr(data-shown)] peer-focus:hidden forced-colors:hidden"
+          className="pointer-events-none absolute inset-0 col-start-2 col-end-3 row-start-1 row-end-2 flex items-center text-start before:min-w-0 before:flex-1 before:truncate before:content-[attr(data-shown)] peer-focus:hidden forced-colors:hidden"
         />
       )}
       {end && <span className={adorn}>{end}</span>}

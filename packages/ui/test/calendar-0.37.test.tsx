@@ -7,6 +7,8 @@ const noop = () => {};
 const DAY = "2026-09-28";
 
 const classes = (el: Element) => el.className.split(" ");
+// The short date can break after a slash: the zero-width spaces do not show.
+const seen = (el: Element) => el.getAttribute("data-short")!.replaceAll("\u200b", "");
 const trigger = (el: HTMLElement) => el.querySelector("button")!;
 const count = (text: string, part: string) => text.split(part).length - 1;
 
@@ -15,11 +17,11 @@ describe("DatePicker in a narrow field", () => {
     const el = await mount(<DatePicker aria-label="Day" value={DAY} onValueChange={noop} defaultCalendar={calendar} />);
     const long = formatDate(fromPlain(DAY), { calendar });
     const short = el.querySelector("[data-short]")!;
-    expect(short.getAttribute("data-short")).toMatch(calendar === "hijri" ? /^\d\d\/\d\d\/14\d\d$/ : /^28\/09\/2026$/);
+    expect(seen(short)).toMatch(calendar === "hijri" ? /^\d\d\/\d\d\/14\d\d$/ : /^28\/09\/2026$/);
     // The short form is for the eye only: a screen reader has the long date.
     expect(short.getAttribute("aria-hidden")).toBe("true");
     expect(classes(short)).toContain("@max-[9.5rem]:block");
-    // Left to right in both languages: a field too narrow for it cuts the year's end, never the day.
+    // Left to right in both languages.
     expect(short.getAttribute("dir")).toBe("ltr");
     expect(count(trigger(el).textContent!, long)).toBe(1);
     expect(trigger(el).textContent).toBe(long);
@@ -28,7 +30,7 @@ describe("DatePicker in a narrow field", () => {
   test("the short form of a Hijri date has its Hijri day, month and year", async () => {
     const el = await mount(<DatePicker aria-label="Day" value="2026-02-18" onValueChange={noop} defaultCalendar="hijri" />);
     // 18 February 2026 is 1 Ramadan 1447.
-    expect(el.querySelector("[data-short]")!.getAttribute("data-short")).toBe("01/09/1447");
+    expect(seen(el.querySelector("[data-short]")!)).toBe("01/09/1447");
   });
 
   test("the field keeps the width of the long date where its width comes from its content", async () => {
@@ -38,6 +40,23 @@ describe("DatePicker in a narrow field", () => {
     expect(sizer.getAttribute("aria-hidden")).toBe("true");
     // At least the width from which the long date shows.
     expect(classes(sizer)).toContain("min-w-[9.5rem]");
+  });
+
+  test("a date is never cut: it breaks, and the field grows with it; a height of the page stays", async () => {
+    const el = await mount(<DatePicker aria-label="Day" value={DAY} onValueChange={noop} className="h-8" />);
+    expect(el.querySelector("[data-short]")!.getAttribute("data-short")!.split("\u200b")).toEqual(["28/", "09/", "2026"]);
+    expect(trigger(el).querySelector(".truncate")).toBeNull();
+    expect(classes(trigger(el))).toEqual(expect.arrayContaining(["min-h-fit", "h-8"]));
+    // The icon gives its room to the date.
+    expect(classes(trigger(el).querySelector("svg")!)).not.toContain("shrink-0");
+  });
+
+  test("a range goes to a second line where one is too short; the text stays", async () => {
+    const el = await mount(<DateRangePicker aria-label="Days" value={{ from: "2026-09-12", to: DAY }} onValueChange={noop} />);
+    const text = trigger(el).querySelector("span[id]")!;
+    expect(text.textContent).toBe("12/09/2026 – 28/09/2026");
+    expect(classes(text)).not.toContain("truncate");
+    expect(classes(trigger(el))).toContain("min-h-fit");
   });
 
   test("without a date the placeholder stays on one line", async () => {

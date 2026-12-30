@@ -22,11 +22,11 @@ export function BarChart({
   const c = useChart(props);
   // The series of the bar that was clicked; ChartFrame selects by row and does not know it. Cleared after the click event.
   const clicked = useRef<string | undefined>(undefined);
-  const [ref, width] = useChartWidth();
+  const [ref, width, scale] = useChartWidth();
   const swap = layout === "horizontal";
   const spans = stacked ? stack(c.values) : c.values.map((vs) => vs.map((v): Point | null => (v === null ? null : [0, v])));
   const [min, max] = extent(spans.flat(2));
-  const L = cartesian({ width, height, labels: c.labels, min, max, format: c.fmt, mirror: c.mirror, swap });
+  const L = cartesian({ width, height, labels: c.labels, min, max, format: c.fmt, mirror: c.mirror, swap, scale });
   const { defs, fill } = useFill(props.series.map((s, i) => lookOf(i, s.color, props.patterns)));
   const per = stacked ? 1 : Math.max(1, props.series.length);
   const size = L.band.width / per;

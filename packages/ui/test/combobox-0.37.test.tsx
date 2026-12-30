@@ -138,6 +138,27 @@ describe("Tab", () => {
     expect(picked).toEqual([]);
   });
 
+  test("spaces are no typed text: it chooses nothing", async () => {
+    await open();
+    await type(" ");
+    await tab();
+    expect(picked).toEqual([]);
+  });
+
+  test("with a server search it does not take a row of an older text, also when the app does not say `loading` yet", async () => {
+    await open({ onQueryChange: () => {} });
+    await type("damm");
+    await tab();
+    expect(picked).toEqual([]);
+  });
+
+  test("with a server search a keyword of the row counts as its text", async () => {
+    await open({ onQueryChange: () => {}, options: [{ value: "x", label: "Jeddah", keywords: ["Damm"] }] });
+    await type("damm");
+    await tab();
+    expect(picked).toEqual(["x"]);
+  });
+
   test("with a server search that has its rows it takes the marked one", async () => {
     await open({ onQueryChange: () => {}, options: [CITIES[1]!] });
     await type("je");

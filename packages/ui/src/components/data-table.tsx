@@ -141,11 +141,11 @@ const SLOT_META = "p-cards:min-w-0 p-cards:order-1 p-cards:p-0 p-cards:text-star
 const SLOT_BLOCK = "p-cards:min-w-0 p-cards:order-2 p-cards:basis-full p-cards:p-0 p-cards:text-start";
 const hasValue = (v: ReactNode) => v !== null && v !== undefined && v !== false && v !== "";
 const ACTIONS_KEY = "p-row-actions";
-// The column that holds (stickyFirstColumn). Opaque, in the colour of its row; z-2: above the row controls that scroll under it (z-1).
+// The column that holds (stickyFirstColumn). Opaque, in the colour of its row, and changes it with the row (transition); z-2: above the row controls that scroll under it (z-1).
 // With cards it holds only from 768 px, where the table shows.
 const STICKY = {
-  table: "sticky start-0 z-2 bg-(--p-held,var(--p-bg)) in-data-[state=selected]:bg-surface-2",
-  cards: "md:sticky md:start-0 md:z-2 md:bg-(--p-held,var(--p-bg)) md:in-data-[state=selected]:bg-surface-2",
+  table: "sticky start-0 z-2 transition-colors bg-(--p-held,var(--p-bg)) in-data-[state=selected]:bg-surface-2",
+  cards: "md:sticky md:start-0 md:z-2 md:transition-colors md:bg-(--p-held,var(--p-bg)) md:in-data-[state=selected]:bg-surface-2",
 };
 // A row has no colour of its own: the cell takes the one of the surface it stands on (a card, a sheet), else of the page.
 const ON_SURFACE = "in-[.bg-raised]:[--p-held:var(--p-raised)] in-[.bg-surface]:[--p-held:var(--p-surface)] in-[.bg-surface-2]:[--p-held:var(--p-surface-2)]";

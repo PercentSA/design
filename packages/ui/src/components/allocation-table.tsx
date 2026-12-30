@@ -105,7 +105,8 @@ export function AllocationTable<Row extends { id: string; open: string }>({
                       {amountWord}
                     </span>
                     <MoneyInput
-                      className="@max-[30rem]:max-w-48 @max-[30rem]:flex-1 rtl:[&_input]:text-right"
+                      // With large text there is no room beside the name: the box goes under it, and the amount stays in view.
+                      className="@max-[30rem]:max-w-48 @max-[30rem]:min-w-[min(9rem,100%)] @max-[30rem]:flex-1 rtl:[&_input]:text-right"
                       value={text}
                       onValueChange={(next) => onValueChange({ ...value, [row.id]: next })}
                       aria-labelledby={`${uid}t${i} ${uid}c${i}`}

@@ -32,6 +32,8 @@ describe("AllocationTable in a narrow box", () => {
       expect(cell.firstElementChild!.classList.contains("@max-[30rem]:inline")).toBe(true);
     }
     expect(amount!.firstElementChild!.classList.contains("@max-[30rem]:not-sr-only")).toBe(true);
+    // With large text the box goes under its name: it is never too narrow for its amount.
+    expect(el.querySelector("input")!.parentElement!.classList.contains("@max-[30rem]:min-w-[min(9rem,100%)]")).toBe(true);
     expect(name(el.querySelector("input")!)).toBe("Amount to apply INV-1");
   });
 });

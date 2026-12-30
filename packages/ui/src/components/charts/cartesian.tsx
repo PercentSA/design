@@ -1,24 +1,27 @@
 import { bandScale, linearScale, nearest, niceTicks, type Point } from "./scale";
 
-// shortcut: a width estimate for 12 px text (tabular digits ≈ 0.6 em); measure the text if long labels clip.
+// shortcut: a width estimate for 12 px text (tabular digits ≈ 0.6 em), times the text size of the page; measure the text if long labels clip.
 const CHAR = 7;
-const longest = (texts: string[]) => texts.reduce((n, t) => Math.max(n, t.length), 1) * CHAR;
+const longest = (texts: string[], scale: number) => texts.reduce((n, t) => Math.max(n, t.length), 1) * CHAR * scale;
 
 /**
  * Plot box and scales of a chart with a value axis and a category axis. The value axis always includes 0.
  * `swap` puts the categories down the side (horizontal bars). `mirror` runs the across axis right to left.
+ * `scale` is the text size of the page (2 at 200 %).
  */
-export function cartesian(o: { width: number; height: number; labels: string[]; min: number; max: number; format: (n: number) => string; mirror: boolean; swap?: boolean }) {
+export function cartesian(o: { width: number; height: number; labels: string[]; min: number; max: number; format: (n: number) => string; mirror: boolean; swap?: boolean; scale?: number }) {
+  const scale = o.scale ?? 1;
   const ticks = niceTicks(Math.min(0, o.min), Math.max(0, o.max));
   const tickText = ticks.map(o.format);
-  const sideW = Math.min(o.width * 0.4, longest(o.swap ? o.labels : tickText) + 12);
-  const box = { top: 8, bottom: o.height - 24, left: o.mirror ? 8 : sideW, right: o.width - (o.mirror ? sideW : 8) };
+  const sideW = Math.min(o.width * 0.4, longest(o.swap ? o.labels : tickText, scale) + 12);
+  const box = { top: 8, bottom: o.height - 24 * scale, left: o.mirror ? 8 : sideW, right: o.width - (o.mirror ? sideW : 8) };
   const across: [number, number] = o.mirror ? [box.right, box.left] : [box.left, box.right];
   const value = linearScale([ticks[0]!, ticks.at(-1)!], o.swap ? across : [box.bottom, box.top]);
   const band = bandScale(o.labels.length, o.swap ? [box.top, box.bottom] : across);
   const centers = o.labels.map((_, i) => band.center(i));
   return {
     ...o,
+    scale,
     box,
     ticks,
     tickText,
@@ -43,12 +46,12 @@ export const strongDir = (t: string) => (/^[^\p{L}]*[\p{Script=Arabic}\p{Script=
 
 /** Gridlines (`line`, the zero line `line-strong`), value labels and category labels (`fg-3`, tabular digits). */
 export function Axes({ c }: { c: Cartesian }) {
-  const { box, ticks, tickText, value, band, labels, swap, mirror } = c;
+  const { box, ticks, tickText, value, band, labels, swap, mirror, scale } = c;
   const values = ticks.map((t, i) => [value(t), tickText[i]!] as const);
   const cats = labels.map((l, i) => [band.center(i), l] as const);
   const side = swap ? cats : values;
   const bottom = swap ? values : cats;
-  const half = bottom.map(([, t]) => longest([t]) / 2);
+  const half = bottom.map(([, t]) => longest([t], scale) / 2);
   // A label at an edge (the first, the last) moves inside the drawing.
   const x = bottom.map(([p], i) => Math.min(Math.max(p, half[i]!), c.width - half[i]!));
   // Show every k-th bottom label so they never overlap: two neighbours need the half of each and 8 px between their middles.
@@ -70,7 +73,7 @@ export function Axes({ c }: { c: Cartesian }) {
       {bottom.map(
         ([, t], i) =>
           i % every === 0 && (
-            <text key={i} x={x[i]} y={box.bottom + 16} textAnchor="middle">
+            <text key={i} x={x[i]} y={box.bottom + 16 * scale} textAnchor="middle">
               {isolate(t)}
             </text>
           ),

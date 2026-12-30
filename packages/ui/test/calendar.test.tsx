@@ -195,14 +195,14 @@ describe("DatePicker onClear", () => {
     const el = await mount(<DatePicker value="2026-02-18" onValueChange={() => {}} />);
     expect(el.querySelectorAll("button")).toHaveLength(1);
     expect(el.firstElementChild!.tagName).toBe("BUTTON");
-    expect(el.querySelector("button")!.className).not.toContain("pe-11");
+    expect(el.querySelector("button")!.className).not.toContain("pe-[min(2.75rem,44px)]");
   });
   test("with onClear and a date: the button is named, clears, and moves focus to the trigger", async () => {
     const { click, mount } = await import("./dom");
     let cleared = 0;
     const el = await mount(<DatePicker value="2026-02-18" onValueChange={() => {}} onClear={() => cleared++} />);
     const clear = el.querySelector('button[aria-label="Clear date"]')!;
-    expect(el.querySelector("button")!.className).toContain("pe-11");
+    expect(el.querySelector("button")!.className).toContain("pe-[min(2.75rem,44px)]");
     expect(el.querySelector("svg.lucide-calendar-days")).toBeNull();
     await click(clear);
     expect(cleared).toBe(1);

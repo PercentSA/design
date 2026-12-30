@@ -25,7 +25,7 @@ export type ComboboxOption = {
  * popover layer: it is not clipped by its parents, and Escape inside a dialog closes only the list.
  * Server search: `onQueryChange` gets each typed query and `options` are its results, shown as given
  * (the app debounces). `onLoadMore` with `hasMore` loads more rows on scroll. `limit` shows the first matches only; `onCreate` adds an "Add" option last.
- * Tab after a typed text takes the marked row (never the "Add" row) and moves on.
+ * Tab after a typed text takes the marked row (never the "Add" row; with a server search only a row that contains the text) and moves on.
  */
 export function Combobox({
   options,
@@ -79,7 +79,8 @@ export function Combobox({
   const [chosen, setChosen] = useState<ComboboxOption | null>(null);
   const label = options.find((o) => o.value === value)?.label ?? (onQueryChange && chosen?.value === value ? chosen.label : valueLabel) ?? "";
   const key = searchKey(query);
-  const matches = key && !onQueryChange ? options.filter((o) => [o.label, o.description ?? "", ...(o.keywords ?? [])].some((word) => searchKey(word).includes(key))) : options;
+  const finds = (o: ComboboxOption | undefined) => !!o && [o.label, o.description ?? "", ...(o.keywords ?? [])].some((word) => searchKey(word).includes(key));
+  const matches = key && !onQueryChange ? options.filter(finds) : options;
   const shown = limit === undefined ? matches : matches.slice(0, limit);
   const create = onCreate && key && !loading && !options.some((o) => searchKey(o.label) === key) ? query.trim() : null;
   // Rows the arrows reach: the shown options, then the Add option.
@@ -198,8 +199,9 @@ export function Combobox({
             } else if (e.key === "Enter" && open) choose(shown[active]);
             else if (e.key === "Escape" && open) close();
             else {
-              // Tab takes the marked row of a typed text, and the focus moves on as usual. While a server search loads, the rows are old.
-              if (e.key === "Tab" && open && query && !(loading && onQueryChange)) choose(shown[active]);
+              // Tab takes the marked row of a typed text (spaces are no text), and the focus moves on as usual. The rows of a
+              // server search can be those of an older text, also before the app says `loading`: a row without the text stays.
+              if (e.key === "Tab" && open && key && !(onQueryChange && (loading || !finds(shown[active])))) choose(shown[active]);
               return props.onKeyDown?.(e);
             }
             e.preventDefault();
