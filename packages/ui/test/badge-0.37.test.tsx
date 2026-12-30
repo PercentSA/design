@@ -27,6 +27,8 @@ describe("wrap", () => {
     for (const node of [<Badge wrap>Waits for the finance manager</Badge>, <StatusBadge wrap>Waits for the finance manager</StatusBadge>]) {
       const el = doc(node);
       for (const c of WRAP) expect(el.classList.contains(c)).toBe(true);
+      // The radius of a pill of one row, so more rows do not make an ellipse.
+      expect([el.classList.contains("rounded-[min(var(--p-radius-badge,999px),0.75rem)]"), el.classList.contains("rounded-badge")]).toEqual([true, false]);
       expect([el.classList.contains("h-6"), el.classList.contains("whitespace-nowrap"), el.hasAttribute("wrap")]).toEqual([false, false, false]);
     }
   });

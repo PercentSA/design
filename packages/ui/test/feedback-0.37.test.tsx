@@ -27,6 +27,8 @@ describe("Tag", () => {
     const el = doc(<Tag onRemove={() => {}}>Customer: United Gulf General Contracting</Tag>);
     for (const c of ["min-h-8", "max-w-full", "py-0.5"]) expect(el.classList.contains(c)).toBe(true);
     expect(el.classList.contains("h-8")).toBe(false);
+    // The radius of a pill of one row: a tag of more rows is a rounded box, so its text stays inside the border.
+    expect(el.classList.contains("rounded-[min(var(--p-radius-badge,999px),1rem)]")).toBe(true);
     const [text, remove] = [...el.children];
     expect([text!.className, text!.textContent]).toEqual(["min-w-0 wrap-anywhere", "Customer: United Gulf General Contracting"]);
     expect(remove!.classList.contains("shrink-0")).toBe(true);

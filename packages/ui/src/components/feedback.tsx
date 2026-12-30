@@ -100,7 +100,7 @@ export const Badge = ({
   const parts = [children].flat();
   const numeric = parts.every((p) => typeof p === "string" || typeof p === "number") && NUMERIC.test(parts.join(""));
   return (
-    <span className={cn("inline-flex h-6 items-center gap-1.5 rounded-badge px-2.5 text-xs font-label whitespace-nowrap", wrap && "h-auto min-h-6 max-w-full py-0.5 whitespace-normal", BADGE[variant], className)} {...rest}>
+    <span className={cn("inline-flex h-6 items-center gap-1.5 rounded-badge px-2.5 text-xs font-label whitespace-nowrap", wrap && "h-auto min-h-6 max-w-full rounded-[min(var(--p-radius-badge,999px),0.75rem)] py-0.5 whitespace-normal", BADGE[variant], className)} {...rest}>
       {/* On an inner element: the logical classes of the badge itself (an end position) follow the page. */}
       {numeric ? <span dir="ltr">{children}</span> : children}
     </span>
@@ -112,7 +112,7 @@ export const Badge = ({
 export function Tag({ children, onRemove, className }: { children: string; onRemove?: () => void; className?: string }) {
   const s = useStrings();
   return (
-    <span className={cn("inline-flex min-h-8 max-w-full items-center gap-1 rounded-badge border border-line-strong py-0.5 ps-3 text-sm text-fg-2", onRemove ? "pe-1" : "pe-3", className)}>
+    <span className={cn("inline-flex min-h-8 max-w-full items-center gap-1 rounded-[min(var(--p-radius-badge,999px),1rem)] border border-line-strong py-0.5 ps-3 text-sm text-fg-2", onRemove ? "pe-1" : "pe-3", className)}>
       <span className="min-w-0 wrap-anywhere">{children}</span>
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label={s.remove(children)} className="p-touch ms-1 grid size-6 shrink-0 place-items-center rounded-badge text-fg-3 hover:bg-surface-2 hover:text-fg focus-visible:outline-offset-0">
