@@ -2,6 +2,78 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.37.0
+
+### Upgrade
+
+- `PeriodKind` has two more values, `day` and `week`: a `Record<PeriodKind, …>` in an app needs the two new keys.
+- A card label now reads with a colon (“State: Late”): a test that reads the exact text needs the colon.
+- The region of the toasts is now named “Notifications” / «الإشعارات», without “(F8)”: a test that finds it by name needs the new name.
+
+### New
+
+- [Button](https://design.percent.sa/en/components/button): `wrap` for a long label, and `count` for a number on an icon button.
+- [SegmentedControl](https://design.percent.sa/en/components/segmented-control): `activation="manual"`: the arrows move the focus, Space or Enter chooses.
+- [Badge](https://design.percent.sa/en/components/badge) and [StatusBadge](https://design.percent.sa/en/components/status-badge): `wrap`.
+- [OnceValueDialog](https://design.percent.sa/en/components/once-value-dialog): `actions` before “Done”.
+- [Stat](https://design.percent.sa/en/components/stat): `size="lg"`.
+- [List](https://design.percent.sa/en/components/list): `ListItem size="lg"`; `id`, `data-*` and the other attributes go to the `li`.
+- [Accordion](https://design.percent.sa/en/components/accordion): `headingLevel`.
+- [DataTable](https://design.percent.sa/en/components/data-table): `stickyFirstColumn`, `selectBlocked` (the reason that a row cannot be chosen) and `selectAll`.
+- [TreeTable](https://design.percent.sa/en/components/tree-table): `density="compact"` and `hideCaption`.
+- [Toaster](https://design.percent.sa/en/components/toast): `hotkey` (default F8, `null` for none).
+- [FormSheet](https://design.percent.sa/en/components/form-sheet): `actions` between Cancel and Save.
+- `useBottomBar`: the ref of your own bar at the bottom. Toasts stand above it, and a field that takes the focus scrolls clear of it.
+- [Combobox](https://design.percent.sa/en/components/combobox): `keywords` of an option find it and do not show.
+- [DatePicker](https://design.percent.sa/en/components/date-picker): `size="sm"`.
+- [FilterBar](https://design.percent.sa/en/components/filter-bar): `search.width: "wide"`.
+- [PeriodPicker](https://design.percent.sa/en/components/period-picker): the kinds `day` and `week`; `periodOf` and `periodOptions` take them, with `weekStart`.
+- [DecimalInput](https://design.percent.sa/en/components/decimal-input): `start`, a sign or a unit before the number.
+- [MoneyInput](https://design.percent.sa/en/components/money-input): `signed` takes an amount below zero.
+- [FileDrop](https://design.percent.sa/en/components/file-drop): `capture` opens the camera of a phone.
+- Strings `dropFile`, `day`, `weekPeriod`, and `fileLimit(maxMb, single?)`.
+
+### Changed
+
+A page sees these without a new prop.
+
+- [MoneyInput](https://design.percent.sa/en/components/money-input): without the focus the field shows the thousands with commas (“1,250,000.50”), also in the cells of AllocationTable and LineItemsEditor. The value and the posted text do not change.
+- [Combobox](https://design.percent.sa/en/components/combobox): after a typed text, Tab takes the marked row. With `onQueryChange` it takes only a row that contains the text in its label, description or keywords. The lists of Combobox, Autocomplete and TagInput are at least 18rem wide where there is room. A long value ends with “…”.
+- Menus: a long line wraps, and a menu is at most 20rem wide and stays inside the screen.
+- Bars at the bottom (FormBar, the footers of FormSheet and ActionDialog): a toast stands above them, and a field that takes the focus scrolls clear of them.
+- [ActionDialog](https://design.percent.sa/en/components/action-dialog): `effects={[]}` without `effectsEmpty` shows no “What happens”.
+- [Table](https://design.percent.sa/en/components/table): the box fades at the side that has more columns (also TreeTable and WeekGrid), and a line follows the last row of each group (a second `TableBody`).
+- [DataTable](https://design.percent.sa/en/components/data-table) on cards: total and subtotal rows are cards with a name before each value, long values wrap, the caption has the full width, and a colon follows a card label.
+- [TreeTable](https://design.percent.sa/en/components/tree-table): rows are 45 px in place of 57 px.
+- [AllocationTable](https://design.percent.sa/en/components/allocation-table): under 30rem of its own width each row is a card.
+- [Card](https://design.percent.sa/en/components/card) and [Alert](https://design.percent.sa/en/components/alert): the action goes under the text when there is no room.
+- [RecordSummary](https://design.percent.sa/en/components/record-summary): one column under 18rem, smaller values in narrow cells and less padding under 24rem.
+- [Steps](https://design.percent.sa/en/components/steps): under 36rem one row of numbers, with the words of the present step under it. It takes the full width of a flex row (give it a width or `flex-1`), and a `gap-*` in its `className` has no effect.
+- ThemeSwitch, the kinds of PeriodPicker and [Pagination](https://design.percent.sa/en/components/pagination) go to more rows when there is no room.
+- [Tag](https://design.percent.sa/en/components/tag): a long label wraps. [Badge](https://design.percent.sa/en/components/badge): a number with a plus (“99+”) reads left to right in Arabic.
+- [Textarea](https://design.percent.sa/en/components/textarea): `rows` sets the lowest height: `rows={2}` or `{3}` is lower than before, and more than 4 rows is higher.
+- [FileDrop](https://design.percent.sa/en/components/file-drop) without `multiple`: “Drop a file here or choose one” and “Up to 10 MB”.
+- [DatePicker](https://design.percent.sa/en/components/date-picker): in a narrow field the short date (“28/09/2026”) shows; screen readers still get the long date. In a very narrow field the icon goes and the date breaks after a slash. A field with `w-auto` or in a table cell is at least 9.5rem of text wide.
+- [DateRangePicker](https://design.percent.sa/en/components/date-range-picker): a range that does not fit goes to a second line and the field grows. `size="sm"` has the small text in the button colour.
+- The clear button of a date field is not larger than 32 px with large text.
+- [Sidebar](https://design.percent.sa/en/components/sidebar): the list fades at the side that has more, and scrolls to the present page.
+- [Switch](https://design.percent.sa/en/components/switch) with a description: the switch stands beside the name.
+- [PinPad](https://design.percent.sa/en/components/pin-pad): after a check the focus is on the key grid, not on the last key.
+- [LineItemsEditor](https://design.percent.sa/en/components/line-items-editor): it measures before the first paint, so a narrow screen shows no flash of rows.
+- [WeekGrid](https://design.percent.sa/en/components/week-grid): a read-only zero shows the dash of the totals.
+- [PhoneText](https://design.percent.sa/en/components/phone-text) and `phoneLinks`: a number of another country with its code gets the call and WhatsApp links.
+- Charts: more bottom labels show where their real widths allow it; with large text fewer show, and the side has more room.
+- [ListItem](https://design.percent.sa/en/components/list) with a link: its description and trailing part describe the link.
+- Touch screens: the back link of PageHeader, the remove button of Tag, Switch and “Clear filters” of FilterBar have a press area of 44 px.
+
+### Fixed
+
+- Large text and narrow screens: these no longer push the page wider or cut text: Card and Alert heads, RecordSummary amounts, ThemeSwitch, PeriodPicker, Pagination, [OnceValueDialog](https://design.percent.sa/en/components/once-value-dialog) values, [OtpInput](https://design.percent.sa/en/components/otp-input) boxes, Tag, [ValueRow](https://design.percent.sa/en/components/settings) words, AllocationTable amounts, DataTable card values, date fields and chart labels.
+- [Sidebar](https://design.percent.sa/en/components/sidebar): the tails of Arabic letters in headings are no longer cut, and a long heading stays inside the list.
+- [TimeInput](https://design.percent.sa/en/components/time-input): the number stays readable with touch sizes.
+- [LineItemsEditor](https://design.percent.sa/en/components/line-items-editor): the focus stays in its field when rows turn into cards.
+- Charts: the first and last bottom labels stay inside the drawing.
+
 ## 0.36.0
 
 ### New

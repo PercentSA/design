@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { findPage } from "../app/docs/catalogue";
-import { LINK, RELEASES } from "../app/docs/changelog";
+import { LINK, RELEASES, type ReleaseText } from "../app/docs/changelog";
 
+const texts = (t: ReleaseText) => (typeof t === "string" ? [t] : [t.en, t.ar]);
 const CHANGELOG = await Bun.file(resolve(import.meta.dir, "../../../CHANGELOG.md")).text();
 
 describe("docs changelog page", () => {
@@ -11,12 +12,12 @@ describe("docs changelog page", () => {
     expect(RELEASES.map((r) => r.version)).toEqual(versions);
   });
   test("every version has a summary and at least one change", () => {
-    const texts = RELEASES.flatMap((r) => [r.summary, ...r.changes.map((c) => c.text)]);
-    expect(texts.filter((t) => !t.trim())).toEqual([]);
+    const all = RELEASES.flatMap((r) => [r.summary, ...r.changes.map((c) => c.text)].flatMap(texts));
+    expect(all.filter((t) => !t.trim())).toEqual([]);
     expect(RELEASES.filter((r) => r.changes.length === 0).map((r) => r.version)).toEqual([]);
   });
   test("every linked component name opens an existing component page", () => {
-    const pageSlugs = RELEASES.flatMap((r) => r.changes.flatMap((c) => [...c.text.matchAll(new RegExp(LINK, "g"))].map((m) => m[2])));
+    const pageSlugs = RELEASES.flatMap((r) => r.changes.flatMap((c) => texts(c.text).flatMap((t) => [...t.matchAll(new RegExp(LINK, "g"))].map((m) => m[2]))));
     const fileSlugs = [...CHANGELOG.matchAll(/\]\(https:\/\/design\.percent\.sa\/en\/components\/([^)]+)\)/g)].map((m) => m[1]);
     expect(pageSlugs.length).toBeGreaterThan(0);
     expect(fileSlugs.length).toBeGreaterThan(0);
