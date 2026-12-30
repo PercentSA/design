@@ -7,7 +7,7 @@ import { cn } from "../lib/cn";
 import { useLang, useStrings } from "../provider";
 import { toWesternDigits } from "../saudi/digits";
 import { RiyalSign } from "../saudi/money";
-import { compareDecimal, normalizeAmount, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, plainNumber, stepNumber, ungroup, westernMarks } from "../saudi/normalize";
+import { compareDecimal, normalizeDecimal, normalizeDigits, normalizeIban, normalizeSignedAmount, parseAmount, plainNumber, stepNumber, ungroup, westernMarks } from "../saudi/normalize";
 import { formatIban } from "../saudi/validators";
 import { GCC_PHONE_COUNTRIES, getPhoneCountry, getPhoneIssue, type PhoneCountryCode } from "../saudi/phone";
 import { phoneIssueMessage } from "../saudi/errors";
@@ -401,14 +401,15 @@ export function ScanInput({ onScan, ...props }: Omit<InputProps, "defaultValue">
   );
 }
 
-/** Amount in riyals. `value` is the draft text (Western digits, "."); read the number with parseAmount(). */
-export const MoneyInput = ({ value, onValueChange, ...props }: InputProps & { value: string; onValueChange: (draft: string) => void }) => {
-  const change = useNumberChange(value, { scale: 2, currency: true }, normalizeAmount);
+/** Amount in riyals. `value` is the draft text (Western digits, "."); read the number with parseAmount(). `signed` allows an amount below zero. */
+export const MoneyInput = ({ value, onValueChange, signed = false, ...props }: InputProps & { value: string; onValueChange: (draft: string) => void; signed?: boolean }) => {
+  const change = useNumberChange(value, { scale: 2, currency: true, negative: signed }, (raw) => normalizeSignedAmount(raw, signed));
   return (
     <Input
       {...props}
       dir="ltr"
-      inputMode="decimal"
+      // The number pad of a phone may have no minus key.
+      inputMode={signed ? "text" : "decimal"}
       autoComplete={props.autoComplete ?? "off"}
       value={value}
       onChange={(e) => {
