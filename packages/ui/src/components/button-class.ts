@@ -24,8 +24,13 @@ const LINK_SIZE = { sm: "text-button-sm", md: "text-button-md", lg: "text-button
 export type ButtonVariant = keyof typeof VARIANT;
 export type ButtonSize = keyof typeof SIZE;
 
-// With wrap, the height of the size is the least height.
-const WRAP_SIZE = { sm: "min-h-(--p-control-h-xs)", md: "min-h-(--p-control-h-sm)", lg: "min-h-(--p-control-h)", xl: "min-h-16" } as const;
+// With wrap, the height of the size is the least height, and the radius is at most that of a pill of one row (more rows are not an ellipse).
+const WRAP_SIZE = {
+  sm: "min-h-(--p-control-h-xs) rounded-[min(var(--p-radius-control,999px),calc(var(--p-control-h-xs)/2))]",
+  md: "min-h-(--p-control-h-sm) rounded-[min(var(--p-radius-control,999px),calc(var(--p-control-h-sm)/2))]",
+  lg: "min-h-(--p-control-h) rounded-[min(var(--p-radius-control,999px),calc(var(--p-control-h)/2))]",
+  xl: "min-h-16 rounded-[min(var(--p-radius-control,999px),2rem)]",
+} as const;
 
 /** `wrap`: a long label goes to more lines. Not for `iconOnly`. */
 export const buttonClass = (variant: ButtonVariant = "primary", size: ButtonSize = "md", iconOnly = false, wrap = false) =>

@@ -47,6 +47,11 @@ describe("Button wrap", () => {
     const b = await cls({});
     expect([b.classList.contains("whitespace-nowrap"), b.classList.contains("h-(--p-control-h-sm)"), b.classList.contains("h-auto")]).toEqual([true, true, false]);
   });
+  test("the radius is that of a pill of one row, so more rows do not make an ellipse", async () => {
+    const b = await cls({ wrap: true });
+    expect(b.classList.contains("rounded-[min(var(--p-radius-control,999px),calc(var(--p-control-h-sm)/2))]")).toBe(true);
+    expect(b.classList.contains("rounded-control")).toBe(false);
+  });
   test("every size keeps its own least height", async () => {
     for (const [size, min] of [["sm", "min-h-(--p-control-h-xs)"], ["lg", "min-h-(--p-control-h)"], ["xl", "min-h-16"]]) {
       expect((await cls({ wrap: true, size })).classList.contains(min!)).toBe(true);
