@@ -10,10 +10,10 @@ export type StatChange = { value: string; direction: "up" | "down" | "flat"; ton
 
 const ICON = { up: ArrowUp, down: ArrowDown, flat: Minus } as const;
 
-// The classes of each size in full, so Tailwind finds them.
+// The classes of each size in full, so Tailwind finds them. A step of `lg` starts where its amount fits the tile.
 const SIZE = {
   md: { pad: "@[15rem]:p-5", value: "text-lg font-semibold tabular-nums @[10rem]:text-xl @[12rem]:text-2xl @[15rem]:text-3xl" },
-  lg: { pad: "@[15rem]:p-6", value: "text-xl font-semibold tabular-nums @[10rem]:text-2xl @[12rem]:text-3xl @[15rem]:text-4xl" },
+  lg: { pad: "@[15rem]:p-6", value: "text-xl font-semibold tabular-nums @[12rem]:text-2xl @[15rem]:text-3xl @[18rem]:text-4xl" },
 };
 
 /**
@@ -21,8 +21,8 @@ const SIZE = {
  * says the change is bad. `chart` is a slot, for example a Sparkline. The tile is a container: the value size and the
  * padding follow the tile width (from 15rem `text-3xl`, from 12rem `text-2xl`, from 10rem `text-xl`, below `text-lg`),
  * so an amount fits a narrow tile in a row of tiles. The tile takes its width from its parent (a grid cell, `flex-1` or a
- * width); in a parent that sizes to its content it is 9rem wide (`min-w-36`). `size="lg"`: the value is one step larger,
- * for the main number of a page.
+ * width); in a parent that sizes to its content it is 9rem wide (`min-w-36`). `size="lg"`: a larger value and more
+ * padding, for the main number of a page.
  */
 export function Stat({
   label,
