@@ -25,6 +25,7 @@ export type ComboboxOption = {
  * popover layer: it is not clipped by its parents, and Escape inside a dialog closes only the list.
  * Server search: `onQueryChange` gets each typed query and `options` are its results, shown as given
  * (the app debounces). `onLoadMore` with `hasMore` loads more rows on scroll. `limit` shows the first matches only; `onCreate` adds an "Add" option last.
+ * Tab after a typed text takes the marked row (never the "Add" row) and moves on.
  */
 export function Combobox({
   options,
@@ -196,7 +197,11 @@ export function Combobox({
               close();
             } else if (e.key === "Enter" && open) choose(shown[active]);
             else if (e.key === "Escape" && open) close();
-            else return props.onKeyDown?.(e);
+            else {
+              // Tab takes the marked row of a typed text, and the focus moves on as usual. While a server search loads, the rows are old.
+              if (e.key === "Tab" && open && query && !(loading && onQueryChange)) choose(shown[active]);
+              return props.onKeyDown?.(e);
+            }
             e.preventDefault();
           }}
           end={<ChevronDown aria-hidden className={cn("transition-transform", open && "rotate-180")} />}

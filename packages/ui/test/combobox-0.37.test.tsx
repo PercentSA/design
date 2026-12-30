@@ -80,3 +80,68 @@ describe("a long value", () => {
     expect(input().getAttribute("dir")).toBe("ltr");
   });
 });
+
+describe("Tab", () => {
+  const tab = async (init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true, ...init });
+    await act(async () => void input().dispatchEvent(event));
+    return event;
+  };
+
+  test("with a typed text it takes the marked row, and the focus moves on", async () => {
+    let seen = 0;
+    await open({ onKeyDown: () => seen++ });
+    await type("damm");
+    const event = await tab();
+    expect(picked).toEqual(["dmm"]);
+    expect(input().value).toBe("Dammam");
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+    // The key is not stopped, and the app hears it too.
+    expect(event.defaultPrevented).toBe(false);
+    expect(seen).toBe(1);
+  });
+
+  test("with Shift too", async () => {
+    await open();
+    await type("ri");
+    expect((await tab({ shiftKey: true })).defaultPrevented).toBe(false);
+    expect(picked).toEqual(["ruh"]);
+  });
+
+  test("without a typed text it chooses nothing", async () => {
+    await open({ start: "ruh" });
+    await press(input(), { key: "ArrowDown" });
+    await tab();
+    expect(picked).toEqual([]);
+  });
+
+  test("it does not take a disabled row", async () => {
+    await open({ options: [{ value: "x", label: "Riyadh", disabled: true }] });
+    await type("ri");
+    await tab();
+    expect(picked).toEqual([]);
+  });
+
+  test("it does not take the Add row", async () => {
+    let added = 0;
+    await open({ onCreate: () => added++ });
+    await type("Mecca");
+    await tab();
+    expect(added).toBe(0);
+    expect(picked).toEqual([]);
+  });
+
+  test("with a server search that still loads it takes nothing: the rows are the old ones", async () => {
+    await open({ onQueryChange: () => {}, loading: true });
+    await type("je");
+    await tab();
+    expect(picked).toEqual([]);
+  });
+
+  test("with a server search that has its rows it takes the marked one", async () => {
+    await open({ onQueryChange: () => {}, options: [CITIES[1]!] });
+    await type("je");
+    await tab();
+    expect(picked).toEqual(["jed"]);
+  });
+});
