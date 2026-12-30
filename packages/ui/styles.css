@@ -97,7 +97,7 @@
     .p-edges[data-more]:not(:focus-visible) {
       mask-image: linear-gradient(to var(--p-edge-to), transparent, #000 var(--p-edge-first), #000 calc(100% - var(--p-edge-last)), transparent);
     }
-    .p-edges:is([data-more~="start"], [data-more~="end"]):dir(rtl) {
+    .p-edges:is([data-more~="start"], [data-more~="end"]):where([dir="rtl"], [dir="rtl"] *) {
       --p-edge-to: left;
     }
     .p-edges:is([data-more~="top"], [data-more~="bottom"]) {
