@@ -47,6 +47,7 @@ export function ThemeSwitch({ className }: { className?: string }) {
   return (
     <SegmentedControl
       aria-label={s.theme}
+      wrap
       className={className}
       value={theme}
       onValueChange={(v) => isMode(v) && set(v)}
