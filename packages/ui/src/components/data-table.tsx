@@ -99,6 +99,8 @@ export type DataTableProps<Row> = {
   onPageSizeChange?: (size: number) => void;
   /** The table scrolls in its own box (up to 70% of the screen height), and the header row stays in view. */
   stickyHeader?: boolean;
+  /** The first column stays in view while the table scrolls sideways (the box column of `selectable` scrolls away). Not on cards, not in print. */
+  stickyFirstColumn?: boolean;
   /** A total row at the foot: values by column key. The first column shows "Total" unless it has a value. */
   totals?: Partial<Record<string, ReactNode>>;
   /** Reports: the rows in groups by this key, in the order the groups first appear in `rows`. A sort works inside each group. Client pages are off. */
@@ -133,6 +135,10 @@ const SLOT_META = "p-cards:min-w-0 p-cards:order-1 p-cards:p-0 p-cards:text-star
 const SLOT_BLOCK = "p-cards:min-w-0 p-cards:order-2 p-cards:basis-full p-cards:p-0 p-cards:text-start";
 const hasValue = (v: ReactNode) => v !== null && v !== undefined && v !== false && v !== "";
 const ACTIONS_KEY = "p-row-actions";
+// The column that holds (stickyFirstColumn). Opaque, in the colour of its row; z-2: above the row controls that scroll under it (z-1).
+// With cards it holds only from 768 px, where the table shows.
+const STICKY = { table: "sticky start-0 z-2 bg-bg in-data-[state=selected]:bg-surface-2", cards: "md:sticky md:start-0 md:z-2 md:bg-bg md:in-data-[state=selected]:bg-surface-2" };
+const STICKY_HOVER = { table: "in-[tr:hover]:bg-surface-2", cards: "md:in-[tr:hover]:bg-surface-2" };
 
 /** A table with sorting, row selection, pages, loading and empty states. Client-side by default; server-side with `pageCount`. */
 export function DataTable<Row>({
@@ -166,6 +172,7 @@ export function DataTable<Row>({
   pageSizeOptions,
   onPageSizeChange,
   stickyHeader,
+  stickyFirstColumn,
   totals,
   groupBy,
   groupHeader,
@@ -264,6 +271,8 @@ export function DataTable<Row>({
     hasSlots && "p-cards:gap-y-0",
     hasMeta && SLOT_BREAK,
   );
+  const held = stickyFirstColumn && !print && !cardsView ? (cards ? "cards" : "table") : undefined;
+  const hold = (k: number) => k === 0 && held && STICKY[held];
   // As many cards in a row as fit, each at least 18rem (one on a phone). The column minimum is a length, so a wide group
   // or total row cannot make a column, and so every card, wider than the box; those rows take the full row.
   const bodyClass = cn(cards && "p-cards:grid p-cards:grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] p-cards:gap-3 p-cards:[&_tr:last-child]:border");
@@ -354,6 +363,9 @@ export function DataTable<Row>({
               </Text>
             ) : null;
             const slot = slotted(k, c);
+            // The link of a row lies over the whole row, but a cell that holds keeps its own link to itself, and lies over
+            // the link of a later column. There a second link, for the pointer only, opens the row.
+            const over = !!held && !!href && (titleAt === 0 ? k > 0 : k === 0);
             const fieldClass = slot === "end" ? SLOT_END : slot === "meta" ? cn(SLOT_META, slotGap) : slot === "block" ? cn(SLOT_BLOCK, slotGap) : cn(CARD_FIELD, hasSlots && "p-cards:order-3", hasSlots && slotGap);
             const cell = (
               <TableCell
@@ -367,6 +379,11 @@ export function DataTable<Row>({
                   cards && (c.hideOnCard || (slot && !hasValue(value) && !note)) && "p-cards:hidden",
                   // No column to line up on a card: the value and its description stand at the end edge; a meta or block slot starts its line.
                   cards && c.align === "end" && slot !== "meta" && slot !== "block" && "p-cards:text-end",
+                  hold(k),
+                  k === 0 && held && href && STICKY_HOVER[held],
+                  // With a selectable table the bar of the row is at the box column.
+                  k === 0 && held && tone === "marked" && !selectable && "p-marked",
+                  over && k > 0 && (cards ? "md:relative" : "relative"),
                 )}
               >
                 {/* A hidden text names the row for the checkbox and the row menu (the cell also holds the link's own name). */}
@@ -409,6 +426,7 @@ export function DataTable<Row>({
                 ) : (
                   value
                 )}
+                {over && <L href={href!} aria-hidden="true" tabIndex={-1} className={cn("absolute inset-0", cards && "max-md:hidden")} />}
               </TableCell>
             );
             return cell;
@@ -450,7 +468,7 @@ export function DataTable<Row>({
             <TableCell
               key={c.key}
               align={c.align}
-              className={cn(cellY, cards && (k === 0 ? "p-cards:basis-full p-cards:p-0" : CARD_FIELD), cards && k > 0 && (c.hideOnCard || !hasValue(value)) && "p-cards:hidden")}
+              className={cn(cellY, cards && (k === 0 ? "p-cards:basis-full p-cards:p-0" : CARD_FIELD), cards && k > 0 && (c.hideOnCard || !hasValue(value)) && "p-cards:hidden", hold(k))}
             >
               {cards && k > 0 ? (
                 <>
@@ -493,7 +511,7 @@ export function DataTable<Row>({
         caption={caption}
         hideCaption={hideCaption}
         aria-busy={loading || undefined}
-        className={cn(cards && "p-cards:[&>table]:block p-cards:[&>table>tbody+tbody]:mt-3", print ? "overflow-visible mask-none" : stickyHeader && "max-h-[70dvh] overflow-auto")}
+        className={cn(cards && "p-cards:[&>table]:block p-cards:[&>table>tbody+tbody]:mt-3", print ? "overflow-visible mask-none" : stickyHeader && "max-h-[70dvh] overflow-auto", held && "[--p-edge-first:0px]")}
       >
         {/* z-sticky: above the row controls that sit over a row link (z-1). */}
         <TableHeader className={cn(stickyHeader && !print && "sticky top-0 z-(--p-z-sticky) bg-bg", cards && "p-cards:sr-only") || undefined}>
@@ -511,7 +529,7 @@ export function DataTable<Row>({
               </TableHead>
             )}
             {withActions(
-              columns.map((c) => {
+              columns.map((c, k) => {
                 const active = order?.key === c.key ? order.direction : undefined;
                 const Icon = active === "asc" ? ArrowUp : active === "desc" ? ArrowDown : ChevronsUpDown;
                 return (
@@ -519,7 +537,7 @@ export function DataTable<Row>({
                     key={c.key}
                     align={c.align}
                     wrap={print}
-                    className={headH}
+                    className={cn(headH, hold(k)) || undefined}
                     style={c.width ? { width: c.width } : undefined}
                     aria-sort={active === "asc" ? "ascending" : active === "desc" ? "descending" : undefined}
                   >

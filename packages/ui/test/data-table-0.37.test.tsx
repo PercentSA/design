@@ -67,3 +67,49 @@ describe("DataTable total rows on cards", () => {
     expect(h).not.toContain("p-cards:");
   });
 });
+
+describe("DataTable stickyFirstColumn", () => {
+  const stuck = (el: Element, prefix = "") => ["sticky", "start-0", "z-2", "bg-bg", "in-data-[state=selected]:bg-surface-2"].every((c) => el.classList.contains(prefix + c));
+
+  test("the first data column holds, in the head, the rows and the total; the box column scrolls", () => {
+    const d = dom(table({ stickyFirstColumn: true, selectable: true, totals: { amount: "47" } }));
+    for (const row of ["thead tr", "tbody tr", "tfoot tr"]) {
+      const [box, first, second] = [...d.querySelector(row)!.children];
+      expect(stuck(first!)).toBe(true);
+      expect(box!.classList.contains("sticky")).toBe(false);
+      expect(second!.classList.contains("sticky")).toBe(false);
+    }
+    // No fade over the column that holds.
+    expect(d.querySelector('[role="region"]')!.classList.contains("[--p-edge-first:0px]")).toBe(true);
+    expect(dom(table()).body.innerHTML).not.toContain("sticky");
+  });
+
+  test("on cards it holds only where the table shows, and never in print", () => {
+    const [first] = cells(dom(table({ stickyFirstColumn: true, cards: true })));
+    expect(stuck(first!, "md:")).toBe(true);
+    expect(first!.classList.contains("sticky")).toBe(false);
+    expect(dom(table({ stickyFirstColumn: true, density: "print" })).body.innerHTML).not.toContain("sticky");
+  });
+
+  test("a marked row keeps its bar on the column that holds", () => {
+    const [first] = cells(dom(table({ stickyFirstColumn: true, rowTone: () => "marked" })));
+    expect(first!.classList.contains("p-marked")).toBe(true);
+  });
+
+  test("a linked row still opens from its other cells: a second link that only a pointer finds", () => {
+    const d = dom(table({ stickyFirstColumn: true, rowHref: (r) => `/i/${r.id}` }));
+    const [first, amount, note] = cells(d);
+    expect(first!.querySelectorAll("a")).toHaveLength(1);
+    for (const cell of [amount!, note!]) {
+      const a = cell.querySelector("a")!;
+      expect(a.getAttribute("href")).toBe("/i/a");
+      expect(a.getAttribute("aria-hidden")).toBe("true");
+      expect(a.getAttribute("tabindex")).toBe("-1");
+      expect(cell.classList.contains("relative")).toBe(true);
+    }
+    // A title column further on: its link covers the row, but not the cell that holds, which lies above it.
+    const later = cells(dom(table({ stickyFirstColumn: true, titleColumn: "amount", rowHref: (r) => `/i/${r.id}` })));
+    expect(later.map((c) => c.querySelectorAll("a").length)).toEqual([1, 1, 0]);
+    expect(later[0]!.querySelector("a")!.getAttribute("aria-hidden")).toBe("true");
+  });
+});
