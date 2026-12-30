@@ -312,6 +312,20 @@ export function Sidebar({
   const onFold = useCallback<OnFold>((href, open, cur) => setFolds((f) => (f[href]?.open === open && f[href].cur === cur ? f : { ...f, [href]: { open, cur } })), []);
   // After the first measure one background slides to the current item; before it, the item draws its own.
   const [navRef, mark] = useSlidingIndicator<HTMLElement>("aria-current", "page");
+  // A long menu scrolls to the present row. The effect waits for the second render: the sections that the browser kept open are open then.
+  const current = sections.flatMap((x) => x.items).flatMap((i) => [i, ...(i.children ?? [])]).find((i) => i.current)?.href;
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    const nav = navRef.current;
+    const a = nav?.querySelector('[aria-current="page"], [data-has-current]');
+    if (!mounted || !nav || !a) return;
+    const n = nav.getBoundingClientRect();
+    const r = a.getBoundingClientRect();
+    // A row that does not show (a folded section) has no height. Only the list scrolls: scrollIntoView would also scroll the window.
+    // One row of room, so the row is not under the fade of the edge.
+    if (r.height) nav.scrollTop += r.top < n.top ? r.top - n.top - r.height : r.bottom > n.bottom ? r.bottom - n.bottom + r.height : 0;
+  }, [current, rail, mounted, navRef]);
   return (
     <div
       data-collapsed={rail || undefined}
