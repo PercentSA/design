@@ -57,3 +57,26 @@ describe("keywords", () => {
     expect(optionTexts()).toEqual([]);
   });
 });
+
+describe("a long value", () => {
+  const classes = () => input().parentElement!.className;
+
+  test("closed with a value: cut with an ellipsis, in the direction of its own text, on the side of the page", async () => {
+    await mount(<Field start="ruh" lang="ar" />);
+    expect(classes()).toContain("[&_input]:text-ellipsis");
+    expect(input().getAttribute("dir")).toBe("auto");
+    expect(classes()).toContain("[&_input]:text-right");
+    // While the list is open the field holds the typed words: the direction of the page.
+    await click(input());
+    expect(input().getAttribute("dir")).toBeNull();
+    expect(classes()).not.toContain("[&_input]:text-right");
+  });
+
+  test("no value: no direction of its own; a dir of the app stays", async () => {
+    await mount(<Field />);
+    expect(input().getAttribute("dir")).toBeNull();
+    document.body.innerHTML = "";
+    await mount(<Field dir="ltr" />);
+    expect(input().getAttribute("dir")).toBe("ltr");
+  });
+});

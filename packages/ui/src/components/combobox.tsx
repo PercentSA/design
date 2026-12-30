@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "../lib/cn";
-import { useStrings, useText } from "../provider";
+import { useDir, useStrings, useText } from "../provider";
 import { searchKey } from "../saudi/normalize";
 import { FieldList } from "./field-list";
 import { Input } from "./inputs";
@@ -69,6 +69,7 @@ export function Combobox({
   const s = useStrings();
   const t = useText();
   const listId = useId();
+  const rtl = useDir() === "rtl";
   const anchor = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -82,6 +83,8 @@ export function Combobox({
   const create = onCreate && key && !loading && !options.some((o) => searchKey(o.label) === key) ? query.trim() : null;
   // Rows the arrows reach: the shown options, then the Add option.
   const count = shown.length + (create ? 1 : 0);
+  // The chosen name takes its own direction, so it is cut at its end. It stays on the side of the page (as in Select).
+  const named = !open && label !== "";
   // Rows that load: rows cut by `limit` are not asked for.
   const more = !!hasMore && matches.length === shown.length;
   // The Add row stays highlighted when a page comes in above it. From 0 rows the highlight is the first match.
@@ -160,7 +163,8 @@ export function Combobox({
       <div ref={anchor} className={cn("relative", className)}>
         <Input
           {...props}
-          className={size === "sm" ? "h-(--p-control-h-sm)" : undefined}
+          className={cn("[&_input]:text-ellipsis", named && (rtl ? "[&_input]:text-right" : "[&_input]:text-left"), size === "sm" && "h-(--p-control-h-sm)")}
+          dir={named ? "auto" : props.dir}
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}
