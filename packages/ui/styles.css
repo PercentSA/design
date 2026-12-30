@@ -86,6 +86,33 @@
     scroll-padding-bottom: 0;
   }
 
+  /* A scroll box with more to show (useScrollEdges): the content fades at that side, on each background colour.
+     Not with the focus ring of the box (the mask would cut it) and not on paper. */
+  @media screen {
+    .p-edges {
+      --p-edge-to: right;
+      --p-edge-first: 0px;
+      --p-edge-last: 0px;
+    }
+    .p-edges[data-more]:not(:focus-visible) {
+      mask-image: linear-gradient(to var(--p-edge-to), transparent, #000 var(--p-edge-first), #000 calc(100% - var(--p-edge-last)), transparent);
+    }
+    .p-edges:is([data-more~="start"], [data-more~="end"]):dir(rtl) {
+      --p-edge-to: left;
+    }
+    .p-edges:is([data-more~="top"], [data-more~="bottom"]) {
+      --p-edge-to: bottom;
+    }
+    .p-edges[data-more~="start"],
+    .p-edges[data-more~="top"] {
+      --p-edge-first: 1.5rem;
+    }
+    .p-edges[data-more~="end"],
+    .p-edges[data-more~="bottom"] {
+      --p-edge-last: 1.5rem;
+    }
+  }
+
   /* Large headings. Arabic needs no negative tracking and a taller line. Do not add
      Tailwind leading-* or tracking-* to .display: utilities win over these rules. */
   .display {
