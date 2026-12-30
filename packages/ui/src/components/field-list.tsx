@@ -37,7 +37,8 @@ export function FieldList({ anchor, onClose, className, ...props }: ComponentPro
             // Focus stays in the input, so a click on a row or on the list padding does not close the list.
             onMouseDown={(e) => e.preventDefault()}
             {...props}
-            className={cn("z-(--p-z-overlay) w-(--radix-popper-anchor-width) overflow-auto rounded-field border border-line bg-raised p-1.5 shadow-overlay", className)}
+            // As wide as the field, and at least 18rem where the screen has room: the list of a narrow field stays readable.
+            className={cn("z-(--p-z-overlay) w-[max(var(--radix-popper-anchor-width),min(18rem,var(--radix-popper-available-width)))] overflow-auto rounded-field border border-line bg-raised p-1.5 shadow-overlay", className)}
           />
         </DismissableLayer.Root>
       </Portal.Root>
