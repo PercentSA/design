@@ -12,7 +12,7 @@ import { formatIban } from "../saudi/validators";
 import { GCC_PHONE_COUNTRIES, getPhoneCountry, getPhoneIssue, type PhoneCountryCode } from "../saudi/phone";
 import { phoneIssueMessage } from "../saudi/errors";
 import { lineCellScope, useFieldControl, useFieldLabelId } from "./field";
-import { Input, Select } from "./inputs";
+import { Input, InputBox, Select } from "./inputs";
 
 type InputProps = Omit<ComponentProps<typeof Input>, "value" | "onChange" | "type" | "start" | "end">;
 const ADORN_BTN =
@@ -401,12 +401,17 @@ export function ScanInput({ onScan, ...props }: Omit<InputProps, "defaultValue">
   );
 }
 
-/** Amount in riyals. `value` is the draft text (Western digits, "."); read the number with parseAmount(). `signed` allows an amount below zero. */
+/**
+ * Amount in riyals. `value` is the draft text (Western digits, "."); read the number with parseAmount(). `signed` allows an amount below zero.
+ * While the field has no focus it shows "1,250,000.50"; the input's value, and what a form posts, stay "1250000.50".
+ */
 export const MoneyInput = ({ value, onValueChange, signed = false, ...props }: InputProps & { value: string; onValueChange: (draft: string) => void; signed?: boolean }) => {
   const change = useNumberChange(value, { scale: 2, currency: true, negative: signed }, (raw) => normalizeSignedAmount(raw, signed));
+  const grouped = value.replace(/^(-?)(\d{4,})/, (_, sign: string, whole: string) => sign + whole.replace(/\B(?=(\d{3})+$)/g, ","));
   return (
-    <Input
+    <InputBox
       {...props}
+      shown={grouped === value ? null : grouped}
       dir="ltr"
       // The number pad of a phone may have no minus key.
       inputMode={signed ? "text" : "decimal"}
