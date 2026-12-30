@@ -83,9 +83,19 @@ const BADGE = {
   outline: "border border-line-strong text-fg-2",
 } as const;
 
-export const Badge = ({ variant = "subtle", className, ...rest }: HTMLAttributes<HTMLSpanElement> & { variant?: keyof typeof BADGE }) => (
-  <span className={cn("inline-flex h-6 items-center gap-1.5 rounded-badge px-2.5 text-xs font-label whitespace-nowrap", BADGE[variant], className)} {...rest} />
-);
+// A number, also with a sign or a plus ("99+"), keeps its order in Arabic.
+const NUMERIC = /^[+-]?\d+\+?$/;
+
+export const Badge = ({ variant = "subtle", className, children, ...rest }: HTMLAttributes<HTMLSpanElement> & { variant?: keyof typeof BADGE }) => {
+  const parts = [children].flat();
+  const numeric = parts.every((p) => typeof p === "string" || typeof p === "number") && NUMERIC.test(parts.join(""));
+  return (
+    <span className={cn("inline-flex h-6 items-center gap-1.5 rounded-badge px-2.5 text-xs font-label whitespace-nowrap", BADGE[variant], className)} {...rest}>
+      {/* On an inner element: the logical classes of the badge itself (an end position) follow the page. */}
+      {numeric ? <span dir="ltr">{children}</span> : children}
+    </span>
+  );
+};
 
 /** A label that can be removed (filters, chosen items). */
 // The remove button's focus ring has no offset: with the usual one it reaches past the gap and covers a short label.
