@@ -22,7 +22,7 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 export const RELEASES: Release[] = [
   {
     version: "0.37.0",
-    date: null,
+    date: "2026-12-30",
     summary: {
       en: "Large text and narrow screens fit, tables, menus and fields have new options, and several things look or behave differently without a change in your code.",
       ar: "تتسع الشاشات الضيقة والنص المكبّر، وللجداول والقوائم والحقول خيارات جديدة، وأشياء عدة يتغير شكلها أو سلوكها من دون تغيير في شيفرتك.",
