@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronsUpDown, Ellipsis } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useLang, useLinkComponent, useStrings, useText } from "../provider";
 import { SegmentedControl } from "./actions";
-import { buttonClass } from "./button-class";
+import { blockedProps, buttonClass } from "./button-class";
 import { ABOVE_STRETCHED_LINK, STRETCHED_LINK } from "./card";
 import { Checkbox } from "./choices";
 import { EmptyState, Skeleton } from "./feedback";
 import { Select } from "./inputs";
 import { DropdownMenu, type MenuItem } from "./menus";
 import { Pagination } from "./navigation";
+import { Tooltip } from "./overlays";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableAlign } from "./table";
 import { Text } from "./text";
 import { LiveRegion, useMediaQuery } from "./utility";
@@ -61,6 +62,11 @@ export type DataTableProps<Row> = {
   defaultSort?: DataTableSort;
   onSortChange?: (sort: DataTableSort) => void;
   selectable?: boolean;
+  /** False: no "Select all" box, the head cell is empty. Default true. */
+  selectAll?: boolean;
+  /** With `selectable`: why this row cannot be chosen now. Its box stays, refuses the press and says why (on hover, focus and tap),
+   *  and "Select all" leaves the row out. A row that is already chosen stays chosen and can be cleared. */
+  selectBlocked?: (row: Row) => string | undefined;
   selected?: string[];
   defaultSelected?: string[];
   onSelectedChange?: (ids: string[]) => void;
@@ -99,6 +105,8 @@ export type DataTableProps<Row> = {
   onPageSizeChange?: (size: number) => void;
   /** The table scrolls in its own box (up to 70% of the screen height), and the header row stays in view. */
   stickyHeader?: boolean;
+  /** The first column stays in view while the table scrolls sideways (the box column of `selectable` scrolls away). Not on cards, not in print. */
+  stickyFirstColumn?: boolean;
   /** A total row at the foot: values by column key. The first column shows "Total" unless it has a value. */
   totals?: Partial<Record<string, ReactNode>>;
   /** Reports: the rows in groups by this key, in the order the groups first appear in `rows`. A sort works inside each group. Client pages are off. */
@@ -124,7 +132,7 @@ const field = (row: unknown, key: string) => (row as Record<string, unknown>)[ke
 const CARD_ROW = "p-cards:flex p-cards:flex-wrap p-cards:items-start p-cards:gap-x-3 p-cards:gap-y-1.5 p-cards:rounded-card p-cards:border p-cards:border-line p-cards:p-4";
 // The cells after the title: one line each, the header at the start and the value at the end. order-1 puts them
 // under the first line, so the checkbox, the title and "⋯" share it.
-const CARD_FIELD = "p-cards:order-1 p-cards:flex p-cards:basis-full p-cards:items-center p-cards:justify-between p-cards:gap-3 p-cards:p-0";
+const CARD_FIELD = "p-cards:order-1 p-cards:flex p-cards:basis-full p-cards:flex-wrap p-cards:items-center p-cards:justify-between p-cards:gap-x-3 p-cards:p-0";
 // Card slots (a column's `cardSlot`). With a slot the cards use margins in place of the row gap, so the empty line that
 // breaks the title line (::before, only with "meta") adds no space. Order: title line 0, meta 1, block 2, fields 3.
 const SLOT_BREAK = "p-cards:before:order-1 p-cards:before:h-0 p-cards:before:basis-full p-cards:before:content-['']";
@@ -133,6 +141,48 @@ const SLOT_META = "p-cards:min-w-0 p-cards:order-1 p-cards:p-0 p-cards:text-star
 const SLOT_BLOCK = "p-cards:min-w-0 p-cards:order-2 p-cards:basis-full p-cards:p-0 p-cards:text-start";
 const hasValue = (v: ReactNode) => v !== null && v !== undefined && v !== false && v !== "";
 const ACTIONS_KEY = "p-row-actions";
+// The column that holds (stickyFirstColumn). Opaque, in the colour of its row; z-2: above the row controls that scroll under it (z-1).
+// With cards it holds only from 768 px, where the table shows.
+const STICKY = {
+  table: "sticky start-0 z-2 bg-(--p-held,var(--p-bg)) in-data-[state=selected]:bg-surface-2",
+  cards: "md:sticky md:start-0 md:z-2 md:bg-(--p-held,var(--p-bg)) md:in-data-[state=selected]:bg-surface-2",
+};
+// A row has no colour of its own: the cell takes the one of the surface it stands on (a card, a sheet), else of the page.
+const ON_SURFACE = "in-[.bg-raised]:[--p-held:var(--p-raised)] in-[.bg-surface]:[--p-held:var(--p-surface)] in-[.bg-surface-2]:[--p-held:var(--p-surface-2)]";
+const STICKY_HOVER = { table: "in-[tr:hover]:bg-surface-2", cards: "md:in-[tr:hover]:bg-surface-2" };
+
+// The box of a row in a table with `selectBlocked`: one markup in both states, so it keeps the focus when the reason comes or goes.
+function RowBox({ reason, ...props }: ComponentProps<typeof Checkbox> & { reason: string | undefined }) {
+  const id = useId();
+  const [tip, setTip] = useState(false);
+  if (tip && !reason) setTip(false);
+  const off = reason ? blockedProps(id, () => setTip(true)) : undefined;
+  return (
+    // z-1: over a row link; the layer that shows the reason lies over the box inside it.
+    <span className="relative z-1 inline-flex align-middle">
+      <Checkbox
+        {...props}
+        {...(off && {
+          "aria-disabled": true,
+          "aria-describedby": id,
+          onClick: off.onClick,
+          onFocus: () => setTip(true),
+          onBlur: () => setTip(false),
+          className: cn(props.className, "cursor-not-allowed [&>[role=checkbox]]:cursor-not-allowed [&>[role=checkbox]]:opacity-50"),
+        })}
+      />
+      {off && (
+        <>
+          {/* hidden, not sr-only: aria-describedby reads it, and it stays out of the row's text. */}
+          <span id={id} hidden>{reason}</span>
+          <Tooltip content={reason} open={tip} onOpenChange={setTip}>
+            <span aria-hidden="true" className="absolute inset-0 z-2 cursor-not-allowed" onClick={off.onClick} />
+          </Tooltip>
+        </>
+      )}
+    </span>
+  );
+}
 
 /** A table with sorting, row selection, pages, loading and empty states. Client-side by default; server-side with `pageCount`. */
 export function DataTable<Row>({
@@ -145,6 +195,8 @@ export function DataTable<Row>({
   defaultSort,
   onSortChange,
   selectable,
+  selectAll = true,
+  selectBlocked,
   selected,
   defaultSelected,
   onSelectedChange,
@@ -166,6 +218,7 @@ export function DataTable<Row>({
   pageSizeOptions,
   onPageSizeChange,
   stickyHeader,
+  stickyFirstColumn,
   totals,
   groupBy,
   groupHeader,
@@ -232,8 +285,8 @@ export function DataTable<Row>({
     setInnerSelected(ids);
     onSelectedChange?.(ids);
   };
-  // "Select all" acts on the rows on screen (this page).
-  const ids = visible.map(getRowId);
+  // "Select all" acts on the rows on screen (this page) that are not blocked.
+  const ids = (selectBlocked ? visible.filter((row) => !selectBlocked(row)) : visible).map(getRowId);
   const count = ids.filter((id) => chosenSet.has(id)).length;
   const all = count > 0 && count === ids.length ? true : count > 0 ? "indeterminate" : false;
 
@@ -264,6 +317,8 @@ export function DataTable<Row>({
     hasSlots && "p-cards:gap-y-0",
     hasMeta && SLOT_BREAK,
   );
+  const held = stickyFirstColumn && !print && !cardsView ? (cards ? "cards" : "table") : undefined;
+  const hold = (k: number) => k === 0 && held && cn(STICKY[held], ON_SURFACE);
   // As many cards in a row as fit, each at least 18rem (one on a phone). The column minimum is a length, so a wide group
   // or total row cannot make a column, and so every card, wider than the box; those rows take the full row.
   const bodyClass = cn(cards && "p-cards:grid p-cards:grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] p-cards:gap-3 p-cards:[&_tr:last-child]:border");
@@ -319,18 +374,21 @@ export function DataTable<Row>({
       >
         {selectable && (
           <TableCell className={cn(cellY, cards && "p-cards:p-0")}>
-            <Checkbox
-              className="gap-0 align-middle"
-              // Named "Select row" + the title cell, so each checkbox says which row it selects.
-              aria-labelledby={`${uid}s${i} ${uid}${rowLabel ? "n" : "c"}${i}`}
-              label={
-                <span id={`${uid}s${i}`} className="sr-only">
-                  {s.selectRow}
-                </span>
-              }
-              checked={isSelected}
-              onCheckedChange={(v) => select(v === true ? [...chosen, id] : chosen.filter((x) => x !== id))}
-            />
+            {(() => {
+              const box = {
+                className: "gap-0 align-middle",
+                // Named "Select row" + the title cell, so each checkbox says which row it selects.
+                "aria-labelledby": `${uid}s${i} ${uid}${rowLabel ? "n" : "c"}${i}`,
+                label: (
+                  <span id={`${uid}s${i}`} className="sr-only">
+                    {s.selectRow}
+                  </span>
+                ),
+                checked: isSelected,
+                onCheckedChange: (v: boolean | "indeterminate") => select(v === true ? [...chosen, id] : chosen.filter((x) => x !== id)),
+              };
+              return selectBlocked ? <RowBox {...box} reason={isSelected ? undefined : selectBlocked(row)} /> : <Checkbox {...box} />;
+            })()}
           </TableCell>
         )}
         {withActions(
@@ -354,6 +412,9 @@ export function DataTable<Row>({
               </Text>
             ) : null;
             const slot = slotted(k, c);
+            // The link of a row lies over the whole row, but a cell that holds keeps its own link to itself, and lies over
+            // the link of a later column. There a second link, for the pointer only, opens the row.
+            const over = !!held && !!href && (titleAt === 0 ? k > 0 : k === 0);
             const fieldClass = slot === "end" ? SLOT_END : slot === "meta" ? cn(SLOT_META, slotGap) : slot === "block" ? cn(SLOT_BLOCK, slotGap) : cn(CARD_FIELD, hasSlots && "p-cards:order-3", hasSlots && slotGap);
             const cell = (
               <TableCell
@@ -367,6 +428,11 @@ export function DataTable<Row>({
                   cards && (c.hideOnCard || (slot && !hasValue(value) && !note)) && "p-cards:hidden",
                   // No column to line up on a card: the value and its description stand at the end edge; a meta or block slot starts its line.
                   cards && c.align === "end" && slot !== "meta" && slot !== "block" && "p-cards:text-end",
+                  hold(k),
+                  k === 0 && held && href && STICKY_HOVER[held],
+                  // With a selectable table the bar of the row is at the box column.
+                  k === 0 && held && tone === "marked" && !selectable && "p-marked",
+                  over && k > 0 && (cards ? "md:relative" : "relative"),
                 )}
               >
                 {/* A hidden text names the row for the checkbox and the row menu (the cell also holds the link's own name). */}
@@ -389,14 +455,19 @@ export function DataTable<Row>({
                   </>
                 ) : slot ? (
                   <>
-                    {c.cardLabel && <span className="hidden text-fg-3 p-cards:inline">{c.header} </span>}
+                    {c.cardLabel && (
+                      <span className="hidden text-fg-3 p-cards:inline">
+                        {c.header}
+                        {typeof c.header === "string" && c.header.trimEnd().endsWith(":") ? " " : ": "}
+                      </span>
+                    )}
                     {value}
                     {note}
                   </>
                 ) : cards && k !== titleAt ? (
                   <>
                     <span className="hidden text-xs text-fg-3 p-cards:inline">{c.header}</span>
-                    <span>
+                    <span className="p-cards:ms-auto p-cards:min-w-0 p-cards:wrap-anywhere">
                       {value}
                       {note}
                     </span>
@@ -409,6 +480,7 @@ export function DataTable<Row>({
                 ) : (
                   value
                 )}
+                {over && <L href={href!} aria-hidden="true" tabIndex={-1} className={cn("absolute inset-0", cards && "max-md:hidden")} />}
               </TableCell>
             );
             return cell;
@@ -439,16 +511,31 @@ export function DataTable<Row>({
   };
 
   // The total and subtotal rows: values under their columns (hidden columns hide theirs); the first column shows the label unless it has a value.
+  // On cards a total row is a card too, with the header before each value; a column without a value has no line there.
   const totalRow = (values: Partial<Record<string, ReactNode>>, label: string) => (
-    <TableRow className={cn("font-semibold", fullRow)}>
-      {selectable && <TableCell className={cellY} />}
+    <TableRow className={cn("font-semibold", fullRow, cards && cn(CARD_ROW, "p-cards:bg-surface", compact && "p-cards:gap-y-1 p-cards:p-3"))}>
+      {selectable && <TableCell className={cn(cellY, cards && "p-cards:hidden")} />}
       {withActions(
-        columns.map((c, k) => (
-          <TableCell key={c.key} align={c.align} className={cellY}>
-            {values[c.key] ?? (k === 0 ? t(label) : null)}
-          </TableCell>
-        )),
-        () => <TableCell key={ACTIONS_KEY} className={cellY} />,
+        columns.map((c, k) => {
+          const value = values[c.key] ?? (k === 0 ? t(label) : null);
+          return (
+            <TableCell
+              key={c.key}
+              align={c.align}
+              className={cn(cellY, cards && (k === 0 ? "p-cards:basis-full p-cards:p-0" : CARD_FIELD), cards && k > 0 && (c.hideOnCard || !hasValue(value)) && "p-cards:hidden", hold(k))}
+            >
+              {cards && k > 0 ? (
+                <>
+                  <span className="hidden text-xs font-normal text-fg-3 p-cards:inline">{c.header}</span>
+                  <span className="p-cards:ms-auto p-cards:min-w-0 p-cards:wrap-anywhere">{value}</span>
+                </>
+              ) : (
+                value
+              )}
+            </TableCell>
+          );
+        }),
+        () => <TableCell key={ACTIONS_KEY} className={cn(cellY, cards && "p-cards:hidden")} />,
       )}
     </TableRow>
   );
@@ -478,25 +565,27 @@ export function DataTable<Row>({
         caption={caption}
         hideCaption={hideCaption}
         aria-busy={loading || undefined}
-        className={cn(cards && "p-cards:[&>table]:block", print ? "overflow-visible" : stickyHeader && "max-h-[70dvh] overflow-auto")}
+        className={cn(cards && "p-cards:[&>table]:block p-cards:[&>table>caption]:block p-cards:[&>table>tbody+tbody]:mt-3 p-cards:[&>table>tbody+tbody]:border-t-0", print ? "overflow-visible mask-none" : stickyHeader && "max-h-[70dvh] overflow-auto", held && "[--p-edge-first:0px]")}
       >
         {/* z-sticky: above the row controls that sit over a row link (z-1). */}
         <TableHeader className={cn(stickyHeader && !print && "sticky top-0 z-(--p-z-sticky) bg-bg", cards && "p-cards:sr-only") || undefined}>
           <TableRow>
             {selectable && (
               <TableHead wrap={print} className={cn("w-10", headH)}>
-                <Checkbox
-                  className="gap-0 align-middle"
-                  tabIndex={headTab}
-                  label={<span className="sr-only">{s.selectAll}</span>}
-                  checked={all}
-                  disabled={loading || ids.length === 0}
-                  onCheckedChange={(v) => select(v === true ? [...new Set([...chosen, ...ids])] : chosen.filter((id) => !ids.includes(id)))}
-                />
+                {selectAll && (
+                  <Checkbox
+                    className="gap-0 align-middle"
+                    tabIndex={headTab}
+                    label={<span className="sr-only">{s.selectAll}</span>}
+                    checked={all}
+                    disabled={loading || ids.length === 0}
+                    onCheckedChange={(v) => select(v === true ? [...new Set([...chosen, ...ids])] : chosen.filter((id) => !ids.includes(id)))}
+                  />
+                )}
               </TableHead>
             )}
             {withActions(
-              columns.map((c) => {
+              columns.map((c, k) => {
                 const active = order?.key === c.key ? order.direction : undefined;
                 const Icon = active === "asc" ? ArrowUp : active === "desc" ? ArrowDown : ChevronsUpDown;
                 return (
@@ -504,7 +593,7 @@ export function DataTable<Row>({
                     key={c.key}
                     align={c.align}
                     wrap={print}
-                    className={headH}
+                    className={cn(headH, hold(k)) || undefined}
                     style={c.width ? { width: c.width } : undefined}
                     aria-sort={active === "asc" ? "ascending" : active === "desc" ? "descending" : undefined}
                   >
@@ -566,7 +655,7 @@ export function DataTable<Row>({
             )}
           </TableBody>
         )}
-        {totals && <tfoot className="border-t border-line-strong [&_tr]:border-0">{totalRow(totals, s.total)}</tfoot>}
+        {totals && <tfoot className={cn("border-t border-line-strong [&_tr]:border-0", cards && "p-cards:mt-3 p-cards:block p-cards:border-0 p-cards:[&_tr]:border")}>{totalRow(totals, s.total)}</tfoot>}
       </Table>
       <LiveRegion>{loading && s.loading}</LiveRegion>
       {(selectable || pages > 1 || pageSizeOptions) && (

@@ -11,6 +11,11 @@ import { EmptyState } from "./feedback";
 import { MoneyInput } from "./special-inputs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";
 
+const FIRST = "@max-[30rem]:p-0 @max-[30rem]:font-medium";
+const FIELD = "@max-[30rem]:flex @max-[30rem]:flex-wrap @max-[30rem]:items-center @max-[30rem]:justify-between @max-[30rem]:gap-x-3 @max-[30rem]:p-0";
+const LABEL = "hidden text-xs text-fg-3 @max-[30rem]:inline";
+const VALUE = "@max-[30rem]:ms-auto @max-[30rem]:min-w-0 @max-[30rem]:wrap-anywhere";
+
 export type AllocationTableColumn<Row> = Pick<DataTableColumn<Row>, "key" | "header" | "cell" | "align" | "width">;
 
 /**
@@ -62,9 +67,9 @@ export function AllocationTable<Row extends { id: string; open: string }>({
   const cell = (c: AllocationTableColumn<Row>, row: Row) => (c.cell ? c.cell(row) : ((row as Record<string, unknown>)[c.key] as ReactNode));
 
   return (
-    <div className="grid gap-4">
-      <Table caption={caption}>
-        <TableHeader>
+    <div className="@container grid gap-4">
+      <Table caption={caption} className="@max-[30rem]:[&>table]:block @max-[30rem]:[&>table>caption]:block">
+        <TableHeader className="@max-[30rem]:sr-only">
           <TableRow>
             {columns.map((c) => (
               <TableHead key={c.key} align={c.align} style={c.width ? { width: c.width } : undefined}>
@@ -75,7 +80,7 @@ export function AllocationTable<Row extends { id: string; open: string }>({
             <TableHead align="end">{amountWord}</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
+        <TableBody className="@max-[30rem]:grid @max-[30rem]:gap-3 @max-[30rem]:[&_tr:last-child]:border">
           {rows.length === 0 ? (
             <TableRow>
               <TableCell colSpan={columns.length + 2}>{empty ?? <EmptyState variant="plain" title={t(s.noResults)} />}</TableCell>
@@ -84,21 +89,23 @@ export function AllocationTable<Row extends { id: string; open: string }>({
             rows.map((row, i) => {
               const text = value[row.id] ?? "";
               return (
-                <TableRow key={row.id}>
+                <TableRow key={row.id} className="@max-[30rem]:grid @max-[30rem]:gap-2 @max-[30rem]:rounded-card @max-[30rem]:border @max-[30rem]:border-line @max-[30rem]:p-4">
                   {columns.map((c, k) => (
-                    <TableCell key={c.key} align={c.align}>
-                      {k === 0 ? <span id={`${uid}c${i}`}>{cell(c, row)}</span> : cell(c, row)}
+                    <TableCell key={c.key} align={c.align} className={k === 0 ? FIRST : FIELD}>
+                      {k > 0 && <span className={LABEL}>{c.header}</span>}
+                      {k === 0 ? <span id={`${uid}c${i}`}>{cell(c, row)}</span> : <span className={VALUE}>{cell(c, row)}</span>}
                     </TableCell>
                   ))}
-                  <TableCell align="end">
+                  <TableCell align="end" className={FIELD}>
+                    <span className={LABEL}>{openLabel ?? t(s.allocation.open)}</span>
                     <Money amount={Number(row.open)} decimals={2} />
                   </TableCell>
-                  <TableCell align="end">
-                    <span id={`${uid}t${i}`} className="sr-only">
+                  <TableCell align="end" className={FIELD}>
+                    <span id={`${uid}t${i}`} className="sr-only @max-[30rem]:not-sr-only @max-[30rem]:text-xs @max-[30rem]:text-fg-3">
                       {amountWord}
                     </span>
                     <MoneyInput
-                      className="rtl:[&_input]:text-right"
+                      className="@max-[30rem]:max-w-48 @max-[30rem]:flex-1 rtl:[&_input]:text-right"
                       value={text}
                       onValueChange={(next) => onValueChange({ ...value, [row.id]: next })}
                       aria-labelledby={`${uid}t${i} ${uid}c${i}`}

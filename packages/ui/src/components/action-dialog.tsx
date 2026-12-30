@@ -4,6 +4,7 @@ import { useId, useRef, useState, type FormEvent, type ReactNode, type RefObject
 import { flushSync } from "react-dom";
 import { X } from "lucide-react";
 import { Dialog as RadixDialog } from "radix-ui";
+import { useBottomBar } from "../lib/bottom-bar";
 import { cn } from "../lib/cn";
 import { useStrings } from "../provider";
 import { toWesternDigits } from "../saudi/digits";
@@ -25,7 +26,7 @@ export type ActionDialogProps = {
   notice?: ReactNode;
   /** Choices and fields. The first one gets the first focus. */
   children?: ReactNode;
-  /** What the action will do, one line each. `null`: the choice is not made yet, `effectsEmpty` shows. */
+  /** What the action will do, one line each. `null`: the choice is not made yet, `effectsEmpty` shows. `[]` without `effectsEmpty`: no "What happens". */
   effects: ReactNode[] | null;
   effectsEmpty?: ReactNode;
   /** What stays as it is, one line each. Shows "What stays" after "What happens". */
@@ -107,10 +108,13 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
   const [why, setWhy] = useState("");
   const [tried, setTried] = useState(false);
   const reasonEl = useRef<HTMLTextAreaElement>(null);
+  const bar = useBottomBar();
   const text = why.trim();
   const refused = !!blocked || (confirmName != null && toWesternDigits(typed).trim() !== toWesternDigits(confirmName)) || (!!reason?.required && !text);
   const shown = effects && effects.length > 0 ? effects : null;
   const reasonMissing = !!reason?.required && !text;
+  // No effect and no text for that: no heading over nothing. The region stays, so a later line is read.
+  const happens = effects === null || effects.length > 0 || effectsEmpty != null;
   // A press on the refused action names the empty required reason and moves the focus to it.
   const showReason = () => {
     if (!reasonMissing) return;
@@ -138,8 +142,8 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
         </div>
         {notice}
         {children != null && <div data-dialog-choices className="grid gap-4">{children}</div>}
-        <section aria-live="polite" className="grid gap-2">
-          <h3 className="label text-fg-3">{s.whatHappens}</h3>
+        <section aria-live="polite" className={cn("grid gap-2", !happens && "sr-only")}>
+          {happens && <h3 className="label text-fg-3">{s.whatHappens}</h3>}
           {shown ? (
             <ul className="grid list-disc gap-1 ps-5 text-sm text-fg-2">
               {shown.map((x, i) => (
@@ -171,7 +175,7 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
           </Field>
         )}
       </div>
-      <div className="sticky bottom-0 grid gap-3 border-t border-line bg-raised px-6 py-4 md:px-8">
+      <div ref={bar} className="sticky bottom-0 grid gap-3 border-t border-line bg-raised px-6 py-4 md:px-8">
         <BlockedStatus id={reasonId}>{blocked && !pending ? blocked : undefined}</BlockedStatus>
         <div className="flex flex-wrap justify-end gap-2 max-md:flex-col-reverse *:max-md:w-full">
           <Button variant="secondary" data-dialog-cancel disabled={pending} onClick={() => onOpenChange(false)}>

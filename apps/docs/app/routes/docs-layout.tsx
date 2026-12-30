@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from "react";
-import { Menu, Moon, Sun } from "lucide-react";
+import { Languages, Menu, Moon, Sun } from "lucide-react";
 import { Link, Outlet, redirect, useLocation, useParams, useRouteLoaderData } from "react-router";
 import { Badge, Button, cn, LangSwitch, Logo, PercentProvider, Sheet, SkipLink, Toaster, Tooltip, type Lang } from "@percentsa/ui";
 import type { Route } from "./+types/docs-layout";
@@ -86,11 +86,12 @@ export default function DocsLayout() {
   const lang = useParams().lang as Lang;
   const { pathname, search } = useLocation();
   const other = lang === "ar" ? "en" : "ar";
+  const otherHref = pathname.replace(/^\/(en|ar)/, `/${other}`) + search;
   const [menu, setMenu] = useState(false);
   return (
     <PercentProvider lang={lang} link={RouterLink} location={pathname + search}>
       <SkipLink />
-      <header className="sticky top-0 z-(--p-z-header) flex h-16 items-center justify-between gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur-md md:px-8">
+      <header className="sticky top-0 z-(--p-z-header) flex h-16 items-center justify-between gap-3 border-b border-line bg-bg/90 px-4 backdrop-blur-md max-[360px]:px-3 md:px-8">
         <Link to={`/${lang}`} viewTransition className="flex items-center gap-3" aria-label={COPY.title[lang]}>
           <Logo version={lang === "ar" ? "icon-ar" : "icon-en"} />
           <Badge variant="outline" className="hidden sm:inline-flex">
@@ -99,7 +100,13 @@ export default function DocsLayout() {
         </Link>
         <div className="flex items-center gap-2">
           <ThemeSwitch lang={lang} />
-          <LangSwitch href={pathname.replace(/^\/(en|ar)/, `/${other}`) + search} />
+          <LangSwitch href={otherHref} className="max-[360px]:hidden" />
+          {/* Under 360 px the name of the language does not fit beside the logo: an icon that has the name. */}
+          <Button asChild variant="secondary" iconOnly aria-label={other === "ar" ? "العربية" : "English"} className="min-[360px]:hidden">
+            <RouterLink href={otherHref} lang={other} hrefLang={other}>
+              <Languages aria-hidden />
+            </RouterLink>
+          </Button>
           <Sheet
             open={menu}
             onOpenChange={setMenu}
