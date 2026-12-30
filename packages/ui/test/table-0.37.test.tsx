@@ -32,3 +32,15 @@ describe("Table edges", () => {
     expect(box(el).classList.contains("mask-none")).toBe(true);
   });
 });
+
+describe("Table groups", () => {
+  test("a line separates two groups of rows, not two groups of cards", async () => {
+    const el = await mount(
+      <DataTable caption="c" rows={[{ id: "1" }]} getRowId={(r) => r.id} columns={[{ key: "id", header: "Id" }]} cards groupBy={(r) => r.id} />,
+    );
+    const table = el.querySelector("table")!;
+    expect(table.classList.contains("[&>tbody+tbody]:border-t")).toBe(true);
+    expect(table.classList.contains("[&>tbody+tbody]:border-line")).toBe(true);
+    expect(box(el).classList.contains("p-cards:[&>table>tbody+tbody]:border-t-0")).toBe(true);
+  });
+});

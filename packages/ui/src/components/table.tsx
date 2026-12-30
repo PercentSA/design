@@ -35,7 +35,7 @@ export function Table({
       tabIndex={caption && scrolls ? 0 : undefined}
       className={cn("p-edges relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg", className)}
     >
-      <table className="w-full border-collapse text-sm" {...rest}>
+      <table className="w-full border-collapse text-sm [&>tbody+tbody]:border-t [&>tbody+tbody]:border-line" {...rest}>
         {caption && (
           <caption id={id} className={hideCaption ? "sr-only" : "pb-3 text-start font-medium text-fg"}>
             {caption}
