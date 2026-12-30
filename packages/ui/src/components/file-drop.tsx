@@ -10,11 +10,13 @@ import { acceptsFile, formatFileSize } from "../lib/files";
 /**
  * Drop zone around a real file input, so the form posts the files (use encType="multipart/form-data").
  * Files that are too large or of the wrong type are refused with a message.
+ * `capture` makes a phone open its camera ("environment": the back one) in place of the file list; use it with `accept="image/*"`.
  */
 export function FileDrop({
   name,
   accept,
   multiple,
+  capture,
   maxSizeMb = 10,
   onFilesChange,
   className,
@@ -23,6 +25,7 @@ export function FileDrop({
   name?: string;
   accept?: string;
   multiple?: boolean;
+  capture?: "user" | "environment";
   maxSizeMb?: number;
   onFilesChange?: (files: File[]) => void;
   className?: string;
@@ -89,14 +92,15 @@ export function FileDrop({
         )}
       >
         <Upload aria-hidden className="size-5 text-fg-2" />
-        <span className="text-sm text-fg">{t(s.dropFiles)}</span>
-        <span className="text-xs text-fg-3">{t(s.fileLimit(maxSizeMb))}</span>
+        <span className="text-sm text-fg">{t(multiple ? s.dropFiles : s.dropFile)}</span>
+        <span className="text-xs text-fg-3">{t(s.fileLimit(maxSizeMb, !multiple))}</span>
         <input
           ref={input}
           type="file"
           name={name}
           accept={accept}
           multiple={multiple}
+          capture={capture}
           className="sr-only"
           onChange={(e) => take(e.target.files)}
           {...field}

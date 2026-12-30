@@ -68,7 +68,7 @@ export function TimeInput({
           max={h23 ? 23 : 12}
           format={h23 ? pad : undefined}
           disabled={disabled}
-          className="w-30"
+          className="w-[calc(var(--p-control-h-xs)*2+3.5rem)]"
           onValueChange={(h) => {
             if (h23) {
               if (h != null && Number.isInteger(h) && h >= 0 && h <= 23) onValueChange(`${pad(h)}:${pad(minute24 ?? 0)}`);
@@ -95,7 +95,7 @@ export function TimeInput({
           step={minuteStep}
           format={pad}
           disabled={disabled}
-          className="w-30"
+          className="w-[calc(var(--p-control-h-xs)*2+3.5rem)]"
           onValueChange={(m) => {
             if (m == null || !Number.isInteger(m) || m < 0 || m > 59) return;
             if (h23) onValueChange(`${pad(hour24 ?? 0)}:${pad(m)}`);

@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "../lib/cn";
-import { useStrings, useText } from "../provider";
+import { useDir, useStrings, useText } from "../provider";
 import { searchKey } from "../saudi/normalize";
 import { FieldList } from "./field-list";
 import { Input } from "./inputs";
@@ -15,6 +15,8 @@ export type ComboboxOption = {
   disabled?: boolean;
   /** A muted second line under the label. The local filter searches it too; the input, `valueLabel` and `onCreate` use the label only. */
   description?: string;
+  /** Words that find the option and do not show (the name in the other language). The local filter searches them. */
+  keywords?: string[];
 };
 
 /**
@@ -23,6 +25,7 @@ export type ComboboxOption = {
  * popover layer: it is not clipped by its parents, and Escape inside a dialog closes only the list.
  * Server search: `onQueryChange` gets each typed query and `options` are its results, shown as given
  * (the app debounces). `onLoadMore` with `hasMore` loads more rows on scroll. `limit` shows the first matches only; `onCreate` adds an "Add" option last.
+ * Tab after a typed text takes the marked row (never the "Add" row) and moves on.
  */
 export function Combobox({
   options,
@@ -67,6 +70,7 @@ export function Combobox({
   const s = useStrings();
   const t = useText();
   const listId = useId();
+  const rtl = useDir() === "rtl";
   const anchor = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -75,11 +79,13 @@ export function Combobox({
   const [chosen, setChosen] = useState<ComboboxOption | null>(null);
   const label = options.find((o) => o.value === value)?.label ?? (onQueryChange && chosen?.value === value ? chosen.label : valueLabel) ?? "";
   const key = searchKey(query);
-  const matches = key && !onQueryChange ? options.filter((o) => searchKey(o.label).includes(key) || (o.description !== undefined && searchKey(o.description).includes(key))) : options;
+  const matches = key && !onQueryChange ? options.filter((o) => [o.label, o.description ?? "", ...(o.keywords ?? [])].some((word) => searchKey(word).includes(key))) : options;
   const shown = limit === undefined ? matches : matches.slice(0, limit);
   const create = onCreate && key && !loading && !options.some((o) => searchKey(o.label) === key) ? query.trim() : null;
   // Rows the arrows reach: the shown options, then the Add option.
   const count = shown.length + (create ? 1 : 0);
+  // The chosen name takes its own direction, so it is cut at its end. It stays on the side of the page (as in Select).
+  const named = !open && label !== "";
   // Rows that load: rows cut by `limit` are not asked for.
   const more = !!hasMore && matches.length === shown.length;
   // The Add row stays highlighted when a page comes in above it. From 0 rows the highlight is the first match.
@@ -158,7 +164,8 @@ export function Combobox({
       <div ref={anchor} className={cn("relative", className)}>
         <Input
           {...props}
-          className={size === "sm" ? "h-(--p-control-h-sm)" : undefined}
+          className={cn("[&_input]:text-ellipsis", named && (rtl ? "[&_input]:text-right" : "[&_input]:text-left"), size === "sm" && "h-(--p-control-h-sm)")}
+          dir={named ? "auto" : props.dir}
           role="combobox"
           aria-expanded={open}
           aria-controls={listId}
@@ -190,7 +197,11 @@ export function Combobox({
               close();
             } else if (e.key === "Enter" && open) choose(shown[active]);
             else if (e.key === "Escape" && open) close();
-            else return props.onKeyDown?.(e);
+            else {
+              // Tab takes the marked row of a typed text, and the focus moves on as usual. While a server search loads, the rows are old.
+              if (e.key === "Tab" && open && query && !(loading && onQueryChange)) choose(shown[active]);
+              return props.onKeyDown?.(e);
+            }
             e.preventDefault();
           }}
           end={<ChevronDown aria-hidden className={cn("transition-transform", open && "rotate-180")} />}
