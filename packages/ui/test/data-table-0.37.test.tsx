@@ -113,3 +113,10 @@ describe("DataTable stickyFirstColumn", () => {
     expect(later[0]!.querySelector("a")!.getAttribute("aria-hidden")).toBe("true");
   });
 });
+
+describe("DataTable caption on cards", () => {
+  test("the caption takes the full width over the cards", () => {
+    const region = dom(table({ cards: true })).querySelector('[role="region"]')!;
+    expect(region.classList.contains("p-cards:[&>table>caption]:block")).toBe(true);
+  });
+});
