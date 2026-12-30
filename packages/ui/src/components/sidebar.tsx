@@ -162,7 +162,8 @@ function Group({ L, item, slid, folds, onFold }: { L: LinkComponent | "a"; item:
 }
 
 // Section titles, plain and folding. A button resets its font, so the folding title needs the classes too.
-const SECTION_TITLE = "label";
+// The line has room for the tails of Arabic letters (`label` alone has the height of the font).
+const SECTION_TITLE = "label leading-[1.6]";
 
 function Section({ section, collapsed, slid, folds, onFold }: { section: SidebarSection; collapsed: boolean; slid: boolean; folds: Folds; onFold: OnFold }) {
   const L = useLinkComponent();
@@ -204,7 +205,8 @@ function Section({ section, collapsed, slid, folds, onFold }: { section: Sidebar
   };
   const shut = canFold && !open;
   return (
-    <div className="grid gap-1">
+    // A column of minmax(0, 1fr): a long title is cut, and does not widen the list.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
       {section.title && (
         <h2 id={id} className={cn(SECTION_TITLE, "px-3 pt-2 pb-1", canFold && "px-1", collapsed && "sr-only")}>
           {canFold ? (
@@ -320,7 +322,7 @@ export function Sidebar({
       )}
     >
       {header && <div className="flex min-h-10 shrink-0 items-center overflow-hidden px-1"><SidebarRail.Provider value={rail}>{header}</SidebarRail.Provider></div>}
-      <nav ref={navRef} aria-label={label ?? s.menu} className="relative isolate -mx-3 grid flex-1 content-start gap-4 overflow-x-hidden overflow-y-auto px-3">
+      <nav ref={navRef} aria-label={label ?? s.menu} className="relative isolate -mx-3 grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 overflow-x-hidden overflow-y-auto px-3">
         {mark && <span {...mark} className={cn(mark.className, "rounded-field bg-surface-2")} />}
         {sections.map((section, i) => (
           <Section key={section.id ?? `i${i}`} section={section} collapsed={rail} slid={!!mark} folds={folds} onFold={onFold} />
