@@ -61,7 +61,7 @@ A page sees these without a new prop.
 - [PinPad](https://design.percent.sa/en/components/pin-pad): after a check the focus is on the key grid, not on the last key.
 - [LineItemsEditor](https://design.percent.sa/en/components/line-items-editor): it measures before the first paint, so a narrow screen shows no flash of rows.
 - [WeekGrid](https://design.percent.sa/en/components/week-grid): a read-only zero shows the dash of the totals.
-- [PhoneText](https://design.percent.sa/en/components/phone-text) and `phoneLinks`: a number of another country with its code gets the call and WhatsApp links.
+- [PhoneText](https://design.percent.sa/en/components/phone-text) and `phoneLinks`: a number of another country with its code, and a landline of the Gulf, gets the call and WhatsApp links.
 - Charts: more bottom labels show where their real widths allow it; with large text fewer show, and the side has more room.
 - [ListItem](https://design.percent.sa/en/components/list) with a link: its description and trailing part describe the link.
 - Touch screens: the back link of PageHeader, the remove button of Tag, Switch and “Clear filters” of FilterBar have a press area of 44 px.
