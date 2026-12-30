@@ -36,6 +36,11 @@ describe("Sidebar", () => {
     for (const heading of [nav.querySelector("h2 button")!, nav.querySelectorAll("h2")[1]!]) expect(heading.classList.contains("leading-[1.6]")).toBe(true);
   });
 
+  test("the list fades at the edge that has more to show", async () => {
+    const el = await mount(ui("/a"));
+    expect(el.querySelector("nav")!.classList.contains("p-edges")).toBe(true);
+  });
+
   test("the present row scrolls into the list, with one row of room; the window does not move", async () => {
     rows = { "/a": 0, "/b": 40, "/c": 300, "/d": -60 };
     const window_ = spyOn(window, "scrollTo");

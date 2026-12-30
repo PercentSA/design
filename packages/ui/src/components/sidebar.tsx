@@ -3,6 +3,7 @@
 import { createContext, useContext, useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { cn } from "../lib/cn";
+import { useScrollEdges } from "../lib/scroll-edges";
 import { useSlidingIndicator } from "../lib/sliding-indicator";
 import { useDir, useLinkComponent, useStrings, type LinkComponent } from "../provider";
 import { Badge } from "./feedback";
@@ -315,6 +316,7 @@ export function Sidebar({
   // A long menu scrolls to the present row. The effect waits for the second render: the sections that the browser kept open are open then.
   const current = sections.flatMap((x) => x.items).flatMap((i) => [i, ...(i.children ?? [])]).find((i) => i.current)?.href;
   const [mounted, setMounted] = useState(false);
+  const edges = useScrollEdges<HTMLElement>("y");
   useEffect(() => setMounted(true), []);
   useEffect(() => {
     const nav = navRef.current;
@@ -336,7 +338,7 @@ export function Sidebar({
       )}
     >
       {header && <div className="flex min-h-10 shrink-0 items-center overflow-hidden px-1"><SidebarRail.Provider value={rail}>{header}</SidebarRail.Provider></div>}
-      <nav ref={navRef} aria-label={label ?? s.menu} className="relative isolate -mx-3 grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 overflow-x-hidden overflow-y-auto px-3">
+      <nav ref={(el) => void (navRef.current = edges.current = el)} aria-label={label ?? s.menu} className="p-edges relative isolate -mx-3 grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 overflow-x-hidden overflow-y-auto px-3">
         {mark && <span {...mark} className={cn(mark.className, "rounded-field bg-surface-2")} />}
         {sections.map((section, i) => (
           <Section key={section.id ?? `i${i}`} section={section} collapsed={rail} slid={!!mark} folds={folds} onFold={onFold} />
