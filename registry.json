@@ -101,6 +101,7 @@
       ],
       "registryDependencies": [
         "@percentsa/actions",
+        "@percentsa/bottom-bar",
         "@percentsa/button-class",
         "@percentsa/cn",
         "@percentsa/dialog-parts",
@@ -135,6 +136,7 @@
         "radix-ui@1.8.1"
       ],
       "registryDependencies": [
+        "@percentsa/badge",
         "@percentsa/button-class",
         "@percentsa/cn",
         "@percentsa/overlay-classes",
@@ -367,6 +369,27 @@
       }
     },
     {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "@percentsa/ui: Badge",
+      "registryDependencies": [
+        "@percentsa/cn"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/badge.tsx",
+          "type": "registry:ui",
+          "target": "components/percent/ui/components/badge.tsx"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "Badge"
+        ]
+      }
+    },
+    {
       "name": "brand-mark",
       "type": "registry:lib",
       "title": "MARK_PATH, MARK_W, MARK_H, MARK_STROKE",
@@ -471,7 +494,7 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar, DatePicker, DateRangePicker",
-      "description": "@percentsa/ui: Calendar, DatePicker, DateRangePicker",
+      "description": "@percentsa/ui: shortDate, Calendar, DatePicker, DateRangePicker",
       "dependencies": [
         "lucide-react",
         "radix-ui@1.8.1"
@@ -496,6 +519,7 @@
       ],
       "meta": {
         "exports": [
+          "shortDate",
           "Calendar",
           "DatePicker",
           "DateRangePicker"
@@ -964,6 +988,7 @@
         "@percentsa/inputs",
         "@percentsa/menus",
         "@percentsa/navigation",
+        "@percentsa/overlays",
         "@percentsa/provider",
         "@percentsa/table",
         "@percentsa/text",
@@ -1058,14 +1083,15 @@
     {
       "name": "feedback",
       "type": "registry:ui",
-      "title": "Alert, Badge, Tag, StatusBadge",
-      "description": "@percentsa/ui: Alert, Badge, Tag, StatusBadge, StatusDot, Progress, ProgressRing, Skeleton, EmptyState, NotFound, Forbidden",
+      "title": "Alert, Tag, StatusBadge, StatusDot",
+      "description": "@percentsa/ui: Alert, Tag, StatusBadge, StatusDot, Progress, ProgressRing, Skeleton, EmptyState, NotFound, Forbidden",
       "dependencies": [
         "lucide-react",
         "radix-ui@1.8.1"
       ],
       "registryDependencies": [
         "@percentsa/actions",
+        "@percentsa/badge",
         "@percentsa/brand",
         "@percentsa/button-class",
         "@percentsa/cn",
@@ -1082,7 +1108,6 @@
       "meta": {
         "exports": [
           "Alert",
-          "Badge",
           "Tag",
           "StatusBadge",
           "StatusDot",
@@ -1216,6 +1241,7 @@
       "registryDependencies": [
         "@percentsa/actions",
         "@percentsa/autocomplete",
+        "@percentsa/badge",
         "@percentsa/choices",
         "@percentsa/cn",
         "@percentsa/feedback",
@@ -1263,6 +1289,7 @@
       "title": "FormBar",
       "description": "@percentsa/ui: FormBar",
       "registryDependencies": [
+        "@percentsa/bottom-bar",
         "@percentsa/cn"
       ],
       "files": [
@@ -1285,6 +1312,7 @@
       "description": "@percentsa/ui: FormSheet",
       "registryDependencies": [
         "@percentsa/actions",
+        "@percentsa/bottom-bar",
         "@percentsa/button-class",
         "@percentsa/cn",
         "@percentsa/dialog-parts",
@@ -1361,8 +1389,8 @@
     {
       "name": "inputs",
       "type": "registry:ui",
-      "title": "Input, Textarea, Select, Slider",
-      "description": "@percentsa/ui: Input, Textarea, Select, Slider",
+      "title": "Input, InputBox, Textarea, Select",
+      "description": "@percentsa/ui: Input, InputBox, Textarea, Select, Slider",
       "dependencies": [
         "lucide-react",
         "radix-ui@1.8.1"
@@ -1383,6 +1411,7 @@
       "meta": {
         "exports": [
           "Input",
+          "InputBox",
           "Textarea",
           "Select",
           "Slider"
@@ -1582,9 +1611,9 @@
       "title": "LineItemsTable",
       "description": "@percentsa/ui: LineItemsTable",
       "registryDependencies": [
+        "@percentsa/badge",
         "@percentsa/cn",
         "@percentsa/data-table",
-        "@percentsa/feedback",
         "@percentsa/format-number",
         "@percentsa/menus",
         "@percentsa/provider",
@@ -2143,8 +2172,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
+        "@percentsa/badge",
         "@percentsa/cn",
-        "@percentsa/feedback",
         "@percentsa/menus",
         "@percentsa/provider",
         "@percentsa/sliding-indicator",
@@ -2261,8 +2290,8 @@
         "lucide-react"
       ],
       "registryDependencies": [
+        "@percentsa/badge",
         "@percentsa/cn",
-        "@percentsa/feedback",
         "@percentsa/overlays",
         "@percentsa/provider",
         "@percentsa/sidebar"
@@ -2289,10 +2318,11 @@
         "lucide-react"
       ],
       "registryDependencies": [
+        "@percentsa/badge",
         "@percentsa/cn",
-        "@percentsa/feedback",
         "@percentsa/overlays",
         "@percentsa/provider",
+        "@percentsa/scroll-edges",
         "@percentsa/sliding-indicator"
       ],
       "files": [
@@ -2464,7 +2494,8 @@
       "title": "Table, TableHeader, TableBody, TableRow",
       "description": "@percentsa/ui: Table, TableHeader, TableBody, TableRow, TableHead, TableCell",
       "registryDependencies": [
-        "@percentsa/cn"
+        "@percentsa/cn",
+        "@percentsa/scroll-edges"
       ],
       "files": [
         {
@@ -2735,6 +2766,7 @@
         "radix-ui@1.8.1"
       ],
       "registryDependencies": [
+        "@percentsa/bottom-bar",
         "@percentsa/button-class",
         "@percentsa/cn",
         "@percentsa/provider"
@@ -2786,6 +2818,7 @@
       ],
       "registryDependencies": [
         "@percentsa/button-class",
+        "@percentsa/cn",
         "@percentsa/data-table",
         "@percentsa/feedback",
         "@percentsa/menus",
@@ -2955,6 +2988,25 @@
       }
     },
     {
+      "name": "bottom-bar",
+      "type": "registry:lib",
+      "title": "useBottomBar, useBottomGap",
+      "description": "@percentsa/ui: useBottomBar, useBottomGap",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/bottom-bar.ts",
+          "type": "registry:lib",
+          "target": "components/percent/ui/lib/bottom-bar.ts"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "useBottomBar",
+          "useBottomGap"
+        ]
+      }
+    },
+    {
       "name": "cn",
       "type": "registry:lib",
       "title": "cn",
@@ -3108,6 +3160,24 @@
       "meta": {
         "exports": [
           "paginationRange"
+        ]
+      }
+    },
+    {
+      "name": "scroll-edges",
+      "type": "registry:lib",
+      "title": "useScrollEdges",
+      "description": "@percentsa/ui: useScrollEdges",
+      "files": [
+        {
+          "path": "packages/ui/src/lib/scroll-edges.ts",
+          "type": "registry:lib",
+          "target": "components/percent/ui/lib/scroll-edges.ts"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "useScrollEdges"
         ]
       }
     },
@@ -4173,16 +4243,6 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "Alert: adds @percentsa/feedback.",
-      "registryDependencies": [
-        "@percentsa/feedback"
-      ],
-      "files": []
-    },
-    {
-      "name": "badge",
-      "type": "registry:ui",
-      "title": "Badge",
-      "description": "Badge: adds @percentsa/feedback.",
       "registryDependencies": [
         "@percentsa/feedback"
       ],
