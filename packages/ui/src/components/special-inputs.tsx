@@ -312,6 +312,7 @@ export function QuantityInput({
  * A decimal number as text, for prices and quantities (a `numeric` column): the value is never a `number`, and the app sends it as text.
  * `scale` is the number of decimals (0 to 4); `min` and `max` are texts too and are compared without floats. No minus sign.
  * Arabic and Persian digits and the Arabic decimal mark are accepted; a leading "." gets its 0 and a trailing "." goes on blur.
+ * `start` is a sign or a unit before the number.
  */
 export function DecimalInput({
   value,
@@ -320,7 +321,7 @@ export function DecimalInput({
   min,
   max,
   ...props
-}: Omit<InputProps, "min" | "max" | "inputMode"> & { value: string; onValueChange: (text: string) => void; scale: 0 | 1 | 2 | 3 | 4; min?: string; max?: string }) {
+}: Omit<InputProps, "min" | "max" | "inputMode"> & { value: string; onValueChange: (text: string) => void; scale: 0 | 1 | 2 | 3 | 4; min?: string; max?: string; start?: ReactNode }) {
   const outside = value !== "" && value !== "." && ((min !== undefined && compareDecimal(value, min) < 0) || (max !== undefined && compareDecimal(value, max) > 0));
   const change = useNumberChange(value, { scale }, (raw) => normalizeDecimal(raw, scale));
   return (
@@ -329,6 +330,8 @@ export function DecimalInput({
       dir="ltr"
       inputMode={scale === 0 ? "numeric" : "decimal"}
       autoComplete={props.autoComplete ?? "off"}
+      // With a sign the whole box is left to right, as in MoneyInput: the sign stays before the number in Arabic too.
+      className={cn(props.start && "[direction:ltr]", props.className)}
       aria-invalid={outside ? true : props["aria-invalid"]}
       value={value}
       onChange={(e) => {
