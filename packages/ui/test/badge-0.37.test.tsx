@@ -21,3 +21,17 @@ describe("a badge of a number reads left to right", () => {
   });
 });
 
+describe("wrap", () => {
+  const WRAP = ["h-auto", "min-h-6", "max-w-full", "whitespace-normal"];
+  test("the badge grows with its text", () => {
+    for (const node of [<Badge wrap>Waits for the finance manager</Badge>, <StatusBadge wrap>Waits for the finance manager</StatusBadge>]) {
+      const el = doc(node);
+      for (const c of WRAP) expect(el.classList.contains(c)).toBe(true);
+      expect([el.classList.contains("h-6"), el.classList.contains("whitespace-nowrap"), el.hasAttribute("wrap")]).toEqual([false, false, false]);
+    }
+  });
+  test("without wrap one line of 24 px, as before", () => {
+    const el = doc(<StatusBadge>Paid</StatusBadge>);
+    expect([el.classList.contains("h-6"), el.classList.contains("whitespace-nowrap"), el.classList.contains("h-auto")]).toEqual([true, true, false]);
+  });
+});

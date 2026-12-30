@@ -86,11 +86,21 @@ const BADGE = {
 // A number, also with a sign or a plus ("99+"), keeps its order in Arabic.
 const NUMERIC = /^[+-]?\d+\+?$/;
 
-export const Badge = ({ variant = "subtle", className, children, ...rest }: HTMLAttributes<HTMLSpanElement> & { variant?: keyof typeof BADGE }) => {
+export const Badge = ({
+  variant = "subtle",
+  wrap,
+  className,
+  children,
+  ...rest
+}: HTMLAttributes<HTMLSpanElement> & {
+  variant?: keyof typeof BADGE;
+  /** A long text goes to more lines and the badge grows. Default: one line (in tables). */
+  wrap?: boolean;
+}) => {
   const parts = [children].flat();
   const numeric = parts.every((p) => typeof p === "string" || typeof p === "number") && NUMERIC.test(parts.join(""));
   return (
-    <span className={cn("inline-flex h-6 items-center gap-1.5 rounded-badge px-2.5 text-xs font-label whitespace-nowrap", BADGE[variant], className)} {...rest}>
+    <span className={cn("inline-flex h-6 items-center gap-1.5 rounded-badge px-2.5 text-xs font-label whitespace-nowrap", wrap && "h-auto min-h-6 max-w-full py-0.5 whitespace-normal", BADGE[variant], className)} {...rest}>
       {/* On an inner element: the logical classes of the badge itself (an end position) follow the page. */}
       {numeric ? <span dir="ltr">{children}</span> : children}
     </span>
@@ -125,9 +135,9 @@ const STATUS_DOT: Record<StatusTone, string> = {
 };
 
 /** A status in a badge (Paid, Draft). The colour is on the dot only; the text says the status. */
-export function StatusBadge({ tone = "neutral", children, className }: { tone?: StatusTone; children: ReactNode; className?: string }) {
+export function StatusBadge({ tone = "neutral", wrap, children, className }: { tone?: StatusTone; /** As on `Badge`. */ wrap?: boolean; children: ReactNode; className?: string }) {
   return (
-    <Badge variant="subtle" className={className}>
+    <Badge variant="subtle" wrap={wrap} className={className}>
       <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-dot", STATUS_DOT[tone])} />
       {children}
     </Badge>
