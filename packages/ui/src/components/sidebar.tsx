@@ -3,6 +3,7 @@
 import { createContext, useContext, useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { cn } from "../lib/cn";
+import { useScrollEdges } from "../lib/scroll-edges";
 import { useSlidingIndicator } from "../lib/sliding-indicator";
 import { useDir, useLinkComponent, useStrings, type LinkComponent } from "../provider";
 import { Badge } from "./feedback";
@@ -162,7 +163,8 @@ function Group({ L, item, slid, folds, onFold }: { L: LinkComponent | "a"; item:
 }
 
 // Section titles, plain and folding. A button resets its font, so the folding title needs the classes too.
-const SECTION_TITLE = "label";
+// The line has room for the tails of Arabic letters (`label` alone has the height of the font).
+const SECTION_TITLE = "label leading-[1.6]";
 
 function Section({ section, collapsed, slid, folds, onFold }: { section: SidebarSection; collapsed: boolean; slid: boolean; folds: Folds; onFold: OnFold }) {
   const L = useLinkComponent();
@@ -204,7 +206,8 @@ function Section({ section, collapsed, slid, folds, onFold }: { section: Sidebar
   };
   const shut = canFold && !open;
   return (
-    <div className="grid gap-1">
+    // A column of minmax(0, 1fr): a long title is cut, and does not widen the list.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
       {section.title && (
         <h2 id={id} className={cn(SECTION_TITLE, "px-3 pt-2 pb-1", canFold && "px-1", collapsed && "sr-only")}>
           {canFold ? (
@@ -310,6 +313,21 @@ export function Sidebar({
   const onFold = useCallback<OnFold>((href, open, cur) => setFolds((f) => (f[href]?.open === open && f[href].cur === cur ? f : { ...f, [href]: { open, cur } })), []);
   // After the first measure one background slides to the current item; before it, the item draws its own.
   const [navRef, mark] = useSlidingIndicator<HTMLElement>("aria-current", "page");
+  // A long menu scrolls to the present row. The effect waits for the second render: the sections that the browser kept open are open then.
+  const current = sections.flatMap((x) => x.items).flatMap((i) => [i, ...(i.children ?? [])]).find((i) => i.current)?.href;
+  const [mounted, setMounted] = useState(false);
+  const edges = useScrollEdges<HTMLElement>("y");
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    const nav = navRef.current;
+    const a = nav?.querySelector('[aria-current="page"], [data-has-current]');
+    if (!mounted || !nav || !a) return;
+    const n = nav.getBoundingClientRect();
+    const r = a.getBoundingClientRect();
+    // A row that does not show (a folded section) has no height. Only the list scrolls: scrollIntoView would also scroll the window.
+    // One row of room, so the row is not under the fade of the edge.
+    if (r.height) nav.scrollTop += r.top < n.top ? r.top - n.top - r.height : r.bottom > n.bottom ? r.bottom - n.bottom + r.height : 0;
+  }, [current, rail, mounted, navRef]);
   return (
     <div
       data-collapsed={rail || undefined}
@@ -320,7 +338,7 @@ export function Sidebar({
       )}
     >
       {header && <div className="flex min-h-10 shrink-0 items-center overflow-hidden px-1"><SidebarRail.Provider value={rail}>{header}</SidebarRail.Provider></div>}
-      <nav ref={navRef} aria-label={label ?? s.menu} className="relative isolate -mx-3 grid flex-1 content-start gap-4 overflow-x-hidden overflow-y-auto px-3">
+      <nav ref={(el) => void (navRef.current = edges.current = el)} aria-label={label ?? s.menu} className="p-edges relative isolate -mx-3 grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-4 overflow-x-hidden overflow-y-auto px-3">
         {mark && <span {...mark} className={cn(mark.className, "rounded-field bg-surface-2")} />}
         {sections.map((section, i) => (
           <Section key={section.id ?? `i${i}`} section={section} collapsed={rail} slid={!!mark} folds={folds} onFold={onFold} />

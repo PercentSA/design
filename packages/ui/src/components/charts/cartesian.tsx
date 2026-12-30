@@ -48,9 +48,13 @@ export function Axes({ c }: { c: Cartesian }) {
   const cats = labels.map((l, i) => [band.center(i), l] as const);
   const side = swap ? cats : values;
   const bottom = swap ? values : cats;
-  const gap = Math.abs((bottom[1]?.[0] ?? Infinity) - (bottom[0]?.[0] ?? 0));
-  // Show every k-th bottom label so they never overlap.
-  const every = Math.max(1, Math.ceil((longest(bottom.map(([, t]) => t)) + 8) / gap));
+  const half = bottom.map(([, t]) => longest([t]) / 2);
+  // A label at an edge (the first, the last) moves inside the drawing.
+  const x = bottom.map(([p], i) => Math.min(Math.max(p, half[i]!), c.width - half[i]!));
+  // Show every k-th bottom label so they never overlap: two neighbours need the half of each and 8 px between their middles.
+  const fits = (k: number) => x.every((p, i) => i % k !== 0 || i < k || Math.abs(p - x[i - k]!) >= half[i]! + half[i - k]! + 8);
+  let every = 1;
+  while (every < bottom.length && !fits(every)) every++;
   return (
     <g className="fill-fg-3 text-xs tabular-nums">
       {ticks.map((t) => {
@@ -64,9 +68,9 @@ export function Axes({ c }: { c: Cartesian }) {
         </text>
       ))}
       {bottom.map(
-        ([p, t], i) =>
+        ([, t], i) =>
           i % every === 0 && (
-            <text key={i} x={p} y={box.bottom + 16} textAnchor="middle">
+            <text key={i} x={x[i]} y={box.bottom + 16} textAnchor="middle">
               {isolate(t)}
             </text>
           ),

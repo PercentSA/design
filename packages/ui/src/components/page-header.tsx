@@ -161,7 +161,7 @@ export function PageHeader({
           </nav>
         ) : (
           back?.href && (
-            <L href={back.href} className="inline-flex w-fit items-center gap-1.5 text-sm text-fg-3 transition-colors hover:text-fg">
+            <L href={back.href} className="p-touch inline-flex w-fit items-center gap-1.5 text-sm text-fg-3 transition-colors hover:text-fg">
               <ArrowLeft aria-hidden className="size-4 rtl:-scale-x-100" />
               {back.label}
             </L>

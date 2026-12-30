@@ -50,11 +50,11 @@ export function Alert({
   return (
     <div
       role={tone === "danger" || tone === "warning" ? "alert" : "status"}
-      className={cn("rounded-field border bg-surface p-4 text-sm", fold ? "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 md:flex md:gap-3" : "flex items-start gap-3", t.border, className)}
+      className={cn("rounded-field border bg-surface p-4 text-sm", fold ? "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 md:flex md:flex-wrap md:gap-3" : "flex flex-wrap items-start gap-3", t.border, className)}
     >
       {mark}
       {/* On a phone the text column dissolves: the title row holds the icon, the title and the button; the opened body and the action take the full width below it. */}
-      <div className={cn("flex-1", fold ? "max-md:contents md:grid md:gap-1" : "grid gap-1")}>
+      <div className={cn("min-w-[min(12rem,calc(100%-1.75rem))] flex-1", fold ? "max-md:contents md:grid md:gap-1" : "grid gap-1")}>
         {/* Without an icon the title also takes the icon's column of the folded grid. */}
         <p className={cn("font-medium text-fg", fold && !mark && "max-md:col-span-2")}>{title}</p>
         {children && (
@@ -69,7 +69,7 @@ export function Alert({
         </Button>
       )}
       {action && (
-        <div id={children ? undefined : bodyId} className={cn("shrink-0", fold && "max-md:col-span-3", hidden)}>
+        <div id={children ? undefined : bodyId} className={cn("max-w-full shrink-0", fold && "max-md:col-span-3", hidden)}>
           {action}
         </div>
       )}
@@ -83,19 +83,39 @@ const BADGE = {
   outline: "border border-line-strong text-fg-2",
 } as const;
 
-export const Badge = ({ variant = "subtle", className, ...rest }: HTMLAttributes<HTMLSpanElement> & { variant?: keyof typeof BADGE }) => (
-  <span className={cn("inline-flex h-6 items-center gap-1.5 rounded-badge px-2.5 text-xs font-label whitespace-nowrap", BADGE[variant], className)} {...rest} />
-);
+// A number, also with a sign or a plus ("99+"), keeps its order in Arabic.
+const NUMERIC = /^[+-]?\d+\+?$/;
+
+export const Badge = ({
+  variant = "subtle",
+  wrap,
+  className,
+  children,
+  ...rest
+}: HTMLAttributes<HTMLSpanElement> & {
+  variant?: keyof typeof BADGE;
+  /** A long text goes to more lines and the badge grows. Default: one line (in tables). */
+  wrap?: boolean;
+}) => {
+  const parts = [children].flat();
+  const numeric = parts.every((p) => typeof p === "string" || typeof p === "number") && NUMERIC.test(parts.join(""));
+  return (
+    <span className={cn("inline-flex h-6 items-center gap-1.5 rounded-badge px-2.5 text-xs font-label whitespace-nowrap", wrap && "h-auto min-h-6 max-w-full rounded-[min(var(--p-radius-badge,999px),0.75rem)] py-0.5 whitespace-normal", BADGE[variant], className)} {...rest}>
+      {/* On an inner element: the logical classes of the badge itself (an end position) follow the page. */}
+      {numeric ? <span dir="ltr">{children}</span> : children}
+    </span>
+  );
+};
 
 /** A label that can be removed (filters, chosen items). */
 // The remove button's focus ring has no offset: with the usual one it reaches past the gap and covers a short label.
 export function Tag({ children, onRemove, className }: { children: string; onRemove?: () => void; className?: string }) {
   const s = useStrings();
   return (
-    <span className={cn("inline-flex h-8 items-center gap-1 rounded-badge border border-line-strong ps-3 text-sm text-fg-2", onRemove ? "pe-1" : "pe-3", className)}>
-      {children}
+    <span className={cn("inline-flex min-h-8 max-w-full items-center gap-1 rounded-[min(var(--p-radius-badge,999px),1rem)] border border-line-strong py-0.5 ps-3 text-sm text-fg-2", onRemove ? "pe-1" : "pe-3", className)}>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label={s.remove(children)} className="ms-1 grid size-6 place-items-center rounded-badge text-fg-3 hover:bg-surface-2 hover:text-fg focus-visible:outline-offset-0">
+        <button type="button" onClick={onRemove} aria-label={s.remove(children)} className="p-touch ms-1 grid size-6 shrink-0 place-items-center rounded-badge text-fg-3 hover:bg-surface-2 hover:text-fg focus-visible:outline-offset-0">
           <X aria-hidden className="size-3.5" />
         </button>
       )}
@@ -115,9 +135,9 @@ const STATUS_DOT: Record<StatusTone, string> = {
 };
 
 /** A status in a badge (Paid, Draft). The colour is on the dot only; the text says the status. */
-export function StatusBadge({ tone = "neutral", children, className }: { tone?: StatusTone; children: ReactNode; className?: string }) {
+export function StatusBadge({ tone = "neutral", wrap, children, className }: { tone?: StatusTone; /** As on `Badge`. */ wrap?: boolean; children: ReactNode; className?: string }) {
   return (
-    <Badge variant="subtle" className={className}>
+    <Badge variant="subtle" wrap={wrap} className={className}>
       <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-dot", STATUS_DOT[tone])} />
       {children}
     </Badge>
