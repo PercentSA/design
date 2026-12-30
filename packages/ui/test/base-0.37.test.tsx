@@ -15,7 +15,7 @@ describe("strings", () => {
 
   test("one file, a day and a week have their words", () => {
     expect([STRINGS.en.dropFile, STRINGS.en.day, STRINGS.en.weekPeriod]).toEqual(["Drop a file here or choose one", "Day", "Week"]);
-    expect([STRINGS.ar.dropFile, STRINGS.ar.day, STRINGS.ar.weekPeriod]).toEqual(["أفلت ملفا هنا أو اختره", "يوم", "أسبوع"]);
+    expect([STRINGS.ar.dropFile, STRINGS.ar.day, STRINGS.ar.weekPeriod]).toEqual(["أفلت ملفًا هنا أو اختره", "يوم", "أسبوع"]);
   });
 });
 

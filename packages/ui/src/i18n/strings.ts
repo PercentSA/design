@@ -403,7 +403,7 @@ const ar: Strings = {
   tagRemoved: (value) => `حُذف ${value}`,
   chooseFile: "اختر ملفًا",
   dropFiles: "أفلت الملفات هنا أو اخترها",
-  dropFile: "أفلت ملفا هنا أو اختره",
+  dropFile: "أفلت ملفًا هنا أو اختره",
   fileLimit: (maxMb, single) => `حتى ${sizeText(maxMb, "ميغابايت", "كيلوبايت")}${single ? "" : " لكل ملف"}`,
   country: "رمز الدولة",
   countries: { SA: "السعودية", AE: "الإمارات", QA: "قطر", KW: "الكويت", BH: "البحرين", OM: "عمان" },
