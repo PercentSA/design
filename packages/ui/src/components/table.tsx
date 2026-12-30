@@ -2,6 +2,7 @@
 
 import { useId, type HTMLAttributes, type ReactNode, type TableHTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes } from "react";
 import { cn } from "../lib/cn";
+import { useScrollEdges } from "../lib/scroll-edges";
 
 // `edge` is the end edge in both languages (buttons, badges, icons). `end` holds numbers. Digits run left to right in both languages, so in Arabic too they end on the right: the last digits stand under each other.
 const ALIGN = { start: "text-start", end: "text-end rtl:text-right", edge: "text-end", center: "text-center" } as const;
@@ -23,14 +24,16 @@ export function Table({
   scrolls?: boolean;
 }) {
   const id = useId();
+  const edges = useScrollEdges<HTMLDivElement>("x");
   return (
     // relative: holds the visually hidden caption (absolute) inside the scroll container.
     // A named, focusable region: keyboard users can scroll a wide table with the arrow keys.
     <div
+      ref={edges}
       role={caption ? "region" : undefined}
       aria-labelledby={caption ? id : undefined}
       tabIndex={caption && scrolls ? 0 : undefined}
-      className={cn("relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg", className)}
+      className={cn("p-edges relative w-full overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fg", className)}
     >
       <table className="w-full border-collapse text-sm" {...rest}>
         {caption && (

@@ -493,7 +493,7 @@ export function DataTable<Row>({
         caption={caption}
         hideCaption={hideCaption}
         aria-busy={loading || undefined}
-        className={cn(cards && "p-cards:[&>table]:block p-cards:[&>table>tbody+tbody]:mt-3", print ? "overflow-visible" : stickyHeader && "max-h-[70dvh] overflow-auto")}
+        className={cn(cards && "p-cards:[&>table]:block p-cards:[&>table>tbody+tbody]:mt-3", print ? "overflow-visible mask-none" : stickyHeader && "max-h-[70dvh] overflow-auto")}
       >
         {/* z-sticky: above the row controls that sit over a row link (z-1). */}
         <TableHeader className={cn(stickyHeader && !print && "sticky top-0 z-(--p-z-sticky) bg-bg", cards && "p-cards:sr-only") || undefined}>
