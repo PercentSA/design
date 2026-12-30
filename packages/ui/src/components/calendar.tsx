@@ -37,7 +37,7 @@ const monthIndex = (v: MonthView) => v.year * 12 + v.month - 1;
 const SMALL_FIELD = "h-(--p-control-h-sm) text-button-md text-control-fg";
 
 /** "28/09/2026", the form of a date field that is too narrow for the long date. */
-const shortDate = (p: PlainDate, calendar: CalendarKind) => {
+export const shortDate = (p: PlainDate, calendar: CalendarKind) => {
   const { year, month, day } = partsOf(p, calendar);
   return [day, month, year].map((n) => String(n).padStart(2, "0")).join("/");
 };
