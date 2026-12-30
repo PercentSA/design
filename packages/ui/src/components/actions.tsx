@@ -20,16 +20,18 @@ type ButtonProps = Omit<ComponentProps<"button">, "aria-label"> & {
   asChild?: boolean;
   /** Why the button does nothing now. The button stays visible and focusable and refuses the press; the reason shows on hover, focus and tap. Ignored with `asChild`. */
   blocked?: ReactNode;
+  /** A long label goes to more lines and the button grows from the height of its size. Default: one line (buttons in tables). */
+  wrap?: boolean;
 } & ({ iconOnly?: false; "aria-label"?: string } | { iconOnly: true; "aria-label": string });
 
-export function Button({ variant, size, loading, asChild, blocked, iconOnly, className, children, disabled, type = "button", ...rest }: ButtonProps) {
+export function Button({ variant, size, loading, asChild, blocked, wrap, iconOnly, className, children, disabled, type = "button", ...rest }: ButtonProps) {
   const container = usePortalContainer();
   const s = useStrings();
   const reasonId = useId();
   const [tip, setTip] = useState(false);
   // A freed button forgets the open reason, so that it does not open by itself at the next block.
   if (tip && !blocked) setTip(false);
-  if (asChild) return <Slot.Root className={cn(buttonClass(variant, size, iconOnly), className)} {...rest}>{children}</Slot.Root>;
+  if (asChild) return <Slot.Root className={cn(buttonClass(variant, size, iconOnly, wrap), className)} {...rest}>{children}</Slot.Root>;
   const off = blocked ? blockedProps(reasonId, () => setTip(true)) : undefined;
   const busy = loading && !off;
   // One <button> in every state, so it keeps the focus when `blocked`, `loading` or `disabled` change.
@@ -40,7 +42,7 @@ export function Button({ variant, size, loading, asChild, blocked, iconOnly, cla
       // Loading: aria-disabled, not disabled, so the button keeps focus and its name; clicks do nothing.
       aria-disabled={busy || undefined}
       aria-busy={busy || undefined}
-      className={cn(buttonClass(variant, size, iconOnly), busy && "cursor-progress", off?.className, className)}
+      className={cn(buttonClass(variant, size, iconOnly, wrap), busy && "cursor-progress", off?.className, className)}
       {...rest}
       {...(off && {
         "aria-disabled": true,

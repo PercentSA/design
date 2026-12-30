@@ -24,12 +24,17 @@ const LINK_SIZE = { sm: "text-button-sm", md: "text-button-md", lg: "text-button
 export type ButtonVariant = keyof typeof VARIANT;
 export type ButtonSize = keyof typeof SIZE;
 
-export const buttonClass = (variant: ButtonVariant = "primary", size: ButtonSize = "md", iconOnly = false) =>
+// With wrap, the height of the size is the least height.
+const WRAP_SIZE = { sm: "min-h-(--p-control-h-xs)", md: "min-h-(--p-control-h-sm)", lg: "min-h-(--p-control-h)", xl: "min-h-16" } as const;
+
+/** `wrap`: a long label goes to more lines. Not for `iconOnly`. */
+export const buttonClass = (variant: ButtonVariant = "primary", size: ButtonSize = "md", iconOnly = false, wrap = false) =>
   cn(
     "relative inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-medium whitespace-nowrap transition-colors",
     "disabled:pointer-events-none disabled:opacity-50 [&_:where(svg:not([data-riyal]))]:size-4 [&_svg]:shrink-0",
     VARIANT[variant],
     variant === "link" ? cn("h-auto p-0", LINK_SIZE[size]) : iconOnly ? cn(ICON_SIZE[size], "p-0") : SIZE[size],
+    wrap && !iconOnly && cn("max-w-full shrink text-center whitespace-normal", variant !== "link" && cn("h-auto py-1", WRAP_SIZE[size])),
   );
 
 /**
