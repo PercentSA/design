@@ -8,10 +8,10 @@ import { cn } from "../lib/cn";
 // A disabled row fades its box and label only: the description often says why the choice is blocked.
 const ROW = "group/p-choice inline-flex cursor-pointer items-start gap-3 text-sm text-fg-2 has-disabled:cursor-not-allowed";
 
-function RowText({ id, label, description }: { id: string; label: ReactNode; description?: ReactNode }) {
+function RowText({ id, label, description, className }: { id: string; label: ReactNode; description?: ReactNode; className?: string }) {
   return (
     <span className="grid gap-0.5">
-      <span id={`${id}-label`} className="text-fg group-has-disabled/p-choice:opacity-50">{label}</span>
+      <span id={`${id}-label`} className={cn("text-fg group-has-disabled/p-choice:opacity-50", className)}>{label}</span>
       {description && <span id={`${id}-desc`} className="text-fg-3">{description}</span>}
     </span>
   );
@@ -56,15 +56,16 @@ export function Switch({
 }: ComponentProps<typeof RadixSwitch.Root> & { label: ReactNode; description?: ReactNode }) {
   const id = useId();
   return (
-    <label className={cn(ROW, "items-center", className)}>
+    <label className={cn(ROW, !description && "items-center", className)}>
       <RadixSwitch.Root
-        className="inline-flex h-6 w-10 shrink-0 items-center rounded-pill bg-line-strong p-0.5 transition-colors disabled:opacity-50 data-[state=checked]:bg-primary forced-colors:border forced-colors:p-px forced-colors:data-[state=checked]:bg-[Highlight]"
+        className="p-touch inline-flex h-6 w-10 shrink-0 items-center rounded-pill bg-line-strong p-0.5 transition-colors disabled:opacity-50 data-[state=checked]:bg-primary forced-colors:border forced-colors:p-px forced-colors:data-[state=checked]:bg-[Highlight]"
         {...rowAria(id, description, describedBy, props["aria-label"])}
         {...props}
       >
         <RadixSwitch.Thumb className="block size-5 rounded-pill bg-fg transition-transform duration-(--p-duration-fast) data-[state=checked]:translate-x-4 data-[state=checked]:bg-primary-fg rtl:data-[state=checked]:-translate-x-4 forced-colors:bg-[CanvasText] forced-colors:data-[state=checked]:bg-[HighlightText]" />
       </RadixSwitch.Root>
-      <RowText id={id} label={label} description={description} />
+      {/* With a description the row starts at the top: the line of the name is as high as the switch. */}
+      <RowText id={id} label={label} description={description} className={description ? "leading-6" : undefined} />
     </label>
   );
 }
