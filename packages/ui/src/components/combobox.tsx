@@ -15,6 +15,8 @@ export type ComboboxOption = {
   disabled?: boolean;
   /** A muted second line under the label. The local filter searches it too; the input, `valueLabel` and `onCreate` use the label only. */
   description?: string;
+  /** Words that find the option and do not show (the name in the other language). The local filter searches them. */
+  keywords?: string[];
 };
 
 /**
@@ -75,7 +77,7 @@ export function Combobox({
   const [chosen, setChosen] = useState<ComboboxOption | null>(null);
   const label = options.find((o) => o.value === value)?.label ?? (onQueryChange && chosen?.value === value ? chosen.label : valueLabel) ?? "";
   const key = searchKey(query);
-  const matches = key && !onQueryChange ? options.filter((o) => searchKey(o.label).includes(key) || (o.description !== undefined && searchKey(o.description).includes(key))) : options;
+  const matches = key && !onQueryChange ? options.filter((o) => [o.label, o.description ?? "", ...(o.keywords ?? [])].some((word) => searchKey(word).includes(key))) : options;
   const shown = limit === undefined ? matches : matches.slice(0, limit);
   const create = onCreate && key && !loading && !options.some((o) => searchKey(o.label) === key) ? query.trim() : null;
   // Rows the arrows reach: the shown options, then the Add option.
