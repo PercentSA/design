@@ -157,7 +157,7 @@ export function Pagination({
     ));
   return (
     <nav aria-label={s.pagination} className={className}>
-      <ul className="flex items-center gap-1">
+      <ul className="flex flex-wrap items-center justify-end gap-1">
         <li>{edge(page - 1, true)}</li>
         {same ? pages(wide) : [...pages(wide, "max-sm:hidden"), ...pages(narrow, "sm:hidden")]}
         <li>{edge(page + 1, false)}</li>
