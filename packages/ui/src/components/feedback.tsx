@@ -50,11 +50,11 @@ export function Alert({
   return (
     <div
       role={tone === "danger" || tone === "warning" ? "alert" : "status"}
-      className={cn("rounded-field border bg-surface p-4 text-sm", fold ? "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 md:flex md:gap-3" : "flex items-start gap-3", t.border, className)}
+      className={cn("rounded-field border bg-surface p-4 text-sm", fold ? "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 md:flex md:flex-wrap md:gap-3" : "flex flex-wrap items-start gap-3", t.border, className)}
     >
       {mark}
       {/* On a phone the text column dissolves: the title row holds the icon, the title and the button; the opened body and the action take the full width below it. */}
-      <div className={cn("flex-1", fold ? "max-md:contents md:grid md:gap-1" : "grid gap-1")}>
+      <div className={cn("min-w-[min(12rem,calc(100%-1.75rem))] flex-1", fold ? "max-md:contents md:grid md:gap-1" : "grid gap-1")}>
         {/* Without an icon the title also takes the icon's column of the folded grid. */}
         <p className={cn("font-medium text-fg", fold && !mark && "max-md:col-span-2")}>{title}</p>
         {children && (
@@ -69,7 +69,7 @@ export function Alert({
         </Button>
       )}
       {action && (
-        <div id={children ? undefined : bodyId} className={cn("shrink-0", fold && "max-md:col-span-3", hidden)}>
+        <div id={children ? undefined : bodyId} className={cn("max-w-full shrink-0", fold && "max-md:col-span-3", hidden)}>
           {action}
         </div>
       )}
