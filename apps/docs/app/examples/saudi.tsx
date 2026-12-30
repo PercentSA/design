@@ -47,6 +47,8 @@ export function PhoneTextExample() {
     <Stack gap={2}>
       <PhoneText value="0550000999" whatsapp />
       <PhoneText value="+97430000999" style="national" />
+      {/* Another country: with its code. */}
+      <PhoneText value="+44 7700 900123" whatsapp />
       <PhoneText value="12" />
     </Stack>
   );

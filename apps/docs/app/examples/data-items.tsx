@@ -14,11 +14,11 @@ export function StatExample() {
   );
 }
 
-/** Four money tiles in a row: the value size follows the tile width (a container query on the tile), so an amount with decimals fits at 158 px. */
+/** Money tiles: the value size follows the tile width, so an amount with decimals fits. This grid puts the tiles side by side only while each has 9rem, also with large text. */
 export function StatMoneyRowExample() {
   const t = useT();
   return (
-    <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
       <Stat label={t("Collected", "المبالغ المحصلة")} value={<Money amount={123456.78} decimals={2} />} change={{ value: "12.5%", direction: "up" }} hint={t("Yesterday: 98,000.00", "أمس: 98,000.00")} />
       <Stat label={t("Sales", "المبيعات")} value={<Money amount={248910.5} decimals={2} />} change={{ value: "3.0%", direction: "down" }} />
       <Stat label={t("Refunds", "المرتجعات")} value={<Money amount={4120} decimals={2} />} change={{ value: "0.4%", direction: "up", tone: "danger" }} />
@@ -93,11 +93,27 @@ export function TimelineStepsExample() {
   );
 }
 
+/** `size="lg"`: a larger value and more padding, for the main number of a page. */
+export function StatLargeExample() {
+  const t = useT();
+  return (
+    <Stat
+      size="lg"
+      className="w-full max-w-sm"
+      label={t("Money in the accounts today", "المال في الحسابات اليوم")}
+      value={<Money amount={1250000.5} decimals={2} />}
+      hint={t("4 bank accounts and 2 cash boxes", "4 حسابات بنكية وصندوقان")}
+    />
+  );
+}
+
 export function AccordionExample() {
   const t = useT();
   return (
     <Accordion
       className="w-full max-w-xl"
+      // The level of each title heading, 2 to 6.
+      headingLevel={3}
       defaultValue="time"
       items={[
         {
