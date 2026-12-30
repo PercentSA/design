@@ -26,7 +26,7 @@ export type ActionDialogProps = {
   notice?: ReactNode;
   /** Choices and fields. The first one gets the first focus. */
   children?: ReactNode;
-  /** What the action will do, one line each. `null`: the choice is not made yet, `effectsEmpty` shows. */
+  /** What the action will do, one line each. `null`: the choice is not made yet, `effectsEmpty` shows. `[]` without `effectsEmpty`: no "What happens". */
   effects: ReactNode[] | null;
   effectsEmpty?: ReactNode;
   /** What stays as it is, one line each. Shows "What stays" after "What happens". */
@@ -113,6 +113,8 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
   const refused = !!blocked || (confirmName != null && toWesternDigits(typed).trim() !== toWesternDigits(confirmName)) || (!!reason?.required && !text);
   const shown = effects && effects.length > 0 ? effects : null;
   const reasonMissing = !!reason?.required && !text;
+  // No effect and no text for that: no heading over nothing. The region stays, so a later line is read.
+  const happens = effects === null || effects.length > 0 || effectsEmpty != null;
   // A press on the refused action names the empty required reason and moves the focus to it.
   const showReason = () => {
     if (!reasonMissing) return;
@@ -140,8 +142,8 @@ function Body({ title, subject, notice, children, effects, effectsEmpty, stays, 
         </div>
         {notice}
         {children != null && <div data-dialog-choices className="grid gap-4">{children}</div>}
-        <section aria-live="polite" className="grid gap-2">
-          <h3 className="label text-fg-3">{s.whatHappens}</h3>
+        <section aria-live="polite" className={cn("grid gap-2", !happens && "sr-only")}>
+          {happens && <h3 className="label text-fg-3">{s.whatHappens}</h3>}
           {shown ? (
             <ul className="grid list-disc gap-1 ps-5 text-sm text-fg-2">
               {shown.map((x, i) => (
