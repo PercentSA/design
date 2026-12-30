@@ -6,7 +6,7 @@ import { cn } from "../lib/cn";
 import { useScrollEdges } from "../lib/scroll-edges";
 import { useSlidingIndicator } from "../lib/sliding-indicator";
 import { useDir, useLinkComponent, useStrings, type LinkComponent } from "../provider";
-import { Badge } from "./feedback";
+import { Badge } from "./badge";
 import { Tooltip } from "./overlays";
 
 export type SidebarItem = {

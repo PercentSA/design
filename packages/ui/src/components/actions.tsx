@@ -6,7 +6,7 @@ import { Slot, Tooltip as RadixTooltip, Toggle as RadixToggle, ToggleGroup as Ra
 import { cn } from "../lib/cn";
 import { useSlidingIndicator } from "../lib/sliding-indicator";
 import { useLang, useStrings, useText, usePortalContainer } from "../provider";
-import { Badge } from "./feedback";
+import { Badge } from "./badge";
 import { Spinner } from "./spinner";
 import { blockedProps, buttonClass } from "./button-class";
 import { TOOLTIP } from "./overlay-classes";

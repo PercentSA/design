@@ -6,7 +6,7 @@ import { formatNumber } from "../lib/format-number";
 import { useLang, useStrings, useText } from "../provider";
 import { Money } from "../saudi/money";
 import { DataTable, type DataTableColumn } from "./data-table";
-import { Badge } from "./feedback";
+import { Badge } from "./badge";
 import type { MenuItem } from "./menus";
 import { Thumbnail } from "./thumbnail";
 import { TotalsList, type TotalsItem } from "./totals-list";

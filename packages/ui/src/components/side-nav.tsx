@@ -4,7 +4,7 @@ import { useId, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useDir, useLinkComponent } from "../provider";
-import { Badge } from "./feedback";
+import { Badge } from "./badge";
 import { Tooltip } from "./overlays";
 import { RAIL_DOT, RAIL_ITEM_RING } from "./sidebar";
 
