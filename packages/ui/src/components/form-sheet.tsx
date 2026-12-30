@@ -28,6 +28,7 @@ function FormSheetInner({
   size,
   className,
   returnFocusTo,
+  actions,
   children,
 }: {
   title: ReactNode;
@@ -52,6 +53,8 @@ function FormSheetInner({
   className?: string;
   /** Where the focus goes on close. Default: the element that had the focus at open. Use it when the sheet opens after a dialog closed. The element must take the focus (a heading needs `tabIndex={-1}`). Used only without `trigger`. */
   returnFocusTo?: RefObject<HTMLElement | null>;
+  /** More buttons in the footer, between Cancel and Save ("Save and add another"). A `Button` is `type="button"` unless set. */
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   const s = useStrings();
@@ -93,10 +96,11 @@ function FormSheetInner({
           {/* -bottom-6, not bottom-0: a sticky footer stops at the scroller's padding (p-6), and the content would show under it. */}
           <div ref={bar} className="sticky -bottom-6 -mx-6 -mb-6 mt-auto grid gap-3 border-t border-line bg-raised px-6 py-4">
             <BlockedStatus id={reasonId}>{refused && !pending ? blocked : undefined}</BlockedStatus>
-            <div className={cn(bottom ? "flex flex-wrap gap-3 *:grow *:basis-[calc(50%-0.375rem)]" : "flex flex-wrap justify-end gap-2")}>
+            <div className={cn(bottom ? "flex flex-wrap gap-3 *:h-(--p-control-h) *:grow *:basis-[calc(50%-0.375rem)]" : "flex flex-wrap justify-end gap-2")}>
               <Button variant="secondary" size={bottom ? "lg" : undefined} disabled={pending} onClick={() => request(false)}>
                 {cancelLabel ?? s.cancel}
               </Button>
+              {actions}
               <Button
                 type="submit"
                 variant={danger ? "danger" : undefined}
@@ -140,7 +144,7 @@ function AutoSide(props: Props) {
  * submit: close it (`open`, `onOpenChange`) when the save succeeds.
  * `blocked`: why the submit is refused now. It shows above the buttons (announced), and the submit stays visible but disabled;
  * `pending` wins over it. `danger`: the submit is a danger button. `cancelLabel`: the close button's text (default Cancel).
- * `side="auto"`: the end from 768 px, the bottom below. `side="bottom"`: the two buttons fill the footer in two equal columns, large. `size="lg"`: a wider sheet (see Sheet).
+ * `side="auto"`: the end from 768 px, the bottom below. `side="bottom"`: the buttons fill the footer in equal columns, two in a row, large. `size="lg"`: a wider sheet (see Sheet).
  */
 export function FormSheet(props: Props) {
   return props.side === "auto" ? <AutoSide {...props} /> : <FormSheetInner {...props} side={props.side} />;
