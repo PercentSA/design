@@ -7,6 +7,29 @@ useDom();
 
 const ui = (node: React.ReactNode, lang: "en" | "ar" = "en") => mount(<PercentProvider lang={lang}>{node}</PercentProvider>);
 
+describe("Button count", () => {
+  test("a badge from the middle of the icon, not read as part of the name", async () => {
+    const el = await ui(<Button iconOnly aria-label="Notifications, 3 new" count={3}><svg /></Button>, "ar");
+    const badge = el.querySelector("button > span")!;
+    expect(badge.textContent).toBe("3");
+    expect(badge.getAttribute("aria-hidden")).toBe("true");
+    for (const c of ["absolute", "start-1/2", "bottom-1/2", "pointer-events-none"]) expect(badge.classList.contains(c)).toBe(true);
+    // The position is logical, so the badge itself must keep the direction of the page.
+    expect(badge.hasAttribute("dir")).toBe(false);
+    expect(el.querySelector("button")!.hasAttribute("count")).toBe(false);
+  });
+  test("shows only with iconOnly", async () => {
+    const el = await ui(<Button {...({ count: 3 } as object)}>Open</Button>);
+    expect(el.querySelector("button")!.textContent).toBe("Open");
+    expect(el.querySelector("button")!.hasAttribute("count")).toBe(false);
+  });
+  test("a link as an icon button has it too", async () => {
+    const el = await ui(<Button asChild iconOnly aria-label="Notifications, 3 new" count="9+"><a href="#n"><svg /></a></Button>);
+    expect(el.querySelector("a > span")!.textContent).toBe("9+");
+    expect(el.querySelector("a > svg")).not.toBeNull();
+  });
+});
+
 describe("Button wrap", () => {
   const cls = async (props: object) => (await ui(<Button {...props}>Open the settings of the shop</Button>)).querySelector("button")!;
   const WRAP = ["h-auto", "max-w-full", "py-1", "whitespace-normal", "min-h-(--p-control-h-sm)"];

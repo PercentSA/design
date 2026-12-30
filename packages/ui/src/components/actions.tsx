@@ -6,6 +6,7 @@ import { Slot, Tooltip as RadixTooltip, Toggle as RadixToggle, ToggleGroup as Ra
 import { cn } from "../lib/cn";
 import { useSlidingIndicator } from "../lib/sliding-indicator";
 import { useLang, useStrings, useText, usePortalContainer } from "../provider";
+import { Badge } from "./feedback";
 import { Spinner } from "./spinner";
 import { blockedProps, buttonClass } from "./button-class";
 import { TOOLTIP } from "./overlay-classes";
@@ -22,16 +23,36 @@ type ButtonProps = Omit<ComponentProps<"button">, "aria-label"> & {
   blocked?: ReactNode;
   /** A long label goes to more lines and the button grows from the height of its size. Default: one line (buttons in tables). */
   wrap?: boolean;
-} & ({ iconOnly?: false; "aria-label"?: string } | { iconOnly: true; "aria-label": string });
+} & (
+    | { iconOnly?: false; "aria-label"?: string; count?: never }
+    | {
+        iconOnly: true;
+        "aria-label": string;
+        /** A number on the icon, for example new notifications. The `aria-label` must say it: the badge is not read. */
+        count?: number | string;
+      }
+  );
 
-export function Button({ variant, size, loading, asChild, blocked, wrap, iconOnly, className, children, disabled, type = "button", ...rest }: ButtonProps) {
+export function Button({ variant, size, loading, asChild, blocked, wrap, iconOnly, count, className, children, disabled, type = "button", ...rest }: ButtonProps) {
   const container = usePortalContainer();
   const s = useStrings();
   const reasonId = useId();
   const [tip, setTip] = useState(false);
   // A freed button forgets the open reason, so that it does not open by itself at the next block.
   if (tip && !blocked) setTip(false);
-  if (asChild) return <Slot.Root className={cn(buttonClass(variant, size, iconOnly, wrap), className)} {...rest}>{children}</Slot.Root>;
+  // From the middle of the icon to the top end corner, so the icon stays readable with large text.
+  const badge = iconOnly && count !== undefined && (
+    <Badge variant="solid" aria-hidden="true" className="pointer-events-none absolute start-1/2 bottom-1/2 h-4 min-w-4 justify-center px-1 text-[0.625rem]">
+      {count}
+    </Badge>
+  );
+  if (asChild)
+    return (
+      <Slot.Root className={cn(buttonClass(variant, size, iconOnly, wrap), className)} {...rest}>
+        <Slot.Slottable>{children}</Slot.Slottable>
+        {badge}
+      </Slot.Root>
+    );
   const off = blocked ? blockedProps(reasonId, () => setTip(true)) : undefined;
   const busy = loading && !off;
   // One <button> in every state, so it keeps the focus when `blocked`, `loading` or `disabled` change.
@@ -69,6 +90,7 @@ export function Button({ variant, size, loading, asChild, blocked, wrap, iconOnl
       ) : (
         children
       )}
+      {badge}
       {off && (
         <>
           {/* hidden, not sr-only: aria-describedby reads it, and it stays out of the button's name. */}
