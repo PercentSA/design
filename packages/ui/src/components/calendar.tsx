@@ -33,6 +33,14 @@ import { TEXT_BOX } from "./input-classes";
 const NAV_BTN = "grid size-9 shrink-0 place-items-center rounded-control text-control-fg transition-colors hover:bg-surface-2 hover:text-fg [&_:where(svg:not([data-riyal]))]:size-4";
 const LIST = "h-(--p-control-h-sm) px-2.5 text-sm";
 const monthIndex = (v: MonthView) => v.year * 12 + v.month - 1;
+// A field in a toolbar row, as a filter button: its height and its text.
+const SMALL_FIELD = "h-(--p-control-h-sm) text-button-md text-control-fg";
+
+/** "28/09/2026", the form of a date field that is too narrow for the long date. */
+const shortDate = (p: PlainDate, calendar: CalendarKind) => {
+  const { year, month, day } = partsOf(p, calendar);
+  return [day, month, year].map((n) => String(n).padStart(2, "0")).join("/");
+};
 
 type CalendarBase = {
   /** Controlled calendar; leave out to let the person switch with the built-in control. */
@@ -278,7 +286,11 @@ const focusDay = (e: Event) => {
   (e.currentTarget as HTMLElement).querySelector<HTMLElement>('[data-day][tabindex="0"]')?.focus();
 };
 
-/** A field that opens a Calendar. `name` posts the ISO date ("2026-02-18") whatever calendar is shown. */
+/**
+ * A field that opens a Calendar. `name` posts the ISO date ("2026-02-18") whatever calendar is shown.
+ * A field too narrow for the long date shows "28/09/2026"; screen readers still get the long date.
+ * `size="sm"` gives the trigger the height and the text of a button in a toolbar row, as in DateRangePicker.
+ */
 export function DatePicker({
   value,
   onValueChange,
@@ -290,9 +302,12 @@ export function DatePicker({
   weekStart,
   fixedCalendar,
   onClear,
+  size = "md",
   className,
   ...props
 }: Omit<CalendarProps, "calendar" | "onCalendarChange" | "className"> & {
+  /** "sm": the toolbar height (`--p-control-h-sm`, as Button size md). Default "md": the field height. */
+  size?: "sm" | "md";
   name?: string;
   /** Shows a clear button at the end of the field while a date is set. With it, `className` goes on a wrapper around the field (as in DateRangePicker), not on the trigger. */
   onClear?: () => void;
@@ -310,6 +325,7 @@ export function DatePicker({
   // The field label names the trigger and hides its text, so the date is read as its description.
   const labelled = !!useFieldLabelId();
   const clearable = !!(onClear && value);
+  const long = value ? formatDate(fromPlain(value), { lang, calendar }) : "";
   const picker = (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
@@ -317,9 +333,22 @@ export function DatePicker({
         {...trigger}
         aria-describedby={[labelled ? valueId : undefined, trigger["aria-describedby"]].filter(Boolean).join(" ") || undefined}
         aria-required={required || undefined}
-        className={cn(TEXT_BOX, "flex items-center justify-between gap-2 text-start", clearable && "pe-11", !onClear && className)}
+        className={cn(TEXT_BOX, "flex items-center justify-between gap-2 text-start", size === "sm" && SMALL_FIELD, clearable && "pe-11", !onClear && className)}
       >
-        <span id={valueId} className={cn(!value && "text-fg-3")}>{value ? formatDate(fromPlain(value), { lang, calendar }) : (placeholder ?? s.chooseDate)}</span>
+        <span id={valueId} className={cn("grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] overflow-hidden", !value && size !== "sm" && "text-fg-3")}>
+          {value ? (
+            <>
+              {/* A size container has no width of its own: this gives a field that is as wide as its content room for the long date. */}
+              <span aria-hidden data-long={long} className="invisible h-0 min-w-[9.5rem] overflow-hidden whitespace-nowrap before:content-[attr(data-long)]" />
+              <span className="@container min-w-0">
+                <span aria-hidden dir="ltr" data-short={shortDate(value, calendar)} className="hidden truncate rtl:text-right before:content-[attr(data-short)] @max-[9.5rem]:block" />
+                <span className="block truncate @max-[9.5rem]:sr-only">{long}</span>
+              </span>
+            </>
+          ) : (
+            <span className="truncate">{placeholder ?? s.chooseDate}</span>
+          )}
+        </span>
         {!clearable && <CalendarDays aria-hidden className="size-4 shrink-0 text-fg-3" />}
       </Popover.Trigger>
       {name && <input type="hidden" name={name} value={value ?? ""} form={props.form} disabled={props.disabled} />}
@@ -354,7 +383,7 @@ export function DatePicker({
       {clearable && (
         <ClearButton
           label={s.clearDate}
-          size="md"
+          size={size}
           disabled={props.disabled}
           onClick={() => {
             onClear();
@@ -372,7 +401,7 @@ const PRESETS: DateRangePresetId[] = ["today", "yesterday", "thisWeek", "thisMon
  * A field that opens range presets beside a range Calendar. A preset commits and closes. A day commits at once
  * (a range open at one end is a valid filter); the popover closes when both ends are set. The range reads
  * "12/09/2026 – 15/09/2026" left to right in both languages. A clear button shows when a date is set.
- * `size="sm"` gives the trigger the height of a Button and the search field in a toolbar row.
+ * `size="sm"` gives the trigger the height and the text of a Button in a toolbar row.
  */
 export function DateRangePicker({
   value,
@@ -427,9 +456,9 @@ export function DateRangePicker({
           {...trigger}
           aria-describedby={[labelled ? valueId : undefined, trigger["aria-describedby"]].filter(Boolean).join(" ") || undefined}
           aria-required={required || undefined}
-          className={cn(TEXT_BOX, "flex items-center justify-between gap-2 text-start", size === "sm" && "h-(--p-control-h-sm)", set && "pe-11")}
+          className={cn(TEXT_BOX, "flex items-center justify-between gap-2 text-start", size === "sm" && SMALL_FIELD, set && "pe-11")}
         >
-          <span id={valueId} className={cn("truncate", !set && "text-fg-3")}>
+          <span id={valueId} className={cn("truncate", !set && size !== "sm" && "text-fg-3")}>
             {text}
           </span>
           {!set && <CalendarDays aria-hidden className="size-4 shrink-0 text-fg-3" />}
