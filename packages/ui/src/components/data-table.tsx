@@ -439,16 +439,31 @@ export function DataTable<Row>({
   };
 
   // The total and subtotal rows: values under their columns (hidden columns hide theirs); the first column shows the label unless it has a value.
+  // On cards a total row is a card too, with the header before each value; a column without a value has no line there.
   const totalRow = (values: Partial<Record<string, ReactNode>>, label: string) => (
-    <TableRow className={cn("font-semibold", fullRow)}>
-      {selectable && <TableCell className={cellY} />}
+    <TableRow className={cn("font-semibold", fullRow, cards && cn(CARD_ROW, "p-cards:bg-surface", compact && "p-cards:gap-y-1 p-cards:p-3"))}>
+      {selectable && <TableCell className={cn(cellY, cards && "p-cards:hidden")} />}
       {withActions(
-        columns.map((c, k) => (
-          <TableCell key={c.key} align={c.align} className={cellY}>
-            {values[c.key] ?? (k === 0 ? t(label) : null)}
-          </TableCell>
-        )),
-        () => <TableCell key={ACTIONS_KEY} className={cellY} />,
+        columns.map((c, k) => {
+          const value = values[c.key] ?? (k === 0 ? t(label) : null);
+          return (
+            <TableCell
+              key={c.key}
+              align={c.align}
+              className={cn(cellY, cards && (k === 0 ? "p-cards:basis-full p-cards:p-0" : CARD_FIELD), cards && k > 0 && (c.hideOnCard || !hasValue(value)) && "p-cards:hidden")}
+            >
+              {cards && k > 0 ? (
+                <>
+                  <span className="hidden text-xs font-normal text-fg-3 p-cards:inline">{c.header}</span>
+                  <span className="p-cards:ms-auto p-cards:min-w-0 p-cards:wrap-anywhere">{value}</span>
+                </>
+              ) : (
+                value
+              )}
+            </TableCell>
+          );
+        }),
+        () => <TableCell key={ACTIONS_KEY} className={cn(cellY, cards && "p-cards:hidden")} />,
       )}
     </TableRow>
   );
@@ -478,7 +493,7 @@ export function DataTable<Row>({
         caption={caption}
         hideCaption={hideCaption}
         aria-busy={loading || undefined}
-        className={cn(cards && "p-cards:[&>table]:block", print ? "overflow-visible" : stickyHeader && "max-h-[70dvh] overflow-auto")}
+        className={cn(cards && "p-cards:[&>table]:block p-cards:[&>table>tbody+tbody]:mt-3", print ? "overflow-visible" : stickyHeader && "max-h-[70dvh] overflow-auto")}
       >
         {/* z-sticky: above the row controls that sit over a row link (z-1). */}
         <TableHeader className={cn(stickyHeader && !print && "sticky top-0 z-(--p-z-sticky) bg-bg", cards && "p-cards:sr-only") || undefined}>
@@ -566,7 +581,7 @@ export function DataTable<Row>({
             )}
           </TableBody>
         )}
-        {totals && <tfoot className="border-t border-line-strong [&_tr]:border-0">{totalRow(totals, s.total)}</tfoot>}
+        {totals && <tfoot className={cn("border-t border-line-strong [&_tr]:border-0", cards && "p-cards:mt-3 p-cards:block p-cards:border-0 p-cards:[&_tr]:border")}>{totalRow(totals, s.total)}</tfoot>}
       </Table>
       <LiveRegion>{loading && s.loading}</LiveRegion>
       {(selectable || pages > 1 || pageSizeOptions) && (
