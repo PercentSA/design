@@ -171,7 +171,7 @@ export function ValueRow({
           {isEmptyValue(value) ? (
             <NotSet className="text-sm" />
           ) : (
-            <span className={cn("min-w-0 break-all text-sm", mono && "font-mono")} dir={mono ? "ltr" : undefined}>
+            <span className={cn("min-w-0 text-sm", mono ? "font-mono break-all" : "wrap-anywhere")} dir={mono ? "ltr" : undefined}>
               {value}
             </span>
           )}
