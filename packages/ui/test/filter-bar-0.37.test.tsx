@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { FilterBar, type FilterSearch } from "../src";
+import { FilterBar } from "../src";
 import { click, mount, useDom } from "./dom";
 
 useDom();
 const noop = () => {};
 const classes = (el: Element) => el.className.split(" ");
-const box = async (search: Partial<FilterSearch> = {}) => {
+const box = async (search: Partial<NonNullable<Parameters<typeof FilterBar>[0]["search"]>> = {}) => {
   const el = await mount(<FilterBar search={{ value: "", onValueChange: noop, ...search }} filters={[]} value={{}} onValueChange={noop} />);
   return el.querySelector("input")!.parentElement!;
 };
