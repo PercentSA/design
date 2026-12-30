@@ -145,6 +145,7 @@ export function SegmentedControl({
   onValueChange,
   className,
   wrap,
+  activation = "automatic",
   ...rest
 }: GroupBase & {
   value?: string;
@@ -152,6 +153,8 @@ export function SegmentedControl({
   onValueChange?: (value: string) => void;
   /** The options go to more rows when the row is too narrow (a filter with many options on a phone). Default: one row. */
   wrap?: boolean;
+  /** `manual`: the arrow keys only move the focus; Space or Enter chooses. For a choice that saves at once. Default: the choice follows the focus. */
+  activation?: "automatic" | "manual";
 }) {
   // Radix clears the choice when the chosen item is clicked; a segmented control keeps one chosen,
   // so the component holds the value itself when the app does not.
@@ -165,7 +168,7 @@ export function SegmentedControl({
   };
   // A radio group selects with the arrow keys: Radix moves the focus; the choice follows it. Left and right mirror in RTL.
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (activation === "manual" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const step = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[e.key];
     const from = (e.target as HTMLElement).closest<HTMLElement>('[role="radio"]');
     if (!step || !from) return;

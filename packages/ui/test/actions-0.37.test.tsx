@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { Button, PercentProvider } from "../src";
+import { act } from "react";
+import { Button, PercentProvider, SegmentedControl } from "../src";
 
-import { mount, useDom } from "./dom";
+import { click, mount, press, useDom } from "./dom";
 
 useDom();
 
@@ -59,5 +60,35 @@ describe("Button wrap", () => {
     // Loading keeps the hidden label in place, so the box does not change its size.
     const busy = await cls({ wrap: true, loading: true });
     expect(busy.querySelector("span.opacity-0")!.textContent).toBe("Open the settings of the shop");
+  });
+});
+
+describe("SegmentedControl activation", () => {
+  const options = [{ value: "a", label: "Open" }, { value: "b", label: "Done" }];
+  const setup = async (activation?: "manual") => {
+    const calls: string[] = [];
+    const el = await ui(<SegmentedControl aria-label="State" defaultValue="a" options={options} activation={activation} onValueChange={(v) => calls.push(v)} />);
+    const [a, b] = [...el.querySelectorAll<HTMLElement>('[role="radio"]')];
+    await act(async () => a!.focus());
+    await press(a!, { key: "ArrowRight" });
+    // Radix moves the focus in a timer.
+    await act(() => new Promise<void>((r) => setTimeout(r, 0)));
+    return { calls, a: a!, b: b! };
+  };
+
+  test("by default the choice follows the focus", async () => {
+    const { calls, b } = await setup();
+    expect(document.activeElement).toBe(b);
+    expect(calls).toEqual(["b"]);
+    expect(b.getAttribute("aria-checked")).toBe("true");
+  });
+  test("manual: an arrow moves the focus only; Space or Enter (a click of a button) chooses", async () => {
+    const { calls, a, b } = await setup("manual");
+    expect(document.activeElement).toBe(b);
+    expect(calls).toEqual([]);
+    expect(a.getAttribute("aria-checked")).toBe("true");
+    await click(b);
+    expect(calls).toEqual(["b"]);
+    expect(b.getAttribute("aria-checked")).toBe("true");
   });
 });
