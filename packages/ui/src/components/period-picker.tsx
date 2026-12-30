@@ -70,6 +70,7 @@ export function PeriodPicker({
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       <SegmentedControl
         aria-label={s.periodKind}
+        wrap
         value={kind}
         onValueChange={(k) => {
           setStart(null);
@@ -97,7 +98,8 @@ export function PeriodPicker({
           valueText={label(value)}
           onValueChange={(from) => onValueChange(options.find((p) => p.from === from)!)}
           options={options.map((p) => ({ value: p.from, label: label(p) }))}
-          className="w-auto min-w-44"
+          // With very large text the label goes to a second line: a cut label loses its year.
+          className="h-auto min-h-(--p-control-h) w-auto min-w-[min(11rem,100%)] [&>span[dir]]:line-clamp-none"
         />
       )}
     </div>
