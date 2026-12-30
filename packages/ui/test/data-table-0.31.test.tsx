@@ -50,10 +50,10 @@ describe("DataTable 0.31", () => {
     const d = new DOMParser().parseFromString(html({ cards: true }), "text/html");
     const cell = d.querySelectorAll("tbody tr")[0]!.querySelectorAll("td")[1]!;
     const head = cell.querySelector("span.hidden")!;
-    expect(head.textContent).toBe("State ");
+    expect(head.textContent).toBe("State: ");
     expect(head.className).toContain("p-cards:inline");
     expect(head.className).toContain("text-fg-3");
-    expect(cell.textContent).toBe("State Late");
+    expect(cell.textContent).toBe("State: Late");
     // a slot column without cardLabel shows no header
     expect(d.querySelectorAll("tbody tr")[0]!.querySelectorAll("td")[2]!.textContent).toBe("N1");
   });

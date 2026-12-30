@@ -406,7 +406,12 @@ export function DataTable<Row>({
                   </>
                 ) : slot ? (
                   <>
-                    {c.cardLabel && <span className="hidden text-fg-3 p-cards:inline">{c.header} </span>}
+                    {c.cardLabel && (
+                      <span className="hidden text-fg-3 p-cards:inline">
+                        {c.header}
+                        {typeof c.header === "string" && c.header.trimEnd().endsWith(":") ? " " : ": "}
+                      </span>
+                    )}
                     {value}
                     {note}
                   </>

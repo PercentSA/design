@@ -120,3 +120,16 @@ describe("DataTable caption on cards", () => {
     expect(region.classList.contains("p-cards:[&>table>caption]:block")).toBe(true);
   });
 });
+
+describe("DataTable cardLabel", () => {
+  const slot = (header: ReactNode) => {
+    const columns: DataTableColumn<Row>[] = [COLUMNS[0]!, { key: "note", header, cardSlot: "meta", cardLabel: true }];
+    return cells(dom(table({ columns, cards: true })))[1]!.textContent;
+  };
+
+  test("a colon stands between the header and the value, one time", () => {
+    expect(slot("Cost known")).toBe("Cost known: First");
+    expect(slot("Cost known:")).toBe("Cost known: First");
+    expect(slot(<b>Note</b>)).toBe("Note: First");
+  });
+});
