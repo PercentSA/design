@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode, type CSSProperties } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Select as RadixSelect, Slider as RadixSlider } from "radix-ui";
 import { cn } from "../lib/cn";
@@ -70,12 +70,15 @@ export function InputBox({ start, end, size = "md", className, shown, ...props }
   );
 }
 
-/** Grows with its text up to 24 rem, then scrolls. */
-export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
+/** Grows with its text up to 24 rem, then scrolls. `rows` sets the lowest height (without it, 128 px). */
+export function Textarea({ className, rows, style, ...props }: ComponentProps<"textarea">) {
+  const asked = rows !== undefined;
   return (
     <textarea
-      rows={4}
-      className={cn(FIELD_BOX, "field-sizing-content max-h-96 min-h-32 px-(--p-control-px) py-3 [overflow-wrap:anywhere] placeholder:text-fg-3", className)}
+      rows={rows ?? 4}
+      // A content-sized field ignores `rows`: the lowest height says it (lines, the padding and the border).
+      style={asked ? ({ "--p-rows": rows, ...style } as CSSProperties) : style}
+      className={cn(FIELD_BOX, "field-sizing-content max-h-96 px-(--p-control-px) py-3 [overflow-wrap:anywhere] placeholder:text-fg-3", asked ? "min-h-[calc(var(--p-rows)*1lh+1.5rem+2px)]" : "min-h-32", className)}
       {...useFieldControl(props)}
     />
   );
