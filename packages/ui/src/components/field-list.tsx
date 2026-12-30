@@ -34,6 +34,8 @@ export function FieldList({ anchor, onClose, className, ...props }: ComponentPro
             tabIndex={-1}
             align="start"
             sideOffset={6}
+            // A list that is wider than its field does not touch the edge of the screen.
+            collisionPadding={8}
             // Focus stays in the input, so a click on a row or on the list padding does not close the list.
             onMouseDown={(e) => e.preventDefault()}
             {...props}
