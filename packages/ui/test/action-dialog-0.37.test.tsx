@@ -21,7 +21,7 @@ describe("ActionDialog with no effect", () => {
     expect(s.classList.contains("sr-only")).toBe(true);
   });
 
-  test.each([
+  test.each<Pick<ActionDialogProps, "effects" | "effectsEmpty"> & { text: string }>([
     { effects: [], effectsEmpty: "Nothing changes.", text: "What happensNothing changes." },
     { effects: null, text: "What happens" },
     { effects: ["It stops."], text: "What happensIt stops." },

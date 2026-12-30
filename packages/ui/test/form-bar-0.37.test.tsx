@@ -1,6 +1,6 @@
 // The bars at the bottom (FormBar, the footer of FormSheet and of ActionDialog) pad their scroll box.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { ActionDialog, Button, FormBar, FormSheet, PercentProvider } from "../src";
+import { ActionDialog, FormBar, FormSheet, PercentProvider } from "../src";
 import { mount, useDom } from "./dom";
 
 useDom();
