@@ -54,6 +54,10 @@ describe("phone display", () => {
     expect(phoneLinks("0550000999")).toEqual({ tel: "tel:+966550000999", whatsapp: "https://wa.me/966550000999" });
     expect(phoneLinks("12")).toBeNull();
     expect(phoneLinks(undefined)).toBeNull();
+    // Another country: only with its code.
+    expect(phoneLinks("+44 7700 900123")).toEqual({ tel: "tel:+447700900123", whatsapp: "https://wa.me/447700900123" });
+    expect(phoneLinks("00201001234567")?.tel).toBe("tel:+201001234567");
+    for (const wrong of ["447700900123", "+44 770", "+44 7700 900123 ext 5", "+96655000", "+0447700900123", "+1234567890123456"]) expect(phoneLinks(wrong)).toBeNull();
   });
   test("PhoneText: tel link, LTR number, WhatsApp link named in Arabic", () => {
     const html = renderToStaticMarkup(
