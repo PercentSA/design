@@ -143,7 +143,12 @@ const hasValue = (v: ReactNode) => v !== null && v !== undefined && v !== false 
 const ACTIONS_KEY = "p-row-actions";
 // The column that holds (stickyFirstColumn). Opaque, in the colour of its row; z-2: above the row controls that scroll under it (z-1).
 // With cards it holds only from 768 px, where the table shows.
-const STICKY = { table: "sticky start-0 z-2 bg-bg in-data-[state=selected]:bg-surface-2", cards: "md:sticky md:start-0 md:z-2 md:bg-bg md:in-data-[state=selected]:bg-surface-2" };
+const STICKY = {
+  table: "sticky start-0 z-2 bg-(--p-held,var(--p-bg)) in-data-[state=selected]:bg-surface-2",
+  cards: "md:sticky md:start-0 md:z-2 md:bg-(--p-held,var(--p-bg)) md:in-data-[state=selected]:bg-surface-2",
+};
+// A row has no colour of its own: the cell takes the one of the surface it stands on (a card, a sheet), else of the page.
+const ON_SURFACE = "in-[.bg-raised]:[--p-held:var(--p-raised)] in-[.bg-surface]:[--p-held:var(--p-surface)] in-[.bg-surface-2]:[--p-held:var(--p-surface-2)]";
 const STICKY_HOVER = { table: "in-[tr:hover]:bg-surface-2", cards: "md:in-[tr:hover]:bg-surface-2" };
 
 // The box of a row in a table with `selectBlocked`: one markup in both states, so it keeps the focus when the reason comes or goes.
@@ -313,7 +318,7 @@ export function DataTable<Row>({
     hasMeta && SLOT_BREAK,
   );
   const held = stickyFirstColumn && !print && !cardsView ? (cards ? "cards" : "table") : undefined;
-  const hold = (k: number) => k === 0 && held && STICKY[held];
+  const hold = (k: number) => k === 0 && held && cn(STICKY[held], ON_SURFACE);
   // As many cards in a row as fit, each at least 18rem (one on a phone). The column minimum is a length, so a wide group
   // or total row cannot make a column, and so every card, wider than the box; those rows take the full row.
   const bodyClass = cn(cards && "p-cards:grid p-cards:grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] p-cards:gap-3 p-cards:[&_tr:last-child]:border");

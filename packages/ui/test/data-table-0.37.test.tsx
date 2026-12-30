@@ -69,7 +69,9 @@ describe("DataTable total rows on cards", () => {
 });
 
 describe("DataTable stickyFirstColumn", () => {
-  const stuck = (el: Element, prefix = "") => ["sticky", "start-0", "z-2", "bg-bg", "in-data-[state=selected]:bg-surface-2"].every((c) => el.classList.contains(prefix + c));
+  const stuck = (el: Element, prefix = "") =>
+    ["sticky", "start-0", "z-2", "bg-(--p-held,var(--p-bg))", "in-data-[state=selected]:bg-surface-2"].every((c) => el.classList.contains(prefix + c)) &&
+    el.classList.contains("in-[.bg-surface]:[--p-held:var(--p-surface)]");
 
   test("the first data column holds, in the head, the rows and the total; the box column scrolls", () => {
     const d = dom(table({ stickyFirstColumn: true, selectable: true, totals: { amount: "47" } }));
