@@ -498,7 +498,7 @@ export function OtpInput({
             const filled = t.value && !(t.selectionStart === 0 && (t.selectionEnd ?? 0) > 0);
             if (filled && e.key.length === 1 && !/[0-9]/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
           }}
-          className="h-12 w-12 min-w-9 rounded-field border border-line-strong bg-field text-center font-mono text-xl text-fg transition-colors hover:border-fg-3 focus-visible:border-fg aria-invalid:border-danger"
+          className="h-12 w-12 min-w-0 rounded-field border border-line-strong bg-field text-center font-mono text-xl text-fg transition-colors hover:border-fg-3 focus-visible:border-fg aria-invalid:border-danger"
         />
       ))}
       <Otp.HiddenInput />
