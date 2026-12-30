@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useState, type ComponentProps, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronsUpDown, Ellipsis } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useLang, useLinkComponent, useStrings, useText } from "../provider";
 import { SegmentedControl } from "./actions";
-import { buttonClass } from "./button-class";
+import { blockedProps, buttonClass } from "./button-class";
 import { ABOVE_STRETCHED_LINK, STRETCHED_LINK } from "./card";
 import { Checkbox } from "./choices";
 import { EmptyState, Skeleton } from "./feedback";
 import { Select } from "./inputs";
 import { DropdownMenu, type MenuItem } from "./menus";
 import { Pagination } from "./navigation";
+import { Tooltip } from "./overlays";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableAlign } from "./table";
 import { Text } from "./text";
 import { LiveRegion, useMediaQuery } from "./utility";
@@ -61,6 +62,11 @@ export type DataTableProps<Row> = {
   defaultSort?: DataTableSort;
   onSortChange?: (sort: DataTableSort) => void;
   selectable?: boolean;
+  /** False: no "Select all" box, the head cell is empty. Default true. */
+  selectAll?: boolean;
+  /** With `selectable`: why this row cannot be chosen now. Its box stays, refuses the press and says why (on hover, focus and tap),
+   *  and "Select all" leaves the row out. A row that is already chosen stays chosen and can be cleared. */
+  selectBlocked?: (row: Row) => string | undefined;
   selected?: string[];
   defaultSelected?: string[];
   onSelectedChange?: (ids: string[]) => void;
@@ -140,6 +146,39 @@ const ACTIONS_KEY = "p-row-actions";
 const STICKY = { table: "sticky start-0 z-2 bg-bg in-data-[state=selected]:bg-surface-2", cards: "md:sticky md:start-0 md:z-2 md:bg-bg md:in-data-[state=selected]:bg-surface-2" };
 const STICKY_HOVER = { table: "in-[tr:hover]:bg-surface-2", cards: "md:in-[tr:hover]:bg-surface-2" };
 
+// The box of a row in a table with `selectBlocked`: one markup in both states, so it keeps the focus when the reason comes or goes.
+function RowBox({ reason, ...props }: ComponentProps<typeof Checkbox> & { reason: string | undefined }) {
+  const id = useId();
+  const [tip, setTip] = useState(false);
+  if (tip && !reason) setTip(false);
+  const off = reason ? blockedProps(id, () => setTip(true)) : undefined;
+  return (
+    // z-1: over a row link; the layer that shows the reason lies over the box inside it.
+    <span className="relative z-1 inline-flex align-middle">
+      <Checkbox
+        {...props}
+        {...(off && {
+          "aria-disabled": true,
+          "aria-describedby": id,
+          onClick: off.onClick,
+          onFocus: () => setTip(true),
+          onBlur: () => setTip(false),
+          className: cn(props.className, "cursor-not-allowed [&>[role=checkbox]]:cursor-not-allowed [&>[role=checkbox]]:opacity-50"),
+        })}
+      />
+      {off && (
+        <>
+          {/* hidden, not sr-only: aria-describedby reads it, and it stays out of the row's text. */}
+          <span id={id} hidden>{reason}</span>
+          <Tooltip content={reason} open={tip} onOpenChange={setTip}>
+            <span aria-hidden="true" className="absolute inset-0 z-2 cursor-not-allowed" onClick={off.onClick} />
+          </Tooltip>
+        </>
+      )}
+    </span>
+  );
+}
+
 /** A table with sorting, row selection, pages, loading and empty states. Client-side by default; server-side with `pageCount`. */
 export function DataTable<Row>({
   columns: allColumns,
@@ -151,6 +190,8 @@ export function DataTable<Row>({
   defaultSort,
   onSortChange,
   selectable,
+  selectAll = true,
+  selectBlocked,
   selected,
   defaultSelected,
   onSelectedChange,
@@ -239,8 +280,8 @@ export function DataTable<Row>({
     setInnerSelected(ids);
     onSelectedChange?.(ids);
   };
-  // "Select all" acts on the rows on screen (this page).
-  const ids = visible.map(getRowId);
+  // "Select all" acts on the rows on screen (this page) that are not blocked.
+  const ids = (selectBlocked ? visible.filter((row) => !selectBlocked(row)) : visible).map(getRowId);
   const count = ids.filter((id) => chosenSet.has(id)).length;
   const all = count > 0 && count === ids.length ? true : count > 0 ? "indeterminate" : false;
 
@@ -328,18 +369,21 @@ export function DataTable<Row>({
       >
         {selectable && (
           <TableCell className={cn(cellY, cards && "p-cards:p-0")}>
-            <Checkbox
-              className="gap-0 align-middle"
-              // Named "Select row" + the title cell, so each checkbox says which row it selects.
-              aria-labelledby={`${uid}s${i} ${uid}${rowLabel ? "n" : "c"}${i}`}
-              label={
-                <span id={`${uid}s${i}`} className="sr-only">
-                  {s.selectRow}
-                </span>
-              }
-              checked={isSelected}
-              onCheckedChange={(v) => select(v === true ? [...chosen, id] : chosen.filter((x) => x !== id))}
-            />
+            {(() => {
+              const box = {
+                className: "gap-0 align-middle",
+                // Named "Select row" + the title cell, so each checkbox says which row it selects.
+                "aria-labelledby": `${uid}s${i} ${uid}${rowLabel ? "n" : "c"}${i}`,
+                label: (
+                  <span id={`${uid}s${i}`} className="sr-only">
+                    {s.selectRow}
+                  </span>
+                ),
+                checked: isSelected,
+                onCheckedChange: (v: boolean | "indeterminate") => select(v === true ? [...chosen, id] : chosen.filter((x) => x !== id)),
+              };
+              return selectBlocked ? <RowBox {...box} reason={isSelected ? undefined : selectBlocked(row)} /> : <Checkbox {...box} />;
+            })()}
           </TableCell>
         )}
         {withActions(
@@ -523,14 +567,16 @@ export function DataTable<Row>({
           <TableRow>
             {selectable && (
               <TableHead wrap={print} className={cn("w-10", headH)}>
-                <Checkbox
-                  className="gap-0 align-middle"
-                  tabIndex={headTab}
-                  label={<span className="sr-only">{s.selectAll}</span>}
-                  checked={all}
-                  disabled={loading || ids.length === 0}
-                  onCheckedChange={(v) => select(v === true ? [...new Set([...chosen, ...ids])] : chosen.filter((id) => !ids.includes(id)))}
-                />
+                {selectAll && (
+                  <Checkbox
+                    className="gap-0 align-middle"
+                    tabIndex={headTab}
+                    label={<span className="sr-only">{s.selectAll}</span>}
+                    checked={all}
+                    disabled={loading || ids.length === 0}
+                    onCheckedChange={(v) => select(v === true ? [...new Set([...chosen, ...ids])] : chosen.filter((id) => !ids.includes(id)))}
+                  />
+                )}
               </TableHead>
             )}
             {withActions(

@@ -1,8 +1,8 @@
-import { describe, expect, test } from "bun:test";
-import type { ReactNode } from "react";
+import { describe, expect, mock, test } from "bun:test";
+import { act, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DataTable, PercentProvider, type DataTableColumn, type DataTableProps } from "../src";
-import { useDom } from "./dom";
+import { click, mount, useDom } from "./dom";
 
 useDom();
 
@@ -131,5 +131,74 @@ describe("DataTable cardLabel", () => {
     expect(slot("Cost known")).toBe("Cost known: First");
     expect(slot("Cost known:")).toBe("Cost known: First");
     expect(slot(<b>Note</b>)).toBe("Note: First");
+  });
+});
+
+describe("DataTable selectBlocked and selectAll", () => {
+  const selectBlocked = (r: Row) => (r.id === "b" ? "Already paid" : undefined);
+  const boxes = (el: Element) => ({
+    all: el.querySelector('thead [role="checkbox"]')!,
+    rows: [...el.querySelectorAll('tbody [role="checkbox"]')],
+  });
+  const description = (el: Element) =>
+    (el.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent).join("");
+
+  test("a blocked row keeps a closed box that says why", async () => {
+    const onSelectedChange = mock();
+    const el = await mount(table({ selectable: true, selectBlocked, onSelectedChange }));
+    const [a, b] = boxes(el).rows;
+    expect(a!.hasAttribute("aria-disabled")).toBe(false);
+    expect(b!.getAttribute("aria-disabled")).toBe("true");
+    expect(description(b!)).toBe("Already paid");
+    await click(b!);
+    expect(b!.getAttribute("aria-checked")).toBe("false");
+    expect(onSelectedChange).not.toHaveBeenCalled();
+    // The reason is a tooltip too: on a tap, and on the focus of the box.
+    expect(document.querySelector('[role="tooltip"]')!.textContent).toBe("Already paid");
+    await act(async () => (b as HTMLElement).blur());
+    await act(async () => (a as HTMLElement).focus());
+    await act(async () => (b as HTMLElement).focus());
+    expect(document.querySelector('[role="tooltip"]')!.textContent).toBe("Already paid");
+  });
+
+  test("select all counts and takes the open rows only", async () => {
+    const onSelectedChange = mock();
+    const el = await mount(table({ selectable: true, selectBlocked, onSelectedChange }));
+    await click(boxes(el).all);
+    expect(onSelectedChange).toHaveBeenLastCalledWith(["a", "c"]);
+    expect(boxes(el).all.getAttribute("data-state")).toBe("checked");
+    await click(boxes(el).all);
+    expect(onSelectedChange).toHaveBeenLastCalledWith([]);
+  });
+
+  test("a blocked row that is chosen stays chosen, and can be cleared", async () => {
+    const onSelectedChange = mock();
+    const el = await mount(table({ selectable: true, selectBlocked, defaultSelected: ["b"], onSelectedChange }));
+    const b = () => boxes(el).rows[1]!;
+    expect(b().hasAttribute("aria-disabled")).toBe(false);
+    expect(boxes(el).all.getAttribute("data-state")).toBe("unchecked");
+    await click(boxes(el).all);
+    await click(boxes(el).all);
+    expect(onSelectedChange).toHaveBeenLastCalledWith(["b"]);
+    const before = b();
+    await act(async () => (before as HTMLElement).focus());
+    await click(before);
+    expect(onSelectedChange).toHaveBeenLastCalledWith([]);
+    // The same box, so it keeps the focus.
+    expect(b()).toBe(before);
+    expect(document.activeElement).toBe(before);
+    expect(b().getAttribute("aria-disabled")).toBe("true");
+  });
+
+  test("with every row blocked there is nothing to select", async () => {
+    const el = await mount(table({ selectable: true, selectBlocked: () => "Closed" }));
+    expect((boxes(el).all as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  test("selectAll false leaves an empty head cell", () => {
+    const d = dom(table({ selectable: true, selectAll: false }));
+    const head = d.querySelector("thead th")!;
+    expect(head.innerHTML).toBe("");
+    expect(d.querySelectorAll('tbody [role="checkbox"]')).toHaveLength(3);
   });
 });
