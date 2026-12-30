@@ -3,6 +3,7 @@
 import { useLayoutEffect, useSyncExternalStore, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Toast as RadixToast } from "radix-ui";
+import { useBottomGap } from "../lib/bottom-bar";
 import { cn } from "../lib/cn";
 import { useDir, useStrings } from "../provider";
 import { buttonClass } from "./button-class";
@@ -45,11 +46,13 @@ export function dismissToast(id: number) {
 const DOT = { default: "", success: "bg-live", danger: "bg-danger" } as const;
 
 /**
- * Place once near the root of the app. Toasts appear at the bottom, on the end side. `hotkey`: the keys that take the focus
- * to the messages, as `KeyboardEvent.key` or `code` names held together. Default F8; `null`: none.
+ * Place once near the root of the app. Toasts appear at the bottom, on the end side, above a bar that stays there
+ * (FormBar, the footer of a sheet, `useBottomBar`). `hotkey`: the keys that take the focus to the messages, as
+ * `KeyboardEvent.key` or `code` names held together. Default F8; `null`: none.
  */
 export function Toaster({ hotkey }: { hotkey?: string[] | null } = {}) {
   const s = useStrings();
+  const gap = useBottomGap();
   const rtl = useDir() === "rtl";
   useLayoutEffect(() => {
     toasters++;
@@ -90,7 +93,8 @@ export function Toaster({ hotkey }: { hotkey?: string[] | null } = {}) {
       <RadixToast.Viewport
         label={s.notifications}
         hotkey={hotkey === null ? [] : hotkey}
-        className="fixed end-0 bottom-0 z-(--p-z-toast) flex w-full max-w-sm flex-col gap-2 p-4 outline-none"
+        style={{ bottom: gap }}
+        className="fixed end-0 z-(--p-z-toast) flex w-full max-w-sm flex-col gap-2 p-4 outline-none"
       />
     </RadixToast.Provider>
   );

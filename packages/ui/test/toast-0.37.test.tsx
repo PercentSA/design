@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { act } from "react";
-import { PercentProvider, toast, Toaster } from "../src";
+import { FormBar, PercentProvider, toast, Toaster } from "../src";
 import { mount, press, useDom } from "./dom";
 
 useDom();
@@ -40,5 +40,20 @@ describe("Toaster 0.37", () => {
     await show({ hotkey: null });
     await press(document.body, { key: "F8", code: "F8" });
     expect(document.activeElement).not.toBe(viewport());
+  });
+
+  test("the messages stand above the bar at the bottom, and come down when it goes", async () => {
+    const { createRoot } = await import("react-dom/client");
+    const page = document.createElement("div");
+    document.body.append(page);
+    const root = createRoot(page);
+    await show();
+    expect(viewport().style.bottom).toBe("0px");
+    await act(async () => root.render(<FormBar>x</FormBar>));
+    page.firstElementChild!.getBoundingClientRect = () => new DOMRect(0, innerHeight - 60, 320, 60);
+    await act(async () => void dispatchEvent(new Event("resize")));
+    expect(viewport().style.bottom).toBe("60px");
+    await act(async () => root.unmount());
+    expect(viewport().style.bottom).toBe("0px");
   });
 });
