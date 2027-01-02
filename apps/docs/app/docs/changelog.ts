@@ -21,6 +21,19 @@ export const LINK = /\[([^\]]+)\]\(([a-z0-9-]+)\)/;
 /** What each version changes, in plain words, newest first. One entry per "## X.Y.Z" in CHANGELOG.md (test/changelog.test.ts). */
 export const RELEASES: Release[] = [
   {
+    version: "0.38.0",
+    date: "2027-01-02",
+    summary: {
+      en: "The switch between table and cards shows two icons, and your own segmented controls can do the same.",
+      ar: "مفتاح التبديل بين الجدول والبطاقات يعرض أيقونتين، ويمكن لمفاتيح الأقسام لديك أن تفعل الشيء نفسه.",
+    },
+    changes: [
+      c("action", "A test that looks for “Table” or “Cards” as visible text on the switch of [DataTable](data-table) needs a change: the words are now the names of two icons.", "الاختبار الذي يبحث عن «جدول» أو «بطاقات» كنص ظاهر على مفتاح [DataTable](data-table) يحتاج تعديلًا: صارت الكلمتان اسمين لأيقونتين."),
+      c("new", "[SegmentedControl](segmented-control): an option with `icon` shows only the icon; its `label` is read aloud and shows as a tooltip.", "[SegmentedControl](segmented-control): الخيار الذي له `icon` يعرض الأيقونة فقط؛ ويقرأ قارئ الشاشة `label` ويظهر تلميحًا."),
+      c("better", "[DataTable](data-table): the switch between table and cards is two icons with tooltips, and takes less room beside the toolbar.", "[DataTable](data-table): مفتاح التبديل بين الجدول والبطاقات أيقونتان مع تلميح، ويأخذ مساحة أقل بجانب شريط الأدوات."),
+    ],
+  },
+  {
     version: "0.37.0",
     date: "2026-12-30",
     summary: {

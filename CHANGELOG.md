@@ -2,6 +2,21 @@
 
 All three packages (`@percentsa/tokens`, `@percentsa/ui`, `@percentsa/motion`) share one version. A tag `vX.Y.Z` publishes them (`.github/workflows/release.yml`).
 
+## 0.38.0
+
+### Upgrade
+
+- The Table and Cards switch of `DataTable` shows two icons. The words are still the names of the two choices: a test that finds a choice by its name passes, but a test that looks for the words as visible text needs a change.
+- `Tooltip` has a file of its own (`components/tooltip`), so a copy of Button brings no other parts. The imports from the packages do not change.
+
+### New
+
+- [SegmentedControl](https://design.percent.sa/en/components/segmented-control): an option can have `icon`. The segment then shows only the icon, and `label` is its accessible name and its tooltip.
+
+### Better
+
+- [DataTable](https://design.percent.sa/en/components/data-table): the switch between table and cards is two icons with tooltips, and takes less room beside the toolbar.
+
 ## 0.37.0
 
 ### Upgrade

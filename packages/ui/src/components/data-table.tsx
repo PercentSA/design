@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState, type ComponentProps, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, ChevronsUpDown, Ellipsis } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown, Ellipsis, LayoutGrid, Table2 } from "lucide-react";
 import { cn } from "../lib/cn";
 import { useLang, useLinkComponent, useStrings, useText } from "../provider";
 import { SegmentedControl } from "./actions";
@@ -553,8 +553,8 @@ export function DataTable<Row>({
                 value={view}
                 onValueChange={changeView}
                 options={[
-                  { value: "table", label: s.viewTable },
-                  { value: "cards", label: s.viewCards },
+                  { value: "table", label: s.viewTable, icon: <Table2 aria-hidden /> },
+                  { value: "cards", label: s.viewCards, icon: <LayoutGrid aria-hidden /> },
                 ]}
               />
             </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Bell, Bold, Italic, Link2, Plus, ThumbsUp, Trash2 } from "lucide-react";
+import { ArrowRight, Bell, Bold, Italic, LayoutGrid, Link2, Plus, Table2, ThumbsUp, Trash2 } from "lucide-react";
 import { BackToTop, Button, ButtonGroup, CopyButton, Inline, Kbd, Money, SegmentedControl, Stack, Toggle, ToggleGroup } from "@percentsa/ui";
 import { useT } from "~/lib/t";
 
@@ -146,6 +146,21 @@ export function SegmentedControlExample() {
       options={[
         { value: "month", label: t("Monthly", "شهري") },
         { value: "year", label: t("Yearly", "سنوي") },
+      ]}
+    />
+  );
+}
+
+/** `icon`: the segment shows only the icon; `label` is its accessible name and its tooltip. */
+export function SegmentedControlIconExample() {
+  const t = useT();
+  return (
+    <SegmentedControl
+      aria-label={t("View", "طريقة العرض")}
+      defaultValue="table"
+      options={[
+        { value: "table", label: t("Table", "جدول"), icon: <Table2 aria-hidden /> },
+        { value: "cards", label: t("Cards", "بطاقات"), icon: <LayoutGrid aria-hidden /> },
       ]}
     />
   );
