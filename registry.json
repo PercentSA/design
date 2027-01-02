@@ -142,7 +142,8 @@
         "@percentsa/overlay-classes",
         "@percentsa/provider",
         "@percentsa/sliding-indicator",
-        "@percentsa/spinner"
+        "@percentsa/spinner",
+        "@percentsa/tooltip"
       ],
       "files": [
         {
@@ -1908,7 +1909,7 @@
       "name": "overlays",
       "type": "registry:ui",
       "title": "Dialog, DialogClose, AlertDialog, SIDE",
-      "description": "@percentsa/ui: Dialog, DialogClose, AlertDialog, SIDE, Sheet, Popover, HoverCard, Tooltip",
+      "description": "@percentsa/ui: Dialog, DialogClose, AlertDialog, SIDE, Sheet, Popover, HoverCard",
       "dependencies": [
         "lucide-react",
         "radix-ui@1.8.1"
@@ -1919,7 +1920,8 @@
         "@percentsa/cn",
         "@percentsa/dialog-parts",
         "@percentsa/overlay-classes",
-        "@percentsa/provider"
+        "@percentsa/provider",
+        "@percentsa/tooltip"
       ],
       "files": [
         {
@@ -1936,8 +1938,7 @@
           "SIDE",
           "Sheet",
           "Popover",
-          "HoverCard",
-          "Tooltip"
+          "HoverCard"
         ]
       }
     },
@@ -2783,6 +2784,32 @@
           "toast",
           "dismissToast",
           "Toaster"
+        ]
+      }
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "@percentsa/ui: usePhysicalSide, Tooltip",
+      "dependencies": [
+        "radix-ui@1.8.1"
+      ],
+      "registryDependencies": [
+        "@percentsa/overlay-classes",
+        "@percentsa/provider"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/src/components/tooltip.tsx",
+          "type": "registry:ui",
+          "target": "components/percent/ui/components/tooltip.tsx"
+        }
+      ],
+      "meta": {
+        "exports": [
+          "usePhysicalSide",
+          "Tooltip"
         ]
       }
     },
@@ -4683,16 +4710,6 @@
       "type": "registry:ui",
       "title": "HoverCard",
       "description": "HoverCard: adds @percentsa/overlays.",
-      "registryDependencies": [
-        "@percentsa/overlays"
-      ],
-      "files": []
-    },
-    {
-      "name": "tooltip",
-      "type": "registry:ui",
-      "title": "Tooltip",
-      "description": "Tooltip: adds @percentsa/overlays.",
       "registryDependencies": [
         "@percentsa/overlays"
       ],

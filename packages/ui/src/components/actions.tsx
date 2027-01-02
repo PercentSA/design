@@ -10,6 +10,7 @@ import { Badge } from "./badge";
 import { Spinner } from "./spinner";
 import { blockedProps, buttonClass } from "./button-class";
 import { TOOLTIP } from "./overlay-classes";
+import { Tooltip } from "./tooltip";
 import type { ButtonVariant, ButtonSize } from "./button-class";
 
 type ButtonProps = Omit<ComponentProps<"button">, "aria-label"> & {
@@ -147,7 +148,9 @@ export function SegmentedControl({
   wrap,
   activation = "automatic",
   ...rest
-}: GroupBase & {
+}: Omit<GroupBase, "options"> & {
+  /** With `icon` the segment shows only the icon; `label` is then its accessible name and its tooltip. */
+  options: (Option & { icon?: ReactNode })[];
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -162,6 +165,7 @@ export function SegmentedControl({
   // After the first measure one pill slides between the options; before it, the chosen option draws its own.
   const [ref, pill] = useSlidingIndicator<HTMLDivElement>("data-state", "on");
   const rtl = useLang() === "ar";
+  const current = value ?? inner ?? "";
   const choose = (v: string) => {
     setInner(v);
     onValueChange?.(v);
@@ -182,7 +186,7 @@ export function SegmentedControl({
       ref={ref}
       onKeyDown={onKeyDown}
       type="single"
-      value={value ?? inner ?? ""}
+      value={current}
       onValueChange={(v) => {
         if (v) choose(v);
       }}
@@ -190,23 +194,41 @@ export function SegmentedControl({
       {...rest}
     >
       {pill && <span {...pill} className={cn(pill.className, ITEM_RADIUS, "bg-primary")} />}
-      {options.map((o) => (
-        <RadixToggleGroup.Item
-          key={o.value}
-          value={o.value}
-          data-value={o.value}
-          disabled={o.disabled}
-          // The label colour changes with the pill's time and easing: the chosen label does not turn primary-fg before the pill is under it.
-          className={cn(
-            TOGGLE_ITEM,
-            ITEM_RADIUS,
-            "duration-(--p-duration-base) ease-(--p-ease-out) data-[state=on]:text-primary-fg",
-            pill ? "data-[state=on]:bg-transparent" : "data-[state=on]:bg-primary",
-          )}
-        >
-          {o.label}
-        </RadixToggleGroup.Item>
-      ))}
+      {options.map((o) => {
+        const item = (
+          <RadixToggleGroup.Item
+            key={o.value}
+            value={o.value}
+            data-value={o.value}
+            // The tooltip of an icon writes its own data-state on the segment; this one must win.
+            data-state={o.value === current ? "on" : "off"}
+            disabled={o.disabled}
+            // The label colour changes with the pill's time and easing: the chosen label does not turn primary-fg before the pill is under it.
+            className={cn(
+              TOGGLE_ITEM,
+              ITEM_RADIUS,
+              "duration-(--p-duration-base) ease-(--p-ease-out) data-[state=on]:text-primary-fg",
+              pill ? "data-[state=on]:bg-transparent" : "data-[state=on]:bg-primary",
+            )}
+          >
+            {o.icon ? (
+              <>
+                {o.icon}
+                <span className="sr-only">{o.label}</span>
+              </>
+            ) : (
+              o.label
+            )}
+          </RadixToggleGroup.Item>
+        );
+        return o.icon ? (
+          <Tooltip key={o.value} content={o.label}>
+            {item}
+          </Tooltip>
+        ) : (
+          item
+        );
+      })}
     </RadixToggleGroup.Root>
   );
 }

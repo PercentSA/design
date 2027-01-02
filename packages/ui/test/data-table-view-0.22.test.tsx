@@ -119,6 +119,18 @@ describe("DataTable view switch", () => {
     expect(css).toContain('[data-view="cards"]');
   });
 
+  test("the switch shows two icons; the words name the choices and are not visible", async () => {
+    for (const [lang, names] of [["en", ["Table", "Cards"]], ["ar", ["جدول", "بطاقات"]]] as const) {
+      const el = await render(table({ viewKey: "apps" }), lang);
+      for (const [i, icon] of ["lucide-table-2", "lucide-layout-grid"].entries()) {
+        const choice = radio(el, names[i]!);
+        expect(choice.querySelector("svg")!.getAttribute("class")).toContain(icon);
+        expect(choice.querySelector("svg")!.getAttribute("aria-hidden")).toBe("true");
+        expect(choice.querySelector("span.sr-only")!.textContent).toBe(names[i]!);
+      }
+    }
+  });
+
   test("the switch names are Arabic on an Arabic page", async () => {
     const el = await render(table({ viewKey: "apps" }), "ar");
     expect(el.querySelector('[role="radiogroup"]')!.getAttribute("aria-label")).toBe("طريقة العرض");
